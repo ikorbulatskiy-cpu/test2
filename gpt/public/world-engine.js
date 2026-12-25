@@ -979,7 +979,8 @@
     if (!decoded.complete) {
       throw new Error("Incomplete original yw1.g data: " + (decoded.tailError || "opaque record"));
     }
-    const descriptor = parseGalaxyVisualDescriptor(rating, visualDescriptor);
+    const xw1Value = Number.isInteger(rating) ? rating : decoded.header.i;
+    const descriptor = parseGalaxyVisualDescriptor(xw1Value, typeof visualDescriptor === "string" ? visualDescriptor : "");
     const groups = [];
     const makeImages = values => (values || []).map(pl0 => ({
       resourcePath: pl0.path,
@@ -1025,7 +1026,7 @@
     return {
       kind: "character",
       yw1I: decoded.header.i,
-      rating: Number(rating),
+      xw1Value: Number(xw1Value),
       scale: finite(scale) && number(scale) > 0 ? number(scale) : 1,
       groups,
       decoded
