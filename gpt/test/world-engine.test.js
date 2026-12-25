@@ -649,3 +649,28 @@ test("yw1 type 53 and generic record branches remain opaque until their DEX bran
   assert.equal(decoded.gz1Groups.length, 0);
   assert.equal(decoded.complete, false);
 });
+
+test("all 344 original APK asset paths are registered exactly from the checked-in manifest", () => {
+  const fs = require("node:fs");
+  const path = require("node:path");
+  const manifest = JSON.parse(fs.readFileSync(path.join(__dirname, "../public/assets/galaxy-10.0.13-manifest.json"), "utf8"));
+  const assets = new SpriteAssetRegistry();
+  assert.equal(manifest.total, 344);
+  assert.deepEqual(manifest.groups, { hb: 186, aura: 5, rating: 20, smiles: 133 });
+  assert.equal(manifest.assets.length, 344);
+  for (const item of manifest.assets) {
+    assert.equal(assets.isKnownPath(item.file), true, "unregistered original path: " + item.file);
+  }
+});
+
+test("original smile protocol codes map to the exact local APK filenames", () => {
+  const assets = new SpriteAssetRegistry();
+  assert.equal(assets.smilePathForCode(1000), "smiles/smile_00.webp");
+  assert.equal(assets.smilePathForCode(1010), "smiles/smile_10.webp");
+  assert.equal(assets.smilePathForCode(1100), "smiles/smile_100.webp");
+  assert.equal(assets.smilePathForCode(1132), "smiles/smile_132.webp");
+  assert.equal(assets.smilePathForCode(999), null);
+  assert.equal(assets.smilePathForCode(1133), null);
+  assert.equal(assets.urlForPath("smiles/smile_00.webp"), "/assets/galaxy/smiles/smile_00.webp");
+  assert.equal(assets.urlForPath("smiles/smile_00.webp", true), null);
+});
