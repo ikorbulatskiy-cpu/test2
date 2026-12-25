@@ -155,3 +155,16 @@ test("non-looping animation holds the configured final frame", () => {
   assert.equal(timeline.currentFrame(), "b");
   assert.equal(timeline.finished, true);
 });
+
+
+test("Galaxy room composer and toolbar bindings match the restored screen markup", () => {
+  const fs = require("node:fs");
+  const path = require("node:path");
+  const html = fs.readFileSync(path.join(__dirname, "../public/index.html"), "utf8");
+  const client = fs.readFileSync(path.join(__dirname, "../public/game.js"), "utf8");
+  for (const id of ["ab_back_button", "ab_planet_name", "ab_user_number_online", "ab_planet_menu", "panel_chat", "panel_planet_parent", "bottom_line", "chatInput"]) {
+    assert.match(html, new RegExp('id="' + id + '"'), "missing Galaxy view id: " + id);
+  }
+  assert.match(client, /\$\("#bottom_line"\)\.addEventListener\("submit"/, "composer submit must bind to bottom_line");
+  assert.doesNotMatch(client, /\$\("#chatForm"\)/, "stale invented chatForm selector must not return");
+});
