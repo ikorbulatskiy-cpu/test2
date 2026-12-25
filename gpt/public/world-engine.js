@@ -149,6 +149,16 @@
       this.weather = null;
       this.revision = 0;
     }
+    setDefinition(kind, id, payload) {
+      if (!["group", "object"].includes(kind) || id === undefined || id === null) return false;
+      const key = String(id);
+      this.groupDefinitions.delete(key);
+      this.objectDefinitions.delete(key);
+      const target = kind === "group" ? this.groupDefinitions : this.objectDefinitions;
+      target.set(key, payload);
+      this.revision++;
+      return true;
+    }
     addObject(object) {
       this.primaryObjects.delete(object.id);
       this.auxiliaryObjects.delete(object.id);
@@ -209,8 +219,7 @@
       this.interiorElements = [];
       this.weather = snapshot.weather ?? null;
       for (const definition of snapshot.definitions || []) {
-        const map = definition.definition_kind === "group" ? this.groupDefinitions : this.objectDefinitions;
-        map.set(String(definition.id), definition.payload);
+        this.setDefinition(definition.definition_kind, definition.id, definition.payload);
       }
       for (const row of snapshot.objects || []) {
         const payload = row.payload && typeof row.payload === "object" ? row.payload : {};
