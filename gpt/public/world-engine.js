@@ -1029,9 +1029,9 @@
     const viewFlags = Number.isInteger(characterState.p) ? characterState.p : 0;
     const roleCode = Number.isInteger(characterState.j) ? characterState.j : 0;
     const roleResource = roleCode === 1
-      ? (characterState.k == null ? "default_crown" : String(characterState.k))
+      ? (characterState.k == null ? "file:///android_asset/default_crown" : String(characterState.k))
       : roleCode === 2
-        ? (characterState.k == null ? "default_star" : String(characterState.k))
+        ? (characterState.k == null ? "file:///android_asset/default_star" : String(characterState.k))
         : null;
     const overlays = [];
     if (roleResource && (viewFlags & 16) !== 0 && (viewFlags & 32) === 0) {
@@ -1048,7 +1048,11 @@
       if (GALAXY_ASSET_PATHS.includes(smilePath)) {
         overlays.push({
           kind: "emotion",
-          image: { resourcePath: smilePath, assetPath: smilePath, x: 20, y: 120, flags: 0, width: 24, height: 24 }
+          image: {
+            resourcePath: "file:///android_asset/smiles/smile_" + String(smileIndex).padStart(2, "0"),
+            assetPath: smilePath,
+            x: 20, y: 120, flags: 0, width: 24, height: 24
+          }
         });
       }
     }
