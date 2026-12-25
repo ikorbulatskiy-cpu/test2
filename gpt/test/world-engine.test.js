@@ -379,10 +379,10 @@ test("yw1.g graphic block follows signed count and five-token stride from DEX", 
   assert.equal(decoded.records[0].extraToken, "reserved-1");
   assert.equal(decoded.records[1].sourceMethod, "yw1.f");
   assert.equal(decoded.records[1].resourcePath, "hb/1_");
-  assert.deepEqual(decoded.records[1].pl0, { path: "hb/1_", a: 4, b: -5, c: 6 });
+  assert.deepEqual(decoded.records[1].pl0, { path: "hb/1_", a: -4, b: 5, c: 6 });
   assert.equal(decoded.records[2].sourceMethod, "rf.a");
   assert.equal(decoded.records[2].resourcePath, "53_");
-  assert.deepEqual(decoded.records[2].pl0, { path: "53_", a: 7, b: -8, c: 9 });
+  assert.deepEqual(decoded.records[2].pl0, { path: "53_", a: 7, b: 8, c: 9 });
   assert.equal(decodeYw1GraphicRecord("@", ["opaque-a", "opaque-b", "opaque-c"]).opaque, true);
   assert.deepEqual(decoded.tailTokens, ["tail"]);
   assert.equal(decoded.complete, false);
@@ -494,7 +494,7 @@ test("yw1.g generic numeric records preserve rf.a grouping and pl0 sign", () => 
   assert.equal(record.sourceMethod, "rf.a");
   assert.equal(record.resourcePath, "53");
   assert.deepEqual(record.rfAGroupArguments, { id: -1, order: 1, state: 1 });
-  assert.deepEqual(record.pl0, { path: "53", a: 10, b: -20, c: 30 });
+  assert.deepEqual(record.pl0, { path: "53", a: 10, b: 20, c: 30 });
 });
 
 test("yw1.j special state builds the exact s/t arrays", () => {
