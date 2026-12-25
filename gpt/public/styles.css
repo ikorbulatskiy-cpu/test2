@@ -92,3 +92,8 @@ dialog code{display:block;padding:13px;background:var(--galaxy-main);text-align:
 @media(min-width:760px){.chat-panel{flex-basis:32%;max-height:38%}.game-shell{height:100dvh}}
 @media(max-height:560px){.auth-shell{align-items:stretch}.chat-panel{flex-basis:30%;min-height:90px}.topbar{height:48px;min-height:48px}}
 @media(max-width:420px){.auth-shell{padding:env(safe-area-inset-top) 12px env(safe-area-inset-bottom)}.auth-content{padding:0 0 12px}.asset-card img{height:88px}}
+
+/* Original emoticon picker structure: six-column GridView, initially GONE. */
+.emoticon-panel{display:none;overflow:auto}
+.emoticon-panel:not(.hidden){display:block}
+.emoticons-grid{display:grid;grid-template-columns:repeat(6,minmax(0,1fr))}
