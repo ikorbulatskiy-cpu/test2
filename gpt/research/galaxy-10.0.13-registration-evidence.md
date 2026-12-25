@@ -117,3 +117,23 @@ A Railway verifier fetched the exact original URL with redirects enabled:
 - No registration inputs, submit form, or registration JavaScript are present in that response.
 
 This confirms that the old WebView destination is still reachable but no longer serves the Galaxy 10.0.13 registration experience. The newer site is a separate destination and is not being substituted for the original flow. The original form's request/response contract cannot be recovered from this current endpoint response.
+
+
+## Original live browser.js registration helpers
+
+The original service JavaScript is still served at `https://galaxy.mobstudio.ru/services/js/browser.js` (HTTP 200, 191,596 bytes at the time of inspection). The following registration behavior is directly present in that script:
+
+- `sendRegister(url, param)` calls `galaBrowser.sendRegister(url, getPostParams(), param)`.
+- `getPostParams()` serializes all inputs and selects inside the browser container as `"field"="value"&`.
+- Checkboxes serialize as `1` or `0`; radio inputs serialize only the selected value; text/select inputs serialize their current value.
+- The serializer also includes the selected indexes for the custom `pages` and `tabs` controls.
+- `getRegParams()` separately extracts the three input names `reg_id`, `reg_nick`, and `reg_pass`, returning them as `name=value |` pairs.
+- The Android bridge `sendRegister(href, postdata, param)` wraps those exact three arguments into the internal `action=register` navigation message documented above.
+
+This establishes the generic form submission serialization and the three registration-specific input names. It does not establish the archived page's complete form HTML, labels, validation rules, or all field names.
+
+## Registration page availability and archive check
+
+The live `a=user_reg` endpoint was fetched with the Android WebView user agent and with the historical query parameters (`userID`, `password`, `usercur`, `dbl`, `kbv`, `lngg`, and `random`). Every tested URL returned the same deprecation page: `This version is no longer supported`. No form controls were returned.
+
+Internet Archive CDX metadata lists historical captures of the registration route, including 2026-05-30, 2022-08-18, 2021-03-09, and earlier captures. The archive replay currently blocks retrieval from the analysis runtime with HTTP 429/403, so the archived HTML itself has not been recovered. No form has been reconstructed from guesses.
