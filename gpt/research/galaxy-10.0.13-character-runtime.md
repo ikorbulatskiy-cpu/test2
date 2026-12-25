@@ -300,3 +300,26 @@ Some earlier notes assigned meanings to the first `yw1.g` tokens that the byteco
 - The `le0.d1` update handler sets `yw1.j` and `yw1.k`, which are passed to `xw1.t(int,String)` for the crown/star overlay. The `yw1.m` value is passed to `xw1.s(int)`; its update source is not assigned here without further call-site evidence.
 
 The browser decoder now reports the raw constructor fields as `constructorString` and `constructorInteger`. The visual builder uses the separately supplied `yw1.i` and `yw1.l` update values when present; it does not guess them from the initial constructor integer.
+
+
+## xw1 overlay state port
+
+The character builder now also consumes the separate state fields when they are present in the stored original character record:
+
+- `yw1.j` and `yw1.k` from `le0.d1`: role marker and optional crown/star resource name. `xw1.t(j,k)` uses `default_crown` for marker 1 and `default_star` for marker 2 when no custom path is supplied; its image uses i41 flags 33 and a vertical offset of negative half the character bounds height.
+- `yw1.m` from `le0.L`: emotion code. `xw1.s(m)` subtracts 1000, resolves `smiles/smile_XX`, and creates a 24×24 image at (20,120) with flags 0.
+- `yw1.p` from `le0.Q`: xw1 drawing flags. The browser only draws the role overlay when bit 16 is set and bit 32 is clear; it only draws the emotion overlay when bit 64 is set and xw1's local toggle is false.
+- The raw constructor string is preserved. The DEX constructor itself strips a leading `+` or `@` and initializes `yw1.j` to 2 or 1 respectively. This is a constructor behavior, not a rating inference. A later `le0.d1` update can override `j/k`.
+
+The browser renderer uses these exact fields only when they exist. It does not create missing role, emotion, or view flags. The default crown/star and smile paths are allow-listed, but their binary files are not yet shipped in Production.
+
+## Confirmed world-object state commands
+
+The browser command adapter now handles these additional DEX-confirmed commands:
+
+- `OBJ_STATUS_SET <id> <status>`: updates the status string on either the primary or auxiliary object.
+- `OBJ_DEL_BY_TYPE <typeId>`: removes matching primary objects and the finalized definition, leaving auxiliary objects untouched.
+- `OBJ_DEL <id>`: removes only a primary object; when it was the last primary object of that type, its finalized definition is removed.
+- `OBJ_ADD`: places an object in the primary collection only when its finalized object definition exists. Otherwise it is kept in the auxiliary collection and a pending definition record is created. Finalizing a definition promotes matching auxiliary objects to primary.
+
+The object renderer path is still incomplete. DEX inspection identified `k11` as the original object renderer: it selects an `i11` state through the `j11` status map, uses render modes -1/0/1, and draws ordered `c20` groups. The full `OBJ_DEF_ADD`, `OBJ_DEF_END`, menu-definition, and `ADD_VIEW` payloads have not yet been ported because the exact wire token layout and image-group payload are not completely verified. The current room therefore is not yet a full original Galaxy world.
