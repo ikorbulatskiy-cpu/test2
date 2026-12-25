@@ -382,7 +382,8 @@ test("yw1.g graphic block follows signed count and five-token stride from DEX", 
   assert.equal(decoded.records[1].sourceMethod, "yw1.f");
   assert.equal(decoded.records[1].resourcePath, "hb/1_");
   assert.deepEqual(decoded.records[1].pl0, { path: "hb/1_", a: -4, b: 5, c: 6 });
-  assert.equal(decoded.records[2].sourceMethod, "rf.a");
+  assert.equal(decoded.records[2].sourceMethod, "unresolved");
+  assert.equal(decoded.records[2].opaque, true);
   assert.equal(decoded.records[2].resourcePath, "53_");
   assert.deepEqual(decoded.records[2].pl0, { path: "53_", a: 7, b: 8, c: 9 });
   assert.equal(decodeYw1GraphicRecord("@", ["opaque-a", "opaque-b", "opaque-c"]).opaque, true);
@@ -544,8 +545,9 @@ test("yw1.g records assemble into SparseArray-ordered gz1 groups", () => {
   assert.deepEqual(decoded.gz1Groups.map(group => group.key), [0, 1]);
   assert.equal(decoded.gz1Groups[0].c, 1);
   assert.deepEqual(decoded.gz1Groups[0].a.map(item => item.path), ["hb/b0_"]);
-  assert.deepEqual(decoded.gz1Groups[1].a.map(item => item.path), ["53_", "hb/1_"]);
-  assert.equal(decoded.gz1Groups[1].e, 0);
+  assert.deepEqual(decoded.gz1Groups[1].a.map(item => item.path), ["hb/1_"]);
+  assert.equal(decoded.unresolvedRecords.length, 1);
+  assert.equal(decoded.complete, false);
 });
 
 test("xw1 builder requires a complete yw1.g block and assembles original c/e groups", () => {
@@ -616,7 +618,7 @@ test("yw1.d and yw1.f groups use the helper's type-derived SparseArray keys", ()
     "tail"
   ]);
   assert.deepEqual(decoded.gz1Groups.map(group => group.key), [5, 7]);
-  assert.deepEqual(decoded.gz1Groups.map(group => group.a[0].path), ["hb/7_", "hb/b5_"]);
+  assert.deepEqual(decoded.gz1Groups.map(group => group.a[0].path), ["hb/b5_", "hb/7_"]);
 });
 
 test("yw1 type 53 and generic record branches remain opaque until their DEX branches are resolved", () => {
