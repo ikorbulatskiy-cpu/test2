@@ -124,3 +124,8 @@ The browser toolbar IDs were aligned with the decoded resource table: `ab_user_n
 The checked-in branch's asset inventory has been compared with the APK asset manifest. The manifest is metadata only; it does not include the 133 smile binaries. The repository audit does not establish that the full original smile set is present. See [the asset audit](galaxy-10.0.13-asset-audit.md). Do not fill the emoticon grid from guessed emoji or manifest classifications.
 
 The separate [toolbar and composer resource map](galaxy-10.0.13-toolbar-composer-resources.md) has been corrected to match the exact child order in `ac_galaxy_full.xml`.
+
+
+## Browser compatibility note: recovery code length
+
+The APK layout's recovery EditText has `maxLength=10`, and the inspected native recovery handler rejects codes shorter than 8. The current browser project's own server, however, generates 11-character recovery codes and validates exactly 11 characters in `gpt/server.js`. The browser input now allows 8–11 characters so characters created by this server can be recovered. This is an explicit compatibility difference in the current web backend, not a claim about the original APK's maximum accepted code length.
