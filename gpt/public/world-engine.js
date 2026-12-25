@@ -288,7 +288,7 @@
    */
   function parseGalaxyInteger(value, field) {
     const text = String(value ?? "");
-    if (!/^[+-]?\\d+$/.test(text)) throw new TypeError("Invalid Galaxy integer: " + field);
+    if (!/^[+-]?[0-9]+$/.test(text)) throw new TypeError("Invalid Galaxy integer: " + field);
     const parsed = Number(text);
     if (!Number.isSafeInteger(parsed)) throw new RangeError("Galaxy integer out of range: " + field);
     return parsed;
