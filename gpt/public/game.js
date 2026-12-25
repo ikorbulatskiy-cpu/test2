@@ -5,7 +5,8 @@ const authView = $("#auth"), gameView = $("#game"), authError = $("#authError");
 const createForm = $("#createForm"), recoverForm = $("#recoverForm");
 const dialog = $("#recoveryDialog");
 let character = null, token = null, socket = null, players = new Map();
-let target = null, keys = new Set(), lastFrame = 0, lastChatLoad = 0;
+let target = null, keys = new Set(), lastFrame = 0, lastMoveSentAt = 0, lastPersistedMove = 0;
+let worldSnapshotLoaded = false;
 const canvas = $("#world"), ctx = canvas.getContext("2d");
 const WORLD = { width: 1800, height: 1100 };
 const gameWorld = new GPTWorldEngine.WorldState();
@@ -33,7 +34,7 @@ function setTab(tab) {
 document.querySelectorAll(".tab").forEach(button => button.addEventListener("click", () => setTab(button.dataset.tab)));
 function showGame() {
   authView.classList.add("hidden"); gameView.classList.remove("hidden");
-  resizeCanvas(); connectWorld(); loadChat(); requestAnimationFrame(frame);
+  resizeCanvas(); connectWorld(); loadWorldSnapshot(); loadChat(); requestAnimationFrame(frame);
 }
 function showAuth() {
   if (socket) socket.disconnect();
@@ -86,6 +87,7 @@ function connectWorld() {
     gameWorld.characters.clear();
     data.players.forEach(addWorldCharacter);
     if (!players.has(String(character.id))) addWorldCharacter(character);
+    if (data.world) { WORLD.width = data.world.width; WORLD.height = data.world.height; }
   });
   socket.on("player:joined", addWorldCharacter);
   socket.on("player:left", p => {
@@ -95,6 +97,39 @@ function connectWorld() {
   socket.on("player:moved", p => { const player=players.get(String(p.id)); if(player){player.targetX=p.x;player.targetY=p.y;} });
   socket.on("world:online", count => $("#onlineCount").textContent = count);
   socket.on("chat:message", appendMessage);
+}
+async function loadWorldSnapshot() {
+  try {
+    const response = await fetch("/api/world/starter");
+    if (!response.ok) throw new Error("world_load_failed");
+    const snapshot = await response.json();
+    gameWorld.groupDefinitions.clear();
+    gameWorld.objectDefinitions.clear();
+    for (const definition of snapshot.definitions || []) {
+      const targetMap = definition.definition_kind === "group"
+        ? gameWorld.groupDefinitions : gameWorld.objectDefinitions;
+      targetMap.set(String(definition.id), definition.payload);
+    }
+    gameWorld.primaryObjects.clear();
+    gameWorld.auxiliaryObjects.clear();
+    gameWorld.interiorElements = [];
+    for (const row of snapshot.objects || []) {
+      const payload = row.payload && typeof row.payload === "object" ? row.payload : {};
+      const object = new GPTWorldEngine.WorldObject({
+        id: row.object_id, typeId: row.type_id, x: row.x, y: row.y,
+        status: row.status, definitionId: row.type_id,
+        layers: Array.isArray(payload.renderLayers) ? payload.renderLayers : [],
+        states: payload.states && typeof payload.states === "object" ? payload.states : {},
+        raw: payload
+      });
+      if (row.collection_kind === "interior") gameWorld.interiorElements.push(object);
+      else if (row.collection_kind === "primary") gameWorld.primaryObjects.set(object.id, object);
+      else gameWorld.auxiliaryObjects.set(object.id, object);
+    }
+    worldSnapshotLoaded = true;
+  } catch (error) {
+    console.warn("world_snapshot_unavailable", error.message);
+  }
 }
 async function loadChat() {
   try {
@@ -124,16 +159,25 @@ canvas.addEventListener("pointerdown",event=>{
   const point=screenToWorld(event.clientX,event.clientY);
   target={x:point.x,y:point.y};
 });
+function viewportSize() {
+  const rect = canvas.getBoundingClientRect();
+  const viewWidth = Math.min(WORLD.width, Math.max(560, rect.width * 1.6));
+  const viewHeight = Math.min(WORLD.height, viewWidth * rect.height / Math.max(1, rect.width));
+  return { rect, viewWidth, viewHeight };
+}
 function screenToWorld(clientX,clientY) {
-  const rect=canvas.getBoundingClientRect(), camera=cameraPosition();
-  return {x:(clientX-rect.left)*WORLD.width/rect.width+camera.x,y:(clientY-rect.top)*WORLD.height/rect.height+camera.y};
+  const {rect,viewWidth,viewHeight}=viewportSize(), camera=cameraPosition(viewWidth,viewHeight);
+  return {x:(clientX-rect.left)*viewWidth/rect.width+camera.x,y:(clientY-rect.top)*viewHeight/rect.height+camera.y};
 }
 window.addEventListener("keydown",event=>{ if(["INPUT","TEXTAREA"].includes(document.activeElement.tagName))return; if(["w","a","s","d","ArrowUp","ArrowDown","ArrowLeft","ArrowRight"].includes(event.key)){keys.add(event.key.toLowerCase());event.preventDefault();}});
 window.addEventListener("keyup",event=>keys.delete(event.key.toLowerCase()));
-function cameraPosition() {
-  const me=players.get(String(character?.id)); const rect=canvas.getBoundingClientRect();
-  const viewW=rect.width*WORLD.width/Math.max(rect.width,1), viewH=rect.height*WORLD.height/Math.max(rect.height,1);
-  return {x:Math.max(0,Math.min(WORLD.width-viewW,(me?.x||WORLD.width/2)-viewW/2)),y:Math.max(0,Math.min(WORLD.height-viewH,(me?.y||WORLD.height/2)-viewH/2))};
+function cameraPosition(viewW,viewH) {
+  const me=players.get(String(character?.id));
+  const centerX=me?.x ?? WORLD.width/2, centerY=me?.y ?? WORLD.height/2;
+  return {
+    x:Math.max(0,Math.min(WORLD.width-viewW,centerX-viewW/2)),
+    y:Math.max(0,Math.min(WORLD.height-viewH,centerY-viewH/2))
+  };
 }
 function drawGround() {
   ctx.fillStyle="#a6c8b7";ctx.fillRect(0,0,WORLD.width,WORLD.height);
@@ -166,16 +210,20 @@ function frame(time) {
   const me=players.get(String(character?.id));
   if(me) {
     let dx=0,dy=0;if(keys.has("w")||keys.has("arrowup"))dy--;if(keys.has("s")||keys.has("arrowdown"))dy++;if(keys.has("a")||keys.has("arrowleft"))dx--;if(keys.has("d")||keys.has("arrowright"))dx++;
-    if(dx||dy){const len=Math.hypot(dx,dy);me.x+=dx/len*190*dt;me.y+=dy/len*190*dt;target=null;socket?.emit("player:move",{x:Math.round(me.x),y:Math.round(me.y)});}
-    else if(target){const vx=target.x-me.x,vy=target.y-me.y,dist=Math.hypot(vx,vy),step=190*dt;if(dist<step){me.x=target.x;me.y=target.y;target=null;}else{me.x+=vx/dist*step;me.y+=vy/dist*step;}socket?.emit("player:move",{x:Math.round(me.x),y:Math.round(me.y)});}
+    if(dx||dy){const len=Math.hypot(dx,dy);me.x+=dx/len*190*dt;me.y+=dy/len*190*dt;target=null;}
+    else if(target){const vx=target.x-me.x,vy=target.y-me.y,dist=Math.hypot(vx,vy),step=190*dt;if(dist<step){me.x=target.x;me.y=target.y;target=null;}else{me.x+=vx/dist*step;me.y+=vy/dist*step;}}
     me.x=Math.max(24,Math.min(WORLD.width-24,me.x));me.y=Math.max(80,Math.min(WORLD.height-24,me.y));
+    if((dx||dy||target) && time-lastMoveSentAt>=80 && socket?.connected){
+      socket.emit("player:move",{x:Math.round(me.x),y:Math.round(me.y)});
+      lastMoveSentAt=time;
+    }
   }
   for(const p of players.values()){if(p.id!==character?.id){p.x+=(p.targetX-p.x)*Math.min(1,dt*10);p.y+=(p.targetY-p.y)*Math.min(1,dt*10);}}
-  const rect=canvas.getBoundingClientRect();const dpr=Math.min(window.devicePixelRatio||1,2);
-  const scaleX=rect.width/WORLD.width,scaleY=rect.height/WORLD.height;
-  const camera=cameraPosition();ctx.setTransform(dpr,0,0,dpr,0,0);
-  ctx.clearRect(0,0,rect.width,rect.height);ctx.save();ctx.scale(scaleX,scaleY);ctx.translate(-camera.x,-camera.y);
-  drawGround();planetRenderer.render(gameWorld);ctx.restore();
+  const {rect,viewWidth,viewHeight}=viewportSize();const dpr=Math.min(window.devicePixelRatio||1,2);
+  const scale=rect.width/viewWidth;
+  const camera=cameraPosition(viewWidth,viewHeight);ctx.setTransform(dpr,0,0,dpr,0,0);
+  ctx.clearRect(0,0,rect.width,rect.height);ctx.save();ctx.scale(scale,scale);ctx.translate(-camera.x,-camera.y);
+  planetRenderer.render(gameWorld);ctx.restore();
 }
 (async function restoreSession(){
   try{
