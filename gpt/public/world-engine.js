@@ -888,6 +888,8 @@
       const parseIntegerArray = (rawValues, fieldName) => {
         return rawValues.split(",").map(value => galaxyInteger(value, fieldName));
       };
+      const e6O = parseIntegerArray(parts[arrayStart], "e6.o durations");
+      const e6P = parseIntegerArray(parts[frameOrderIndex], "e6.p frame order");
       return {
         kind: "animation",
         rating: value,
@@ -896,10 +898,11 @@
         frameCount,
         frames,
         auxiliaryImages,
-        e6O: parseIntegerArray(parts[arrayStart], "e6.o durations"),
-        e6P: parseIntegerArray(parts[frameOrderIndex], "e6.p frame order"),
-        durations: parseIntegerArray(parts[arrayStart], "e6.o durations"),
-        frameOrder: parseIntegerArray(parts[frameOrderIndex], "e6.p frame order")
+        e6O,
+        e6P,
+        durations: e6O,
+        frameOrder: e6P,
+        timeline: new GalaxyE6Timeline({ e6R: animationCode, e6O, e6P })
       };
     }
 
@@ -938,5 +941,5 @@
     }
   }
 
-  return { AnimationTimeline, WorldObject, WorldDefinition, CharacterVisualState, ViewScriptStore, WorldState, GalaxyCommandAdapter, SpriteAssetRegistry, PlanetRenderer, GALAXY_ASSET_PATHS, auraPathForRating, parseGalaxyVisualDescriptor, decodeYw1GraphicRecord, decodeYw1GraphicBlock };
+  return { AnimationTimeline, WorldObject, WorldDefinition, CharacterVisualState, ViewScriptStore, WorldState, GalaxyCommandAdapter, SpriteAssetRegistry, PlanetRenderer, GALAXY_ASSET_PATHS, auraPathForRating, parseGalaxyVisualDescriptor, GalaxyE6Timeline, calculateI41DestinationRect, decodeYw1GraphicRecord, decodeYw1GraphicBlock };
 });
