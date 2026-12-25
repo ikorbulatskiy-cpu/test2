@@ -421,7 +421,7 @@ test("yw1.g generic numeric records preserve rf.a grouping and pl0 sign", () => 
 });
 
 test("yw1.g decodes c/e extras and the -2 k tail using DEX static tables", () => {
-  const decoded = decodeYw1GraphicBlock("header nickname 17 9 1 1 0 fffffffe end");
+  const decoded = decodeYw1GraphicBlock("header nickname 17 9 1 1 0 -2 end");
   assert.deepEqual(decoded.extraGraphics, [
     { sourceMethod: "yw1.c", resourcePath: "hb/b1_", pl0: { path: "hb/b1_", a: 0, b: 0, c: 33 } },
     { sourceMethod: "yw1.e", resourcePath: "hb/1_", pl0: { path: "hb/1_", a: 0, b: 74, c: 33 } }
