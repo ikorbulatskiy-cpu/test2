@@ -724,6 +724,7 @@
   function auraPathForRating(rating) {
     if (!finite(rating)) return null;
     const value = number(rating);
+    if (value < 0) return null;
     const effectiveValue = Math.abs(Math.max(value, -100));
     const thresholds = [100, 500, 1000, 5000, 10000];
     let selected = -1;
@@ -760,7 +761,7 @@
   /*
    * Port of the inspected e6 frame clock. e6.o is the duration array,
    * e6.p is the frame-order array, e6.m is the timing index, and e6.n is
-   * the selected frame. Mode 1 stops at timing index 2; mode 2 continues.
+   * the selected frame. Mode 1 stops when the frame index wraps to 0; mode 2 continues.
    */
   class GalaxyE6Timeline {
     constructor({ e6R, e6O, e6P }) {
@@ -836,7 +837,7 @@
     if (!finite(rating)) throw new TypeError("Galaxy rating must be numeric");
     const value = number(rating);
     const effectiveValue = Math.abs(Math.max(value, -100));
-    if (effectiveValue < 100) return { kind: "none", rating: value, images: [] };
+    if (value < 0 || effectiveValue < 100) return { kind: "none", rating: value, images: [] };
 
     const auraPath = auraPathForRating(value);
     const raw = typeof descriptor === "string" ? descriptor : "";
