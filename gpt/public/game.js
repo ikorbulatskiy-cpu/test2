@@ -5,8 +5,7 @@ const authView = $("#auth"), gameView = $("#game"), authError = $("#authError");
 const createForm = $("#createForm"), recoverForm = $("#recoverForm");
 const dialog = $("#recoveryDialog");
 let character = null, token = null, socket = null, players = new Map();
-let target = null, keys = new Set(), lastFrame = 0, lastMoveSentAt = 0, lastPersistedMove = 0;
-let worldSnapshotLoaded = false;
+let target = null, keys = new Set(), lastFrame = 0, lastMoveSentAt = 0;
 const canvas = $("#world"), ctx = canvas.getContext("2d");
 const WORLD = { width: 1800, height: 1100 };
 const gameWorld = new GPTWorldEngine.WorldState();
@@ -103,30 +102,8 @@ async function loadWorldSnapshot() {
     const response = await fetch("/api/world/starter");
     if (!response.ok) throw new Error("world_load_failed");
     const snapshot = await response.json();
-    gameWorld.groupDefinitions.clear();
-    gameWorld.objectDefinitions.clear();
-    for (const definition of snapshot.definitions || []) {
-      const targetMap = definition.definition_kind === "group"
-        ? gameWorld.groupDefinitions : gameWorld.objectDefinitions;
-      targetMap.set(String(definition.id), definition.payload);
-    }
-    gameWorld.primaryObjects.clear();
-    gameWorld.auxiliaryObjects.clear();
-    gameWorld.interiorElements = [];
-    for (const row of snapshot.objects || []) {
-      const payload = row.payload && typeof row.payload === "object" ? row.payload : {};
-      const object = new GPTWorldEngine.WorldObject({
-        id: row.object_id, typeId: row.type_id, x: row.x, y: row.y,
-        status: row.status, definitionId: row.type_id,
-        layers: Array.isArray(payload.renderLayers) ? payload.renderLayers : [],
-        states: payload.states && typeof payload.states === "object" ? payload.states : {},
-        raw: payload
-      });
-      if (row.collection_kind === "interior") gameWorld.interiorElements.push(object);
-      else if (row.collection_kind === "primary") gameWorld.primaryObjects.set(object.id, object);
-      else gameWorld.auxiliaryObjects.set(object.id, object);
-    }
-    worldSnapshotLoaded = true;
+    gameWorld.loadSnapshot(snapshot);
+
   } catch (error) {
     console.warn("world_snapshot_unavailable", error.message);
   }
