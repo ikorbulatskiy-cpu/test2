@@ -278,21 +278,23 @@ test("Galaxy hb production proxy accepts only manifest paths and fetches the ori
 });
 
 
-test("yw1.g graphic block decodes only DEX-confirmed d/f records and preserves unknown records", () => {
+test("yw1.g graphic block follows signed count and five-token stride from DEX", () => {
   const decoded = decodeYw1GraphicBlock([
-    "header", "nickname", "17", "9", "3",
-    "+2", "10", "20", "30",
-    "54", "4", "5", "6",
-    "53", "opaque-a", "opaque-b", "opaque-c",
+    "header", "nickname", "17", "9", "-3",
+    "+2", "10", "20", "30", "reserved-1",
+    "54", "4", "5", "6", "reserved-2",
+    "@", "opaque-a", "opaque-b", "opaque-c", "reserved-3",
     "tail"
   ]);
   assert.deepEqual(decoded.header, {
-    h: "header", name: "nickname", characterId: 17, value: 9, signedRecordCount: 3
+    h: "header", name: "nickname", characterId: 17,
+    validatedInteger: 9, signedRecordCount: -3
   });
   assert.equal(decoded.records[0].sourceMethod, "yw1.d");
   assert.equal(decoded.records[0].resourcePath, "hb/b0_");
   assert.deepEqual(decoded.records[0].pl0, { path: "hb/b0_", a: 10, b: 20, c: 30 });
   assert.equal(decoded.records[0].plusPrefix, true);
+  assert.equal(decoded.records[0].extraToken, "reserved-1");
   assert.equal(decoded.records[1].sourceMethod, "yw1.f");
   assert.equal(decoded.records[1].resourcePath, "hb/1_");
   assert.deepEqual(decoded.records[1].pl0, { path: "hb/1_", a: 4, b: -5, c: 6 });
@@ -300,6 +302,12 @@ test("yw1.g graphic block decodes only DEX-confirmed d/f records and preserves u
   assert.equal(decoded.records[2].resourcePath, null);
   assert.deepEqual(decoded.tailTokens, ["tail"]);
   assert.equal(decoded.complete, false);
+});
+
+test("yw1.g positive record count skips the graphic block as in the original branch", () => {
+  const decoded = decodeYw1GraphicBlock("header nickname 17 9 3 trailing tokens");
+  assert.equal(decoded.records.length, 0);
+  assert.deepEqual(decoded.tailTokens, ["trailing", "tokens"]);
 });
 
 test("yw1 graphic decoder rejects truncated blocks and invalid pl0 integers", () => {
