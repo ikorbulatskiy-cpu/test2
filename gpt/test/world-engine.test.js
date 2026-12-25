@@ -237,8 +237,8 @@ test("Galaxy aura thresholds match the inspected xw1 rating mapping", () => {
   assert.equal(auraPathForRating(-1), null);
   assert.equal(auraPathForRating(0), null);
   assert.equal(auraPathForRating(99), null);
-  assert.equal(auraPathForRating(-100), "aura/0_1_.webp");
-  assert.equal(auraPathForRating(-101), "aura/0_1_.webp");
+  assert.equal(auraPathForRating(-100), null);
+  assert.equal(auraPathForRating(-101), null);
   assert.equal(auraPathForRating(100), "aura/0_1_.webp");
   assert.equal(auraPathForRating(500), "aura/0_2_.webp");
   assert.equal(auraPathForRating(1000), "aura/0_3_.webp");
@@ -253,7 +253,8 @@ test("browser client does not draw guessed renderLayers as original Galaxy chara
   const client = fs.readFileSync(path.join(__dirname, "../public/game.js"), "utf8");
   assert.doesNotMatch(client, /object\.appearance\?\.renderLayers/);
   assert.doesNotMatch(client, /spriteAssets\.drawLayers/);
-  assert.match(client, /Do not render the project's normalized renderLayers DTO/);
+  assert.match(client, /spriteAssets\.drawGalaxyVisual/);
+  assert.match(client, /object\.galaxyVisual/);
 });
 
 
@@ -299,8 +300,8 @@ test("yw1.g graphic block follows signed count and five-token stride from DEX", 
   assert.equal(decoded.records[1].resourcePath, "hb/1_");
   assert.deepEqual(decoded.records[1].pl0, { path: "hb/1_", a: 4, b: -5, c: 6 });
   assert.equal(decoded.records[2].sourceMethod, "rf.a");
-  assert.equal(decoded.records[2].resourcePath, "53_");
-  assert.deepEqual(decoded.records[2].pl0, { path: "53_", a: 7, b: 8, c: 9 });
+  assert.equal(decoded.records[2].resourcePath, "53");
+  assert.deepEqual(decoded.records[2].pl0, { path: "53", a: 7, b: -8, c: 9 });
   assert.equal(decodeYw1GraphicRecord("@", ["opaque-a", "opaque-b", "opaque-c"]).opaque, true);
   assert.deepEqual(decoded.tailTokens, ["tail"]);
   assert.equal(decoded.complete, false);
