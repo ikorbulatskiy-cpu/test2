@@ -11,19 +11,17 @@ const canvas = $("#world"), ctx = canvas.getContext("2d");
 const WORLD = { width: 1800, height: 1100 };
 const gameWorld = new GPTWorldEngine.WorldState();
 const galaxyCommands = new GPTWorldEngine.GalaxyCommandAdapter(gameWorld);
-const spriteAssets = new GPTWorldEngine.SpriteAssetRegistry();
-const planetRenderer = new GPTWorldEngine.PlanetRenderer(ctx, (context, object, layers, phase, visual) => {
-  if (gameWorld.characters.has(String(object.id))) {
-    const characterLayers = visual?.baseLayers?.length ? visual.baseLayers : object.appearance?.renderLayers;
-    if (Array.isArray(characterLayers) && characterLayers.length) spriteAssets.drawLayers(context, characterLayers, object, phase);
-    return;
-  }
-  spriteAssets.drawLayers(context, layers, object, phase);
+const planetRenderer = new GPTWorldEngine.PlanetRenderer(ctx, () => {
+  /*
+   * Original Galaxy character/object layer decoding is not connected yet.
+   * Do not render the project's normalized renderLayers DTO as if it were
+   * the original yw1/pl0/gz1 format. Keep the world renderer inert until
+   * the exact APK parser and layer semantics are available.
+   */
 });
 function addWorldCharacter(data) {
   const player = new GPTWorldEngine.WorldObject({ id: data.id, x: data.x, y: data.y, layers: [] });
   player.nickname = data.nickname;
-  player.appearance = data.appearance || {};
   player.targetX = data.x;
   player.targetY = data.y;
   gameWorld.characters.set(String(data.id), player);
