@@ -283,7 +283,7 @@ test("yw1.g graphic block follows signed count and five-token stride from DEX", 
     "header", "nickname", "17", "9", "-3",
     "+2", "10", "20", "30", "reserved-1",
     "54", "4", "5", "6", "reserved-2",
-    "@", "opaque-a", "opaque-b", "opaque-c", "reserved-3",
+    "53", "7", "8", "9", "reserved-3",
     "tail"
   ]);
   assert.deepEqual(decoded.header, {
@@ -298,8 +298,10 @@ test("yw1.g graphic block follows signed count and five-token stride from DEX", 
   assert.equal(decoded.records[1].sourceMethod, "yw1.f");
   assert.equal(decoded.records[1].resourcePath, "hb/1_");
   assert.deepEqual(decoded.records[1].pl0, { path: "hb/1_", a: 4, b: -5, c: 6 });
-  assert.equal(decoded.records[2].opaque, true);
-  assert.equal(decoded.records[2].resourcePath, null);
+  assert.equal(decoded.records[2].sourceMethod, "rf.a");
+  assert.equal(decoded.records[2].resourcePath, "53_");
+  assert.deepEqual(decoded.records[2].pl0, { path: "53_", a: 7, b: 8, c: 9 });
+  assert.equal(decodeYw1GraphicRecord("@", ["opaque-a", "opaque-b", "opaque-c"]).opaque, true);
   assert.deepEqual(decoded.tailTokens, ["tail"]);
   assert.equal(decoded.complete, false);
 });
