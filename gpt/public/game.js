@@ -136,7 +136,7 @@ function connectWorld() {
       galaxyCommands.apply(packet.command, packet.fields);
     }
   });
-  socket.on("world:online", count => $("#ab_user_number_online").textContent = count);
+  socket.on("world:online", count => $("#ab_user_number").textContent = count);
   socket.on("chat:message", appendMessage);
 }
 async function loadWorldSnapshot() {
