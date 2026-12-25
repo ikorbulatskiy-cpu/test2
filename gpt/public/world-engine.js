@@ -418,8 +418,18 @@
       throw new TypeError("yw1 graphic block header is incomplete");
     }
 
-    let yw1I = -1;
-    try { yw1I = parseGalaxyInteger(tokens[2], "yw1.i"); } catch {}
+    let characterId = -1;
+    try { characterId = parseGalaxyInteger(tokens[2], "character id"); } catch {}
+    let name = tokens[1];
+    let nameMarker = 0;
+    if (name.startsWith("+")) {
+      nameMarker = 2;
+      name = name.slice(1);
+    }
+    if (name.startsWith("@")) {
+      nameMarker = 1;
+      name = name.slice(1);
+    }
     const headerValidationInteger = parseGalaxyInteger(tokens[3], "header validation integer");
     const signedCount = parseGalaxyInteger(tokens[4], "graphic record count");
     const recordCount = signedCount < 0 && signedCount !== -2147483648 ? -signedCount : 0;
@@ -449,7 +459,10 @@
 
     const result = {
       header: {
-        h: tokens[0], k: tokens[1], i: yw1I,
+        h: tokens[0],
+        name,
+        nameMarker,
+        characterId,
         validatedInteger: headerValidationInteger,
         signedRecordCount: signedCount
       },
@@ -979,7 +992,7 @@
     if (!decoded.complete) {
       throw new Error("Incomplete original yw1.g data: " + (decoded.tailError || "opaque record"));
     }
-    const xw1Value = Number.isInteger(rating) ? rating : decoded.header.i;
+    const xw1Value = Number.isInteger(rating) ? rating : 0;
     const descriptor = parseGalaxyVisualDescriptor(xw1Value, typeof visualDescriptor === "string" ? visualDescriptor : "");
     const groups = [];
     const makeImages = values => (values || []).map(pl0 => ({
@@ -1025,8 +1038,10 @@
 
     return {
       kind: "character",
-      yw1I: decoded.header.i,
-      xw1Value: Number(xw1Value),
+      characterId: decoded.header.characterId,
+      name: decoded.header.name,
+      nameMarker: decoded.header.nameMarker,
+      rating: Number(xw1Value),
       scale: finite(scale) && number(scale) > 0 ? number(scale) : 1,
       groups,
       decoded
