@@ -13,6 +13,20 @@ The checked-in asset tree contains:
 
 The manifest describes 344 source assets: 186 `hb`, 5 `aura`, 20 `rating`, and 133 `smiles`. The manifest explicitly says it is metadata only and does not contain the binary image files.
 
+
+## Exact checked-in binary inventory after the latest asset-path registration
+
+A recursive Git tree check on this branch found **32 binary/image files** under `gpt/public/assets/galaxy/`:
+- 5 files under `hb/` (the manifest lists 186);
+- 2 character-effect files;
+- 4 character-selection files;
+- 4 chat files;
+- 17 root-level images/SVGs.
+
+There are currently **zero checked-in files** under `aura/`, `rating/`, and `smiles/`. The 344-entry manifest is complete as a path/metadata inventory, but it is not a binary asset bundle. The 11 newly registered files are already present in the tree; registering a path does not install its image bytes.
+
+The installer at `gpt/scripts/install-galaxy-assets.js` validates every file against the SHA-256 values in `ASSET-MANIFEST.json` before copying the archive into `public/assets/galaxy/`. The actual image bundle still needs to be installed using that verified archive. No filenames or image contents should be synthesized to fill the missing directories.
+
 ## What is not established by this repository audit
 
 - The manifest is not proof that all 344 binary files are deployed in the repository.
