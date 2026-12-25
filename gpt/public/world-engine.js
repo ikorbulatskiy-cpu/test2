@@ -373,12 +373,10 @@
         case "OBJ_STATUS_SET": {
           const id = f.length >= 2 ? integer(f[0]) : null;
           const count = f.length >= 2 ? integer(f[1]) : null;
-          if (id === null || count === null) return { ok: false, reason: "invalid_fields" };
-          const end = count * 2;
-          if (count > 1 && f.length < end) return { ok: false, reason: "invalid_fields" };
-          const status = [];
-          for (let index = 2; index < end; index++) status.push(String(f[index]));
-          return { ok: this.world.setObjectStatus(id, status.join(" ").trim()) };
+          const end = count === null ? -1 : count + 2;
+          if (id === null || count === null || count < 0 || f.length < end) return { ok: false, reason: "invalid_fields" };
+          const status = f.slice(2, end).map(String).join(" ").trim();
+          return { ok: this.world.setObjectStatus(id, status) };
         }
         case "OBJ_MOVE": {
           const id = f.length === 5 ? integer(f[0]) : null;
