@@ -8,6 +8,20 @@ let character = null, token = null, socket = null, players = new Map();
 let target = null, keys = new Set(), lastFrame = 0, lastChatLoad = 0;
 const canvas = $("#world"), ctx = canvas.getContext("2d");
 const WORLD = { width: 1800, height: 1100 };
+const gameWorld = new GPTWorldEngine.WorldState();
+const planetRenderer = new GPTWorldEngine.PlanetRenderer(ctx, (_context, player, _layers, phase) => {
+  if (phase === 0) drawPlayer(player, String(player.id) === String(character?.id));
+});
+function addWorldCharacter(data) {
+  const player = new GPTWorldEngine.WorldObject({ id: data.id, x: data.x, y: data.y, layers: [] });
+  player.nickname = data.nickname;
+  player.appearance = data.appearance || {};
+  player.targetX = data.x;
+  player.targetY = data.y;
+  gameWorld.characters.set(String(data.id), player);
+  players.set(String(data.id), player);
+  return player;
+}
 const COLORS = ["#f1c7a5","#d99b73","#a96845","#75452f"];
 
 function setTab(tab) {
@@ -69,11 +83,15 @@ function connectWorld() {
   socket.on("connect_error", error => { $("#onlineCount").textContent = "нет связи"; console.warn(error.message); });
   socket.on("world:init", data => {
     players.clear();
-    data.players.forEach(p => players.set(String(p.id),{...p,targetX:p.x,targetY:p.y}));
-    if (!players.has(String(character.id))) players.set(String(character.id),{...character,targetX:character.x,targetY:character.y});
+    gameWorld.characters.clear();
+    data.players.forEach(addWorldCharacter);
+    if (!players.has(String(character.id))) addWorldCharacter(character);
   });
-  socket.on("player:joined", p => players.set(String(p.id),{...p,targetX:p.x,targetY:p.y}));
-  socket.on("player:left", p => players.delete(String(p.id)));
+  socket.on("player:joined", addWorldCharacter);
+  socket.on("player:left", p => {
+    players.delete(String(p.id));
+    gameWorld.characters.delete(String(p.id));
+  });
   socket.on("player:moved", p => { const player=players.get(String(p.id)); if(player){player.targetX=p.x;player.targetY=p.y;} });
   socket.on("world:online", count => $("#onlineCount").textContent = count);
   socket.on("chat:message", appendMessage);
@@ -153,10 +171,11 @@ function frame(time) {
     me.x=Math.max(24,Math.min(WORLD.width-24,me.x));me.y=Math.max(80,Math.min(WORLD.height-24,me.y));
   }
   for(const p of players.values()){if(p.id!==character?.id){p.x+=(p.targetX-p.x)*Math.min(1,dt*10);p.y+=(p.targetY-p.y)*Math.min(1,dt*10);}}
-  const rect=canvas.getBoundingClientRect();const scaleX=rect.width/WORLD.width,scaleY=rect.height/WORLD.height;
-  const camera=cameraPosition();ctx.setTransform(window.devicePixelRatio||1,0,0,window.devicePixelRatio||1,0,0);
+  const rect=canvas.getBoundingClientRect();const dpr=Math.min(window.devicePixelRatio||1,2);
+  const scaleX=rect.width/WORLD.width,scaleY=rect.height/WORLD.height;
+  const camera=cameraPosition();ctx.setTransform(dpr,0,0,dpr,0,0);
   ctx.clearRect(0,0,rect.width,rect.height);ctx.save();ctx.scale(scaleX,scaleY);ctx.translate(-camera.x,-camera.y);
-  drawGround();players.forEach(p=>drawPlayer(p,p.id===character?.id));ctx.restore();
+  drawGround();planetRenderer.render(gameWorld);ctx.restore();
 }
 (async function restoreSession(){
   try{
