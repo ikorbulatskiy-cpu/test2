@@ -235,8 +235,10 @@ test("i41 asset loader resolves only paths from the researched APK manifest", ()
 test("Galaxy aura thresholds match the inspected xw1 rating mapping", () => {
   const { auraPathForRating } = require("../public/world-engine.js");
   assert.equal(auraPathForRating(-1), null);
-  assert.equal(auraPathForRating(0), "aura/0_1_.webp");
-  assert.equal(auraPathForRating(99), "aura/0_1_.webp");
+  assert.equal(auraPathForRating(0), null);
+  assert.equal(auraPathForRating(99), null);
+  assert.equal(auraPathForRating(-100), "aura/0_1_.webp");
+  assert.equal(auraPathForRating(-101), "aura/0_1_.webp");
   assert.equal(auraPathForRating(100), "aura/0_1_.webp");
   assert.equal(auraPathForRating(500), "aura/0_2_.webp");
   assert.equal(auraPathForRating(1000), "aura/0_3_.webp");
