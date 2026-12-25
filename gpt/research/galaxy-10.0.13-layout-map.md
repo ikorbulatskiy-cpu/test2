@@ -146,3 +146,8 @@ The i41 asset resolver and verified xw1 aura-rating thresholds are implemented i
 ## Recovery input parity correction
 
 The browser recovery field now follows the inspected native login XML: password input, maximum length 10, with the native handler's minimum length of 8. The previous browser-only maximum of 11 was not supported by the inspected layout and has been removed. This does not claim that the server accepts every 8–10 character value; server-side validation remains authoritative.
+
+
+## Browser parity audit
+
+The current browser implementation's remaining non-source-backed layout and behavior differences are tracked separately in [the browser parity audit](galaxy-10.0.13-browser-parity-audit.md). In particular, its chat row templates, responsive proportions, login form and reconnect overlay are not yet a faithful reproduction of the original Android layouts. The audit distinguishes these provisional browser choices from verified APK structures.
