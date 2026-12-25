@@ -724,7 +724,6 @@
   function auraPathForRating(rating) {
     if (!finite(rating)) return null;
     const value = number(rating);
-    if (value < 0) return null;
     const effectiveValue = Math.abs(Math.max(value, -100));
     const thresholds = [100, 500, 1000, 5000, 10000];
     let selected = -1;
@@ -837,7 +836,7 @@
     if (!finite(rating)) throw new TypeError("Galaxy rating must be numeric");
     const value = number(rating);
     const effectiveValue = Math.abs(Math.max(value, -100));
-    if (value < 0 || effectiveValue < 100) return { kind: "none", rating: value, images: [] };
+    if (effectiveValue < 100) return { kind: "none", rating: value, images: [] };
 
     const auraPath = auraPathForRating(value);
     const raw = typeof descriptor === "string" ? descriptor : "";
