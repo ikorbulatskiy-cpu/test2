@@ -100,6 +100,11 @@ function connectWorld() {
     gameWorld.characters.delete(String(p.id));
   });
   socket.on("player:moved", p => { const player=players.get(String(p.id)); if(player){player.targetX=p.x;player.targetY=p.y;} });
+  socket.on("world:definition", definition => {
+    if (!definition || !definition.id || !definition.payload) return;
+    const target = definition.definition_kind === "group" ? gameWorld.groupDefinitions : gameWorld.objectDefinitions;
+    target.set(String(definition.id), definition.payload);
+  });
   socket.on("world:command", packet => {
     if (packet && typeof packet.command === "string" && Array.isArray(packet.fields)) {
       galaxyCommands.apply(packet.command, packet.fields);
