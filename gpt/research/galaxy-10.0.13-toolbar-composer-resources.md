@@ -17,13 +17,13 @@ The resource table maps drawable entry indexes 42, 45 and 474 to `ab_back`, `ab_
 ## Composer
 
 The original horizontal LinearLayout is view ID `2131296428`. Its child order is:
-1. ImageView view ID `2131296993`, drawable ID `2131231082` = `mid_action`.
+1. ImageView view ID `2131296993`, drawable ID `2131231082` = `mid_emo`.
 2. ImageView view ID `2131296936`, drawable ID `2131231081` = `mid_cancel_mention`.
 3. `ru.mobstudio.andgalaxy.views.GalaxyEditText`, view ID `2131296661`.
-4. ImageView view ID `2131296971`, drawable ID `2131231083` = `mid_emo`.
-5. ImageView view ID `2131296323`, drawable ID `2131231080` = `mid_send`.
+4. ImageView view ID `2131296971`, drawable ID `2131231083` = `mid_send`.
+5. ImageView view ID `2131296323`, drawable ID `2131231080` = `mid_action`.
 
-The drawable resource table maps entry indexes 360-363 to those four exact names. Each ImageView has a 48dp width and 56dp height in the source layout. The text field has width 0dp and weight 1.
+The drawable resource table maps entry indexes 360-363 to those four exact names. The order above follows the child sequence in `ac_galaxy_full.xml`; do not reorder by resource-table index. Each ImageView has a 48dp width and 56dp height in the source layout. The text field has width 0dp and weight 1.
 
 ## Browser implementation changes
 
