@@ -170,10 +170,9 @@
         }
         case "OBJ_DEL":
           return { ok: this.world.removeObject(f[0]) };
-        case "OBJ_DEL_BY_TYPE":
-          return { ok: finite(f[0]), removed: finite(f[0]) ? this.world.removeObjectsByType(f[0]) : 0 };
-        case "OBJ_STATUS_SET":
-          return { ok: f.length >= 2 && this.world.setObjectStatus(f[0], f[1]) };
+        // OBJ_DEL_BY_TYPE and OBJ_STATUS_SET are represented in WorldState,
+        // but their exact packet field layouts were not established in the
+        // available research notes, so the wire adapter deliberately rejects them.
         case "OBJ_MOVE":
           return { ok: f.length === 5 && this.world.moveObject(f[0], f[1], f[2], f[3], f[4]) };
         case "OBJ_POS_SET":
