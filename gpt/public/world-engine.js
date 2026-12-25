@@ -322,7 +322,7 @@
         // and aura resources are APK assets, not server_pics resources.
         if (!path.startsWith("hb/")) return null;
         const file = path.slice("hb/".length);
-        return "/api/assets/galaxy/hb/" + encodeURIComponent(file.replace(/\\.webp$/, ".png"));
+        return "/api/assets/galaxy/hb/" + encodeURIComponent(file.endsWith(".webp") ? file.slice(0, -5) + ".png" : file);
       }
       return this.baseUrl + path.split("/").map(encodeURIComponent).join("/");
     }
