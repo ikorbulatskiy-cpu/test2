@@ -567,7 +567,7 @@
       const typeToken = plusPrefix ? rawType.slice(1) : rawType;
       const rawRecordTokens = tokens.slice(cursor, cursor + 5);
       let record;
-      const numericType = /^\\d+$/.test(typeToken) ? Number(typeToken) : null;
+      const numericType = /^\d+$/.test(typeToken) ? Number(typeToken) : null;
       if (numericType === 53 || (numericType !== null && (numericType < 2 || numericType > 52) && (numericType < 54 || numericType > 102))) {
         record = {
           sourceMethod: "unresolved",
