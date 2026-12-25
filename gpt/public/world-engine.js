@@ -600,12 +600,14 @@
     }
 
     if (descriptorKind === 2) {
+      if (parts.length < 5) throw new RangeError("Incomplete xw1 animation descriptor");
       const animationCode = galaxyInteger(parts[1], "animation code");
       const frameCount = galaxyInteger(parts[2], "animation frame count");
       if (frameCount < 0) throw new RangeError("Negative xw1 animation frame count");
       const arrayStart = 3 + frameCount * 4;
-      const durationsIndex = arrayStart + 4;
-      if (parts.length <= durationsIndex) throw new RangeError("Missing xw1 animation arrays");
+      const frameOrderIndex = arrayStart + 1;
+      if (parts.length <= frameOrderIndex) throw new RangeError("Missing xw1 animation arrays");
+
       const frames = [];
       const auxiliaryImages = [];
       for (let frame = 0; frame < frameCount; frame += 1) {
@@ -620,6 +622,7 @@
         if (resource.auxiliary) auxiliaryImages.push(item);
         else frames.push(item);
       }
+
       const parseIntegerArray = (rawValues, fieldName) => {
         return rawValues.split(",").map(value => galaxyInteger(value, fieldName));
       };
@@ -627,13 +630,14 @@
         kind: "animation",
         rating: value,
         groupId: 0,
-        animationCode,
+        e6R: animationCode,
         frameCount,
         frames,
         auxiliaryImages,
-        frameOrder: parseIntegerArray(parts[arrayStart], "animation frame order"),
-        opaqueAnimationMetadata: parts.slice(arrayStart + 1, durationsIndex),
-        durations: parseIntegerArray(parts[durationsIndex], "animation durations")
+        e6O: parseIntegerArray(parts[arrayStart], "e6.o durations"),
+        e6P: parseIntegerArray(parts[frameOrderIndex], "e6.p frame order"),
+        durations: parseIntegerArray(parts[arrayStart], "e6.o durations"),
+        frameOrder: parseIntegerArray(parts[frameOrderIndex], "e6.p frame order")
       };
     }
 
