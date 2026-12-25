@@ -24,7 +24,7 @@ test("Galaxy appearance storage accepts only original yw1/xw1 fields", () => {
 
 test("OBJ_ADD applies the researched coordinate transform and separates object collections", () => {
   const world = new WorldState();
-  world.groupDefinitions.set("7", { id: "7" });
+  world.objectDefinitions.set("7", { id: "7" });
   const result = new GalaxyCommandAdapter(world).apply("OBJ_ADD", ["12", "7", "0", "30", "40"]);
   assert.equal(result.ok, true);
   assert.equal(world.primaryObjects.get("12").x, 60);
@@ -44,7 +44,7 @@ test("an object moves between primary and auxiliary collections without duplicat
   const adapter = new GalaxyCommandAdapter(world);
   adapter.apply("OBJ_ADD", ["5", "7", "0", "10", "20"]);
   assert.equal(world.auxiliaryObjects.has("5"), true);
-  world.groupDefinitions.set("7", { id: "7" });
+  world.objectDefinitions.set("7", { id: "7" });
   adapter.apply("OBJ_ADD", ["5", "7", "0", "15", "25"]);
   assert.equal(world.primaryObjects.has("5"), true);
   assert.equal(world.auxiliaryObjects.has("5"), false);
@@ -527,4 +527,23 @@ test("xw1 inherits star/crown marker from the yw1 constructor name prefix", () =
   assert.equal(crown.name, "nickname");
   assert.equal(crown.nameMarker, 1);
   assert.equal(crown.overlays[0].image.resourcePath, "file:///android_asset/default_crown");
+});
+
+
+test("OBJ_STATUS_SET updates either collection and OBJ_DEL_BY_TYPE removes only finalized primary objects", () => {
+  const world = new WorldState();
+  const adapter = new GalaxyCommandAdapter(world);
+  adapter.apply("OBJ_ADD", ["1", "7", "extra", "10", "20"]);
+  assert.equal(adapter.apply("OBJ_STATUS_SET", ["1", "open"]).ok, true);
+  assert.equal(world.auxiliaryObjects.get("1").status, "open");
+
+  world.setDefinition("object", "8", { id: "8" });
+  adapter.apply("OBJ_ADD", ["2", "8", "extra", "30", "40"]);
+  assert.equal(world.primaryObjects.has("2"), true);
+  const removed = adapter.apply("OBJ_DEL_BY_TYPE", ["8"]);
+  assert.deepEqual(removed, { ok: true, removed: 1 });
+  assert.equal(world.primaryObjects.has("2"), false);
+  assert.equal(world.objectDefinitions.has("8"), false);
+  assert.equal(world.auxiliaryObjects.has("1"), true);
+  assert.equal(adapter.apply("OBJ_DEL", ["1"]).ok, false);
 });
