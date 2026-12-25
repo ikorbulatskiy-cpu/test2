@@ -251,7 +251,10 @@ io.on("connection", async socket => {
       current.y = Math.round(Math.max(80, Math.min(WORLD.height - 24, y)));
       current.lastMoveAt = now;
       socket.to(ROOM_ID).volatile.emit("player:moved", { id: current.id, x: current.x, y: current.y });
-      pool.query(`UPDATE ${SCHEMA}.characters SET x=$1,y=$2,updated_at=NOW() WHERE id=$3`, [current.x,current.y,current.id]).catch(() => {});
+      if (!current.lastPersistAt || now - current.lastPersistAt >= 500) {
+        current.lastPersistAt = now;
+        pool.query(`UPDATE ${SCHEMA}.characters SET x=$1,y=$2,updated_at=NOW() WHERE id=$3`, [current.x,current.y,current.id]).catch(() => {});
+      }
     });
     socket.on("chat:send", async payload => {
       const message = typeof payload?.message === "string" ? payload.message.trim().slice(0,300) : "";
@@ -268,7 +271,11 @@ io.on("connection", async socket => {
       } catch (error) { socket.emit("chat:error", { message: "Сообщение не отправлено." }); }
     });
     socket.on("disconnect", () => {
+      const finalPosition = online.get(socket.id);
       online.delete(socket.id);
+      if (finalPosition) {
+        pool.query(`UPDATE ${SCHEMA}.characters SET x=$1,y=$2,updated_at=NOW() WHERE id=$3`, [finalPosition.x,finalPosition.y,finalPosition.id]).catch(() => {});
+      }
       socket.to(ROOM_ID).emit("player:left", { id: character.id });
       io.to(ROOM_ID).emit("world:online", online.size);
     });
