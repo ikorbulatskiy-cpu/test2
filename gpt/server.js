@@ -254,10 +254,7 @@ app.post("/api/internal/world-definition", async (req, res) => {
        ON CONFLICT (id) DO UPDATE SET definition_kind=EXCLUDED.definition_kind,payload=EXCLUDED.payload,updated_at=NOW()`,
       [String(id),definitionKind,JSON.stringify(payload)]
     );
-    gameWorld.groupDefinitions.delete(String(id));
-    gameWorld.objectDefinitions.delete(String(id));
-    const target = definitionKind === "group" ? gameWorld.groupDefinitions : gameWorld.objectDefinitions;
-    target.set(String(id), payload);
+    gameWorld.setDefinition(definitionKind, String(id), payload);
     io.to(ROOM_ID).emit("world:definition", { id:String(id), definition_kind:definitionKind, payload });
     res.json({ ok: true, id:String(id), definitionKind });
   } catch (error) {
