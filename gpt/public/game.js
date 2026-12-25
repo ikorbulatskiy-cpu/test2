@@ -195,7 +195,7 @@ function frame(time) {
       lastMoveSentAt=time;
     }
   }
-  for(const p of players.values()){if(p.id!==character?.id){p.x+=(p.targetX-p.x)*Math.min(1,dt*10);p.y+=(p.targetY-p.y)*Math.min(1,dt*10);}}
+  for(const p of players.values()){if(String(p.id)!==String(character?.id)){p.x+=(p.targetX-p.x)*Math.min(1,dt*10);p.y+=(p.targetY-p.y)*Math.min(1,dt*10);}}
   const {rect,viewWidth,viewHeight}=viewportSize();const dpr=Math.min(window.devicePixelRatio||1,2);
   const scale=rect.width/viewWidth;
   const camera=cameraPosition(viewWidth,viewHeight);ctx.setTransform(dpr,0,0,dpr,0,0);
