@@ -20,6 +20,18 @@ test("invalid empty numeric packet fields are rejected", () => {
   assert.equal(adapter.apply("OBJ_POS_SET", ["", "60", "2"]).ok, false);
 });
 
+test("an object moves between primary and auxiliary collections without duplication", () => {
+  const world = new WorldState();
+  const adapter = new GalaxyCommandAdapter(world);
+  adapter.apply("OBJ_ADD", ["5", "7", "0", "10", "20"]);
+  assert.equal(world.auxiliaryObjects.has("5"), true);
+  world.groupDefinitions.set("7", { id: "7" });
+  adapter.apply("OBJ_ADD", ["5", "7", "0", "15", "25"]);
+  assert.equal(world.primaryObjects.has("5"), true);
+  assert.equal(world.auxiliaryObjects.has("5"), false);
+  assert.equal(world.visibleObjects().filter(object => object.id === "5").length, 1);
+});
+
 test("unknown commands are rejected rather than guessed", () => {
   const result = new GalaxyCommandAdapter(new WorldState()).apply("MAGIC_GIFT", []);
   assert.equal(result.ok, false);
