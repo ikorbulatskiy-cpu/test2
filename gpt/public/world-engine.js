@@ -679,7 +679,7 @@
       const scale = finite(visual.scale) && number(visual.scale) > 0 ? number(visual.scale) : 1;
       let drawn = false;
 
-      const drawItem = (item) => {
+      const drawItem = (item, offsetX = 0, offsetY = 0) => {
         const path = item?.assetPath;
         if (!path || !this.knownPaths.has(path)) return;
         let entry = this.cache.get(path);
@@ -688,15 +688,19 @@
           return;
         }
         if (!entry.loaded || entry.failed) return;
+        const destinationWidth = Number.isFinite(item.width) && item.width > 0 ? item.width : entry.image.naturalWidth;
+        const destinationHeight = Number.isFinite(item.height) && item.height > 0 ? item.height : entry.image.naturalHeight;
         const rect = calculateI41DestinationRect(
-          entry.image.naturalWidth,
-          entry.image.naturalHeight,
+          destinationWidth,
+          destinationHeight,
           item.x,
           item.y,
           item.flags,
           scale
         );
         if (!rect) return;
+        rect.x += offsetX * scale;
+        rect.y += offsetY * scale;
         context.drawImage(
           entry.image,
           0, 0, entry.image.naturalWidth, entry.image.naturalHeight,
@@ -725,6 +729,31 @@
             for (const item of group.images || []) drawItem(item);
           }
           context.restore();
+        }
+
+        let characterTop = Infinity;
+        let characterBottom = -Infinity;
+        for (const group of visual.groups || []) {
+          for (const item of [...(group.auxiliaryImages || []), ...(group.images || [])]) {
+            const entry = item?.assetPath ? this.cache.get(item.assetPath) : null;
+            if (!entry?.loaded || entry.failed) continue;
+            const destinationWidth = Number.isFinite(item.width) && item.width > 0 ? item.width : entry.image.naturalWidth;
+            const destinationHeight = Number.isFinite(item.height) && item.height > 0 ? item.height : entry.image.naturalHeight;
+            const rect = calculateI41DestinationRect(destinationWidth, destinationHeight, item.x, item.y, item.flags, scale);
+            if (!rect) continue;
+            const offset = number(group.offsetY) * scale;
+            characterTop = Math.min(characterTop, rect.y + offset);
+            characterBottom = Math.max(characterBottom, rect.y + rect.height + offset);
+          }
+        }
+        const characterHeight = Number.isFinite(characterTop) && Number.isFinite(characterBottom)
+          ? Math.max(0, characterBottom - characterTop)
+          : 0;
+        for (const overlay of visual.overlays || []) {
+          const offsetY = overlay.anchor === "above-character" && characterHeight > 0
+            ? -characterHeight / 2
+            : 0;
+          drawItem(overlay.image, 0, offsetY);
         }
       } else if (visual.kind === "component-group") {
         for (const item of visual.images || []) drawItem(item);
