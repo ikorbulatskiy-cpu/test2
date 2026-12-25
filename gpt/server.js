@@ -35,8 +35,11 @@ const galaxyAssetCache = new Map();
 
 app.get("/api/assets/galaxy/hb/:filename", async (req, res) => {
   const filename = req.params.filename;
-  const localAssetPath = "hb/" + (filename.endsWith(".png") ? filename.slice(0, -4) + ".webp" : filename);
-  if (!GALAXY_HB_ASSETS.has(localAssetPath)) return res.sendStatus(404);
+  const stem = filename.replace(/\.(?:png|webp)$/i, "");
+  const localAssetPath = "hb/" + stem + ".webp";
+  const dexDerivedPath = /^(?:b\d+|\d+)_$/.test(stem);
+  if (!GALAXY_HB_ASSETS.has(localAssetPath) && !dexDerivedPath) return res.sendStatus(404);
+  const upstreamFilename = stem + ".png";
 
   if (galaxyAssetCache.has(localAssetPath)) {
     const cached = galaxyAssetCache.get(localAssetPath);
@@ -45,7 +48,7 @@ app.get("/api/assets/galaxy/hb/:filename", async (req, res) => {
   }
 
   try {
-    const upstreamUrl = "https://galaxy.mobstudio.ru/server_pics/hb/" + encodeURIComponent(filename);
+    const upstreamUrl = "https://galaxy.mobstudio.ru/server_pics/hb/" + encodeURIComponent(upstreamFilename);
     const upstream = await fetch(upstreamUrl, { signal: AbortSignal.timeout(12000) });
     if (!upstream.ok) return res.sendStatus(upstream.status);
     const contentType = upstream.headers.get("content-type") || "image/png";
