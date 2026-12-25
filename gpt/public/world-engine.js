@@ -621,7 +621,7 @@
     }
     smilePathForCode(code) {
       const value = Number(code);
-      if (!Number.isInteger(value) || value < 1000) return null;
+      if (!Number.isInteger(value) || value === 0) return null;
       const path = "smiles/smile_" + String(value - 1000).padStart(2, "0") + ".webp";
       return this.knownPaths.has(path) ? path : null;
     }
