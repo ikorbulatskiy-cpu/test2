@@ -334,35 +334,17 @@
 
     if (type >= 54 && type <= 102) {
       const a = parseGalaxyInteger(values[0], "pl0.a");
-      const b = parseGalaxyInteger(values[1], "pl0.b");
-      const c = parseGalaxyInteger(values[2], "pl0.c");
-      const resourceId = type - 53;
-      const path = "hb/" + resourceId + "_";
-      return {
-        sourceMethod: "yw1.f",
-        typeCode: type,
-        plusPrefix: Boolean(plusPrefix),
-        resourcePath: path,
-        pl0: { path, a, b: -b, c },
-        rawValues: [...values]
-      };
-    }
-
-    const a = parseGalaxyInteger(values[0], "pl0.a");
     const b = parseGalaxyInteger(values[1], "pl0.b");
     const c = parseGalaxyInteger(values[2], "pl0.c");
-    const groupId = plusPrefix ? -1 : 1;
-    const groupState = plusPrefix ? 1 : 0;
-    const path = String(typeToken);
+    const path = String(typeToken) + "_";
     return {
       sourceMethod: "rf.a",
       typeCode: type,
       plusPrefix: Boolean(plusPrefix),
-      groupId,
-      groupState,
       resourcePath: path,
-      pl0: { path, a, b: -b, c },
-      rawValues: [...values]
+      pl0: { path, a, b, c },
+      rawValues: [...values],
+      rfAGroupArguments: null
     };
   }
 
