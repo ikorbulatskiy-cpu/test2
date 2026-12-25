@@ -290,14 +290,30 @@
     const text = String(value ?? "");
     if (!/^[+-]?[0-9]+$/.test(text)) throw new TypeError("Invalid Galaxy integer: " + field);
     const parsed = Number(text);
-    if (!Number.isInteger(parsed) || parsed < -2147483648 || parsed > 2147483647) throw new RangeError("Galaxy integer out of range in " + fieldName);
+    if (!Number.isInteger(parsed) || parsed < -2147483648 || parsed > 2147483647) {
+      throw new RangeError("Galaxy integer out of range in " + field);
+    }
     return parsed;
   }
 
-  function decodeYw1GraphicRecord(typeCode, values, plusPrefix = false) {
-    const type = parseGalaxyInteger(typeCode, "record type");
+  function decodeYw1GraphicRecord(typeToken, values, plusPrefix = false) {
     if (!Array.isArray(values) || values.length !== 3) {
       throw new TypeError("yw1 graphic record requires exactly three pl0 values");
+    }
+
+    let type = null;
+    try { type = parseGalaxyInteger(typeToken, "record type"); } catch {}
+    if (type === null) {
+      return {
+        sourceMethod: null,
+        typeCode: null,
+        rawType: String(typeToken),
+        plusPrefix: Boolean(plusPrefix),
+        resourcePath: null,
+        pl0: null,
+        rawValues: [...values],
+        opaque: true
+      };
     }
 
     if (type >= 2 && type <= 52) {
@@ -315,6 +331,7 @@
         rawValues: [...values]
       };
     }
+
     if (type >= 54 && type <= 102) {
       const a = parseGalaxyInteger(values[0], "pl0.a");
       const b = parseGalaxyInteger(values[1], "pl0.b");
@@ -330,55 +347,77 @@
         rawValues: [...values]
       };
     }
+
+    const a = parseGalaxyInteger(values[0], "pl0.a");
+    const b = parseGalaxyInteger(values[1], "pl0.b");
+    const c = parseGalaxyInteger(values[2], "pl0.c");
+    const groupId = plusPrefix ? -1 : 1;
+    const groupState = plusPrefix ? 1 : 0;
+    const path = String(typeToken);
     return {
-      sourceMethod: null,
+      sourceMethod: "rf.a",
       typeCode: type,
       plusPrefix: Boolean(plusPrefix),
-      resourcePath: null,
-      pl0: null,
-      rawValues: [...values],
-      opaque: true
+      groupId,
+      groupState,
+      resourcePath: path,
+      pl0: { path, a, b: -b, c },
+      rawValues: [...values]
     };
   }
 
+  /*
+   * Strict partial port of yw1.g(String). DEX confirms that records are
+   * present only when the signed count is negative and that the loop advances
+   * five tokens per record. The first three value tokens feed d/f/rf.a;
+   * the fifth token is preserved because the loop skips it.
+   */
   function decodeYw1GraphicBlock(input) {
     const tokens = Array.isArray(input)
       ? input.map(value => String(value))
-      : String(input ?? "").trim().replaceAll("\t", " ").replaceAll("\n", " ").replaceAll("\r", " ").replaceAll("\v", " ").replaceAll("\f", " ").split(" ").filter(Boolean);
+      : String(input ?? "").trim().split(/\s+/).filter(Boolean);
     if (tokens.length < 5 || !tokens[0] || !tokens[1]) {
       throw new TypeError("yw1 graphic block header is incomplete");
     }
 
     let characterId = -1;
     try { characterId = parseGalaxyInteger(tokens[2], "character id"); } catch {}
-    const headerValue = parseGalaxyInteger(tokens[3], "header value");
+    const headerValidationInteger = parseGalaxyInteger(tokens[3], "header validation integer");
     const signedCount = parseGalaxyInteger(tokens[4], "graphic record count");
-    const magnitude = signedCount === -2147483648 ? -2147483648 : Math.abs(signedCount);
-    const recordCount = Math.max(0, magnitude);
-    const requiredLength = 5 + recordCount * 4;
+    const recordCount = signedCount < 0 && signedCount !== -2147483648 ? -signedCount : 0;
+    const requiredLength = 5 + recordCount * 5;
     if (!Number.isSafeInteger(requiredLength) || tokens.length < requiredLength) {
       throw new RangeError("yw1 graphic block is truncated");
     }
 
     const records = [];
     let cursor = 5;
-    for (let index = 0; index < recordCount; index++) {
+    for (let index = 0; index < recordCount; index += 1) {
       const rawType = tokens[cursor];
       const plusPrefix = rawType.startsWith("+");
       const typeToken = plusPrefix ? rawType.slice(1) : rawType;
-      const typeCode = parseGalaxyInteger(typeToken, "graphic record type");
-      records.push(decodeYw1GraphicRecord(typeCode, tokens.slice(cursor + 1, cursor + 4), plusPrefix));
-      cursor += 4;
+      const record = decodeYw1GraphicRecord(typeToken, tokens.slice(cursor + 1, cursor + 4), plusPrefix);
+      record.rawTokens = tokens.slice(cursor, cursor + 5);
+      record.extraToken = tokens[cursor + 4];
+      records.push(record);
+      cursor += 5;
     }
 
     return {
-      header: { h: tokens[0], name: tokens[1], characterId, value: headerValue, signedRecordCount: signedCount },
+      header: {
+        h: tokens[0],
+        name: tokens[1],
+        characterId,
+        validatedInteger: headerValidationInteger,
+        signedRecordCount: signedCount
+      },
       records,
       tailTokens: tokens.slice(cursor),
       tailParsed: false,
       complete: false
     };
   }
+
 
   /*
    * Browser asset loader for the normalized layer DTO used by this project.
