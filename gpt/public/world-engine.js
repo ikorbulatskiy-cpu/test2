@@ -492,13 +492,118 @@
   function auraPathForRating(rating) {
     if (!finite(rating)) return null;
     const value = number(rating);
-    const effectiveValue = Math.abs(Math.max(value, -100));
-    const thresholds = [100, 500, 1000, 5000, 10000];
-    let selected = -1;
-    for (let index = 0; index < thresholds.length; index += 1) {
-      if (effectiveValue >= thresholds[index]) selected = index;
+    if (value < 100) return null;
+    if (value < 500) return "aura/0_1_.webp";
+    if (value < 1000) return "aura/0_2_.webp";
+    if (value < 5000) return "aura/0_3_.webp";
+    if (value < 10000) return "aura/0_4_.webp";
+    return "aura/0_5_.webp";
+  }
+
+  function galaxyInteger(value, fieldName) {
+    if (typeof value !== "string" || !/^[+-]?\d+$/.test(value)) {
+      throw new TypeError("Invalid Galaxy integer in " + fieldName);
     }
-    return selected < 0 ? null : "aura/0_" + (selected + 1) + "_.webp";
+    const parsed = Number(value);
+    if (!Number.isSafeInteger(parsed)) throw new RangeError("Galaxy integer out of range in " + fieldName);
+    return parsed;
+  }
+
+  function galaxyResourcePath(value) {
+    let path = String(value);
+    if (!path.endsWith("_")) path += "_";
+    const auxiliary = path.startsWith("-");
+    if (auxiliary) path = path.slice(1);
+    const localPath = path.startsWith("file:///android_asset/")
+      ? path.slice("file:///android_asset/".length) + ".webp"
+      : path + ".webp";
+    return {
+      resourcePath: path,
+      assetPath: GALAXY_ASSET_PATHS.includes(localPath) ? localPath : null,
+      auxiliary
+    };
+  }
+
+  /*
+   * Port of the descriptor branches in xw1.r(int, String).
+   * Unknown resource paths remain opaque and are never fetched outside the
+   * APK's inspected resource allow-list.
+   */
+  function parseGalaxyVisualDescriptor(rating, descriptor) {
+    if (!finite(rating)) throw new TypeError("Galaxy rating must be numeric");
+    const value = number(rating);
+    if (value < 100) return { kind: "none", rating: value, images: [] };
+
+    const auraPath = auraPathForRating(value);
+    const raw = typeof descriptor === "string" ? descriptor : "";
+    if (!raw) {
+      return {
+        kind: "aura",
+        rating: value,
+        image: { assetPath: auraPath, x: 0, y: 0, flags: 33 }
+      };
+    }
+
+    const parts = raw.split(";");
+    const descriptorKind = galaxyInteger(parts[0], "descriptor kind");
+    if (descriptorKind === 1) {
+      const images = [];
+      for (let index = 1; index < parts.length; index += 4) {
+        if (index + 3 >= parts.length) throw new RangeError("Incomplete xw1 image descriptor");
+        const resource = galaxyResourcePath(parts[index]);
+        images.push({
+          ...resource,
+          x: galaxyInteger(parts[index + 1], "image x") * 2,
+          y: galaxyInteger(parts[index + 2], "image y") * 2,
+          flags: galaxyInteger(parts[index + 3], "image flags")
+        });
+      }
+      return { kind: "component-group", rating: value, groupId: 0, images };
+    }
+
+    if (descriptorKind === 2) {
+      if (parts.length < 7) throw new RangeError("Incomplete xw1 animation descriptor");
+      const animationCode = galaxyInteger(parts[1], "animation code");
+      const frameCount = galaxyInteger(parts[2], "animation frame count");
+      if (frameCount < 0) throw new RangeError("Negative xw1 animation frame count");
+      const arrayStart = 3 + frameCount * 4;
+      if (parts.length <= arrayStart + 1) throw new RangeError("Missing xw1 animation arrays");
+      const frames = [];
+      const auxiliaryImages = [];
+      for (let frame = 0; frame < frameCount; frame += 1) {
+        const index = 3 + frame * 4;
+        const resource = galaxyResourcePath(parts[index]);
+        const item = {
+          ...resource,
+          x: galaxyInteger(parts[index + 1], "frame x") * 2,
+          y: galaxyInteger(parts[index + 2], "frame y") * 2,
+          flags: galaxyInteger(parts[index + 3], "frame flags")
+        };
+        if (resource.auxiliary) auxiliaryImages.push(item);
+        else frames.push(item);
+      }
+      const parseIntegerArray = (rawValues, fieldName) => {
+        if (rawValues === "") return [];
+        return rawValues.split(",").map(value => galaxyInteger(value, fieldName));
+      };
+      return {
+        kind: "animation",
+        rating: value,
+        groupId: 0,
+        animationCode,
+        frameCount,
+        frames,
+        auxiliaryImages,
+        frameOrder: parseIntegerArray(parts[arrayStart], "animation frame order"),
+        durations: parseIntegerArray(parts[arrayStart + 1], "animation durations")
+      };
+    }
+
+    return {
+      kind: "aura",
+      rating: value,
+      image: { assetPath: auraPath, x: 0, y: 0, flags: 33 }
+    };
   }
 
   /*
@@ -529,5 +634,5 @@
     }
   }
 
-  return { AnimationTimeline, WorldObject, WorldDefinition, CharacterVisualState, ViewScriptStore, WorldState, GalaxyCommandAdapter, SpriteAssetRegistry, PlanetRenderer, GALAXY_ASSET_PATHS, auraPathForRating, decodeYw1GraphicRecord, decodeYw1GraphicBlock };
+  return { AnimationTimeline, WorldObject, WorldDefinition, CharacterVisualState, ViewScriptStore, WorldState, GalaxyCommandAdapter, SpriteAssetRegistry, PlanetRenderer, GALAXY_ASSET_PATHS, auraPathForRating, parseGalaxyVisualDescriptor, decodeYw1GraphicRecord, decodeYw1GraphicBlock };
 });
