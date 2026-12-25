@@ -254,7 +254,7 @@ test("i41 asset manifest contains the researched 186 hb, five aura, and 133 smil
   assert.equal(GALAXY_ASSET_PATHS.filter(path => path.startsWith("aura/")).length, 5);
   assert.equal(GALAXY_ASSET_PATHS.filter(path => path.startsWith("smiles/")).length, 133);
   assert.equal(GALAXY_ASSET_PATHS.filter(path => path.startsWith("rating/")).length, 20);
-  assert.equal(GALAXY_ASSET_PATHS.length, 346);
+  assert.equal(GALAXY_ASSET_PATHS.length, 357);
   assert.equal(GALAXY_ASSET_PATHS.includes("default_crown.webp"), true);
   assert.equal(GALAXY_ASSET_PATHS.includes("default_star.webp"), true);
   assert.equal(GALAXY_ASSET_PATHS.includes("hb/100408_.webp"), true);
@@ -262,6 +262,21 @@ test("i41 asset manifest contains the researched 186 hb, five aura, and 133 smil
   assert.equal(GALAXY_ASSET_PATHS.includes("smiles/smile_132.webp"), true);
   assert.equal(GALAXY_ASSET_PATHS.includes("rating/100.webp"), true);
   assert.equal(GALAXY_ASSET_PATHS.includes("rating/super3.webp"), true);
+  for (const localPath of [
+    "astral1@2x.png",
+    "galaxy2@2x.png",
+    "planet_stars.webp",
+    "character-select/body1@2x.png",
+    "character-select/female1@2x.png",
+    "character-select/head1@2x.png",
+    "character-select/male1@2x.png",
+    "chat/send@2x.png",
+    "chat/smile@2x.png",
+    "chat/typing_bubble.webp",
+    "chat/typing_dot.webp"
+  ]) {
+    assert.equal(GALAXY_ASSET_PATHS.includes(localPath), true, localPath);
+  }
 });
 
 test("i41 resolves DEX-generated hb/bN_ and hb/N_ paths through the server proxy", () => {
