@@ -420,25 +420,7 @@
 
     let characterId = -1;
     try { characterId = parseGalaxyInteger(tokens[2], "character id"); } catch {}
-    let name = tokens[1];
-    let nameMarker = 0;
-    if (name.startsWith("+")) {
-      nameMarker = 2;
-      name = name.slice(1);
-    }
-    if (name.startsWith("@")) {
-      nameMarker = 1;
-      name = name.slice(1);
-    }
-    const headerValidationInteger = parseGalaxyInteger(tokens[3], "header validation integer");
-    const signedCount = parseGalaxyInteger(tokens[4], "graphic record count");
-    const recordCount = signedCount < 0 && signedCount !== -2147483648 ? -signedCount : 0;
-    const requiredLength = 5 + recordCount * 5;
-    if (!Number.isSafeInteger(requiredLength) || tokens.length < requiredLength) {
-      throw new RangeError("yw1 graphic block is truncated");
-    }
-
-
+    const constructorString = tokens[1];
 
     const records = [];
     let cursor = 5;
@@ -460,9 +442,8 @@
     const result = {
       header: {
         h: tokens[0],
-        name,
-        nameMarker,
-        characterId,
+        constructorString,
+        constructorInteger: characterId,
         validatedInteger: headerValidationInteger,
         signedRecordCount: signedCount
       },
@@ -751,7 +732,7 @@
           : 0;
         for (const overlay of visual.overlays || []) {
           const offsetY = overlay.anchor === "above-character" && characterHeight > 0
-            ? -characterHeight / 2
+            ? -characterHeight
             : 0;
           drawItem(overlay.image, 0, offsetY);
         }
@@ -1046,7 +1027,7 @@
     }
 
     const viewFlags = Number.isInteger(characterState.p) ? characterState.p : 0;
-    const roleCode = Number.isInteger(characterState.j) ? characterState.j : decoded.header.nameMarker;
+    const roleCode = Number.isInteger(characterState.j) ? characterState.j : 0;
     const roleResource = roleCode === 1
       ? (characterState.k == null ? "default_crown" : String(characterState.k))
       : roleCode === 2
@@ -1094,10 +1075,9 @@
 
     return {
       kind: "character",
-      characterId: decoded.header.characterId,
-      name: decoded.header.name,
-      nameMarker: decoded.header.nameMarker,
-      rating: Number(xw1Value),
+      constructorInteger: decoded.header.constructorInteger,
+      constructorString: decoded.header.constructorString,
+      xw1Value: Number(xw1Value),
       scale: finite(scale) && number(scale) > 0 ? number(scale) : 1,
       groups,
       overlays,
