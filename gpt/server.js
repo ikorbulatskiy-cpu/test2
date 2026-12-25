@@ -1,5 +1,6 @@
 "use strict";
 
+const fs = require("node:fs");
 const crypto = require("node:crypto");
 const path = require("node:path");
 const express = require("express");
@@ -32,6 +33,37 @@ app.use(express.static(path.join(__dirname, "public")));
 
 const GALAXY_HB_ASSETS = new Set(GALAXY_ASSET_PATHS.filter(assetPath => assetPath.startsWith("hb/")));
 const galaxyAssetCache = new Map();
+
+app.get("/api/assets/galaxy/status", (_req, res) => {
+  const root = path.join(__dirname, "public", "assets", "galaxy");
+  const groups = {};
+  const missing = [];
+  let localFiles = 0;
+  for (const assetPath of GALAXY_ASSET_PATHS) {
+    const group = assetPath.includes("/") ? assetPath.slice(0, assetPath.indexOf("/")) : "root";
+    groups[group] = groups[group] || { registered: 0, local: 0, missing: 0 };
+    groups[group].registered += 1;
+    const fullPath = path.join(root, ...assetPath.split("/"));
+    if (fs.existsSync(fullPath) && fs.statSync(fullPath).isFile()) {
+      groups[group].local += 1;
+      localFiles += 1;
+    } else {
+      groups[group].missing += 1;
+      missing.push(assetPath);
+    }
+  }
+  res.json({
+    manifestAssets: 344,
+    registeredPaths: GALAXY_ASSET_PATHS.length,
+    localFiles,
+    missingFiles: missing.length,
+    remoteProxyCategories: ["hb", "aura", "rating"],
+    localOnlyCategories: ["smiles"],
+    groups,
+    missing
+  });
+});
+
 
 app.get("/api/assets/galaxy/hb/:filename", async (req, res) => {
   const filename = req.params.filename;
