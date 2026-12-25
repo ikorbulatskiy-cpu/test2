@@ -713,7 +713,7 @@
             for (const item of group.auxiliaryImages || []) drawItem(item);
             let frameIndex = Number.isInteger(group.frameIndex) ? group.frameIndex : 0;
             if (group.timeline && typeof group.timeline.advance === "function") {
-              if (!group.timeline.started) group.timeline.start(now);
+              if (group.timeline.s === 0) group.timeline.start(now);
               frameIndex = group.timeline.advance(now);
             }
             if (frameIndex >= 0 && group.images?.[frameIndex]) drawItem(group.images[frameIndex]);
@@ -729,7 +729,7 @@
       } else if (visual.kind === "animation") {
         for (const item of visual.auxiliaryImages || []) drawItem(item);
         if (visual.timeline && typeof visual.timeline.advance === "function") {
-          if (!visual.timeline.started) visual.timeline.start(now);
+          if (visual.timeline.s === 0) visual.timeline.start(now);
           const frameIndex = visual.timeline.advance(now);
           if (frameIndex >= 0 && visual.frames?.[frameIndex]) drawItem(visual.frames[frameIndex]);
         }
