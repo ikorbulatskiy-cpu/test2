@@ -361,3 +361,13 @@ The method's second string argument is stored in `l11.k`. The browser adapter pr
 A cross-check of the helper calls against the yw1.f and inherited rf.a method bodies found a sign-placement error in the browser decoder. yw1.f negates its first parsed integer before constructing pl0; the decoder had negated the second. The generic rf.a path passes its three parsed integers to pl0 without that yw1.f conversion; the decoder had also negated its second integer there.
 
 The decoder now applies the conversion only to yw1.f's first integer and preserves all three rf.a values. Regression tests cover both paths. No field names or visual meanings have been inferred from the numeric values.
+
+
+## Parser assembly correction
+
+A second pass over the parser implementation found that its previous browser-side assembly assigned sequential SparseArray keys to every d/f record and inferred generic `rf.a` group IDs from a leading plus sign. Neither inference is supported by the inspected DEX call sites.
+
+- `yw1.d` receives `type - 2`; `yw1.f` receives `type - 53`. The decoder now uses those helper arguments as the corresponding group keys.
+- Type 53 is a separate branch in `yw1.g`; it is no longer misclassified as generic `rf.a`.
+- Other generic record branches remain opaque. Their `rf.a` integer arguments and coordinate-update conditions are not yet fully reconstructed, so they are not attached to invented groups.
+- The decoder's `complete` flag now remains false while any such record is unresolved. A visually plausible but structurally guessed character is not treated as a complete original character.
