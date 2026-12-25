@@ -89,6 +89,35 @@ app.get("/api/assets/galaxy/aura/:filename", async (req, res) => {
   }
 });
 
+const GALAXY_RATING_ASSETS = new Set(GALAXY_ASSET_PATHS.filter(assetPath => assetPath.startsWith("rating/")));
+
+app.get("/api/assets/galaxy/rating/:filename", async (req, res) => {
+  const filename = req.params.filename;
+  const localAssetPath = "rating/" + (filename.endsWith(".png") ? filename.slice(0, -4) + ".webp" : filename);
+  if (!GALAXY_RATING_ASSETS.has(localAssetPath)) return res.sendStatus(404);
+
+  if (galaxyAssetCache.has(localAssetPath)) {
+    const cached = galaxyAssetCache.get(localAssetPath);
+    res.type(cached.contentType).set("Cache-Control", "public, max-age=86400, stale-while-revalidate=604800").send(cached.body);
+    return;
+  }
+
+  try {
+    const upstreamUrl = "https://galaxy.mobstudio.ru/server_pics/rating/" + encodeURIComponent(filename);
+    const upstream = await fetch(upstreamUrl, { signal: AbortSignal.timeout(12000) });
+    if (!upstream.ok) return res.sendStatus(upstream.status);
+    const contentType = upstream.headers.get("content-type") || "image/png";
+    if (!contentType.startsWith("image/")) return res.sendStatus(502);
+    const body = Buffer.from(await upstream.arrayBuffer());
+    if (!body.length) return res.sendStatus(502);
+    galaxyAssetCache.set(localAssetPath, { contentType, body });
+    res.type(contentType).set("Cache-Control", "public, max-age=86400, stale-while-revalidate=604800").send(body);
+  } catch (error) {
+    console.error("galaxy_rating_proxy_failed", localAssetPath, error.message);
+    res.sendStatus(502);
+  }
+});
+
 const SCHEMA = "gpt_game";
 const ROOM_ID = "starter";
 const WORLD = { width: 1800, height: 1100 };
