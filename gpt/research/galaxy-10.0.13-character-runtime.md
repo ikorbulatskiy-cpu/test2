@@ -218,3 +218,41 @@ The exact bit-flag geometry is not yet ported to the browser renderer. The nativ
 ### Current implementation boundary
 
 The `m41` parser call site and the `qt.h` path helper are now documented. The JavaScript project still does not receive original Mobstudio character-description packets, so the original `yw1.g` parser cannot populate live characters until the actual incoming record format is connected. The original `xw1.r` descriptor grammar is documented, but its `i41` destination-rectangle flag math and the complete `xw1.e(Canvas)` render state are not yet implemented in the browser renderer.
+
+
+## Expanded DEX-derived parser and renderer implementation
+
+The browser engine now contains a strict decoder for the confirmed branches of `yw1.g(String)`. This is a partial method port, not a claim that every possible input branch and all `yw1` fields are complete.
+
+### `yw1.g` token structure
+
+- Tokens are trimmed and split on whitespace.
+- Header tokens 0 and 1 are copied to the character fields; token 2 is parsed as the character ID with the original `-1` fallback; token 3 is parsed as a validation integer.
+- Token 4 is a signed record count. The record loop runs only when it is negative. Its magnitude determines the number of records, and each record advances by five tokens.
+- Each record has a type token, three value tokens, and a fifth token retained separately. A leading `+` on the type token changes the two integer arguments passed to `rf.a`.
+- Types 2–52 call `yw1.d`: resource path `hb/b{type-2}_`; three `pl0` integers are preserved as parsed.
+- Types 54–102 call `yw1.f`: resource path `hb/{type-53}_`; the second `pl0` integer is negated.
+- Other numeric types call `rf.a`: the path receives a trailing underscore; its second `pl0` integer is negated. The `gz1` group arguments are `(-1, 1, 1)` for a plus-prefixed record and `(1, 1, 0)` otherwise. Non-numeric markers are retained as opaque records instead of being assigned invented meaning.
+- For non-negative counts, the separate `yw1.c` and `yw1.e` extra-definition branch is parsed using the static lookup arrays recovered from DEX.
+- The following integer is converted to the inherited float field. The tail branch handles the `-2` marker and the separate `yw1.j` state form; the `yw1.k` branch retains its two arrays and normalized trailing string.
+
+The decoder exposes `complete: false` deliberately. The coordinate-bearing/non-numeric branch and every field mutation are not yet fully mapped, and a captured original character-description fixture is still needed to validate the entire method end to end.
+
+### `xw1.r`, `e6`, and `i41`
+
+- `xw1.r` descriptor type 1 is parsed as ordered image components.
+- Descriptor type 2 is parsed as frame entries, followed by `e6.o` durations, three preserved metadata tokens, and `e6.p` frame order.
+- A leading minus on a frame resource sends it to the auxiliary-image list; the original `e6.j(Canvas,Paint)` draws auxiliary images before the selected frame.
+- The `e6` timeline port uses the original fields: `o` durations, `p` frame order, `m` timing index, `n` selected frame, `q` start time, `r` mode, and `s` active/stopped state. Mode 1 stops when the index wraps to zero; mode 2 continues looping. A non-positive next duration stops the timeline.
+- `xw1.r` doubles descriptor x/y before constructing `i41`. The `i41` constructor negates y. Its destination rectangle uses the bitmap's natural dimensions and the scale field; flag bit 1 centers horizontally, bit 8 anchors right, bit 2 centers vertically, and bit 32 anchors bottom. Center flags take precedence over right/bottom flags.
+- The browser renderer now has the matching `i41` destination-rectangle calculation and draws parsed component, aura, and animation descriptors when a character object actually receives that parsed descriptor.
+
+### Integration boundary
+
+The production server's current character records do not contain the original `yw1` string or the `xw1` descriptor. The parser and renderer are connected, but the live room cannot display original Galaxy characters until those actual server records are obtained and fed into the decoder. No synthetic descriptions or made-up characters are inserted.
+
+## Asset and registration status
+
+- Production check: all 186 `hb` inventory paths returned image responses (185 through the same-origin proxy to the original Galaxy image server; `default_body.webp` is local).
+- This does not mean all original assets are bundled locally. The 133 smile images, five aura images, 20 rating images, and the remaining interface assets still require a lawful asset pack deployment.
+- The original `a=user_reg` WebView endpoint currently responds with a deprecation page, not the original form. The Android JavaScript bridge has been mapped, but the remote form contract is not recoverable from that response.
