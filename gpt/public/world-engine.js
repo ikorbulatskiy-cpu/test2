@@ -1062,5 +1062,5 @@
     }
   }
 
-  return { AnimationTimeline, WorldObject, WorldDefinition, CharacterVisualState, ViewScriptStore, WorldState, GalaxyCommandAdapter, SpriteAssetRegistry, PlanetRenderer, GALAXY_ASSET_PATHS, auraPathForRating, parseGalaxyVisualDescriptor, GalaxyE6Timeline, calculateI41DestinationRect, decodeYw1GraphicRecord, decodeYw1GraphicBlock, galaxyAssetPathForResource, buildGalaxyCharacterVisual };
+  return { AnimationTimeline, WorldObject, WorldDefinition, CharacterVisualState, ViewScriptStore, WorldState, GalaxyCommandAdapter, SpriteAssetRegistry, PlanetRenderer, GALAXY_ASSET_PATHS, auraPathForRating, parseGalaxyVisualDescriptor, GalaxyE6Timeline, calculateI41DestinationRect, decodeYw1GraphicRecord, decodeYw1GraphicBlock, decodeYw1SpecialState, galaxyAssetPathForResource, buildGalaxyCharacterVisual };
 });
