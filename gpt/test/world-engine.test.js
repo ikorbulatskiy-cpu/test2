@@ -3,6 +3,20 @@ const test = require("node:test");
 const assert = require("node:assert/strict");
 const { AnimationTimeline, WorldObject, WorldDefinition, CharacterVisualState, ViewScriptStore, WorldState, GalaxyCommandAdapter, SpriteAssetRegistry, decodeYw1GraphicRecord, decodeYw1GraphicBlock } = require("../public/world-engine.js");
 
+test("yw1.f negates its first pl0 integer and preserves the other two", () => {
+  const record = decodeYw1GraphicRecord("54", ["11", "22", "33"]);
+  assert.equal(record.sourceMethod, "yw1.f");
+  assert.equal(record.resourcePath, "hb/1_");
+  assert.deepEqual(record.pl0, { path: "hb/1_", a: -11, b: 22, c: 33 });
+});
+
+test("rf.a preserves all three pl0 integers without yw1.f sign conversion", () => {
+  const record = decodeYw1GraphicRecord("103", ["11", "22", "33"]);
+  assert.equal(record.sourceMethod, "rf.a");
+  assert.equal(record.resourcePath, "103");
+  assert.deepEqual(record.pl0, { path: "103", a: 11, b: 22, c: 33 });
+});
+
 test("Galaxy appearance storage accepts only original yw1/xw1 fields", () => {
   const { normalizeGalaxyAppearance } = require("../src/galaxy-appearance");
   const source = {
