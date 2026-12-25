@@ -490,12 +490,13 @@ test("xw1 descriptor parser resolves only inspected aura paths", () => {
 });
 
 
-test("yw1.g generic numeric records preserve rf.a grouping and pl0 sign", () => {
-  const record = decodeYw1GraphicRecord("53", ["10", "20", "30"], true);
+test("generic rf.a record helper preserves pl0 values without guessing SparseArray arguments", () => {
+  const record = decodeYw1GraphicRecord("103", ["10", "20", "30"], true);
   assert.equal(record.sourceMethod, "rf.a");
-  assert.equal(record.resourcePath, "53");
-  assert.deepEqual(record.rfAGroupArguments, { id: -1, order: 1, state: 1 });
-  assert.deepEqual(record.pl0, { path: "53", a: 10, b: 20, c: 30 });
+  assert.equal(record.resourcePath, "103");
+  assert.equal(record.assembly, "unresolved");
+  assert.equal(Object.hasOwn(record, "rfAGroupArguments"), false);
+  assert.deepEqual(record.pl0, { path: "103", a: 10, b: 20, c: 30 });
 });
 
 test("yw1.j special state builds the exact s/t arrays", () => {
@@ -528,6 +529,8 @@ test("yw1.g decodes c/e extras and the -2 k tail using DEX static tables", () =>
   ]);
   assert.equal(decoded.baseFloat, 0);
   assert.equal(decoded.tailParsed, true);
+  assert.equal(decoded.complete, false);
+  assert.match(decoded.assemblyError, /SparseArray group keys are unresolved/);
   assert.deepEqual(decoded.tail, { sourceMethod: "yw1.k", s: [], t: [], v: 0, u: "end_", rawU: "end" });
 });
 
@@ -548,14 +551,13 @@ test("yw1.g records assemble into SparseArray-ordered gz1 groups", () => {
   assert.equal(decoded.complete, false);
 });
 
-test("xw1 builder requires a complete yw1.g block and assembles original c/e groups", () => {
+test("xw1 builder refuses c/e extras until their SparseArray keys are reconstructed", () => {
   const { buildGalaxyCharacterVisual } = require("../public/world-engine.js");
   const description = "header nickname 17 9 1 1 0 -2 end";
-  const visual = buildGalaxyCharacterVisual(description, 0, "");
-  assert.equal(visual.kind, "character");
-  assert.equal(visual.characterId, 17);
-  assert.equal(visual.xw1Value, 0);
-  assert.deepEqual(visual.groups.map(group => group.kind), ["e6", "e6"]);
+  assert.throws(
+    () => buildGalaxyCharacterVisual(description, 0, ""),
+    /Incomplete original yw1.g data: yw1.c\/yw1.e SparseArray group keys are unresolved/
+  );
   assert.throws(() => buildGalaxyCharacterVisual("header nickname 17 9 -1 @ a b c extra tail", 0, ""), /Incomplete original yw1.g data/);
 });
 
