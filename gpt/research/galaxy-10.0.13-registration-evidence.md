@@ -104,3 +104,16 @@ The DEX body of `galaBrowser.sendRegister(href, postdata, param)` constructs thi
 The corresponding `sendPost(href, postdata, param)` uses a separate internal request model. This proves the registration page communicates its submission through a dedicated Android bridge call, rather than only relying on an ordinary browser form submit.
 
 The exact page-side field names and values passed as `href`, `postdata`, and `param` remain unknown because the remote HTML/JavaScript response was not available. The bridge contract is now known; the form payload is not. A browser port must reproduce the four named bridge objects and the original action dispatch semantics, not invent a replacement form.
+
+
+## Live endpoint check from the Production network
+
+A Railway verifier fetched the exact original URL with redirects enabled:
+
+- HTTP status: `200`
+- Content type: `text/html; charset=UTF-8`
+- Response size: 355 bytes
+- Response body: a short deprecation notice, `This version is no longer supported.`, with a link to `https://in-galaxy.com`.
+- No registration inputs, submit form, or registration JavaScript are present in that response.
+
+This confirms that the old WebView destination is still reachable but no longer serves the Galaxy 10.0.13 registration experience. The newer site is a separate destination and is not being substituted for the original flow. The original form's request/response contract cannot be recovered from this current endpoint response.
