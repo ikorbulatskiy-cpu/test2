@@ -6,10 +6,12 @@ const express = require("express");
 const http = require("node:http");
 const { Pool } = require("pg");
 const { Server } = require("socket.io");
+const { WorldState, WorldObject, GalaxyCommandAdapter } = require("./public/world-engine");
 
 const PORT = Number(process.env.PORT || 3000);
 const DATABASE_URL = process.env.DATABASE_URL;
 const SESSION_SECRET = process.env.SESSION_SECRET;
+const WORLD_ADMIN_TOKEN = process.env.WORLD_ADMIN_TOKEN || "";
 
 if (!DATABASE_URL) throw new Error("DATABASE_URL is required. Configure PostgreSQL before starting GPT.");
 if (!SESSION_SECRET || SESSION_SECRET.length < 32) throw new Error("SESSION_SECRET must contain at least 32 characters.");
@@ -31,6 +33,8 @@ const SCHEMA = "gpt_game";
 const ROOM_ID = "starter";
 const WORLD = { width: 1800, height: 1100 };
 const online = new Map();
+const gameWorld = new WorldState();
+const galaxyCommands = new GalaxyCommandAdapter(gameWorld);
 
 function randomRecoveryCode() {
   const alphabet = "23456789abcdefghjkmnpqrstuvwxyz";
@@ -138,6 +142,28 @@ async function migrate() {
   `);
   await pool.query(`CREATE INDEX IF NOT EXISTS gpt_world_objects_planet_depth_idx ON ${SCHEMA}.world_objects (planet_id, y)`);
   await pool.query(`CREATE INDEX IF NOT EXISTS gpt_world_objects_type_idx ON ${SCHEMA}.world_objects (type_id)`);
+  await pool.query(`
+    CREATE TABLE IF NOT EXISTS ${SCHEMA}.world_planet_state (
+      planet_id VARCHAR(40) PRIMARY KEY,
+      weather JSONB,
+      updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+    )
+  `);
+}
+async function loadWorldState() {
+  const [definitions, objects, planetState] = await Promise.all([
+    pool.query(`SELECT id,definition_kind,payload FROM ${SCHEMA}.world_definitions ORDER BY id`),
+    pool.query(`SELECT object_id,collection_kind,type_id,x,y,status,payload FROM ${SCHEMA}.world_objects WHERE planet_id=$1 ORDER BY y,object_id`, [ROOM_ID]),
+    pool.query(`SELECT weather FROM ${SCHEMA}.world_planet_state WHERE planet_id=$1`, [ROOM_ID])
+  ]);
+  gameWorld.loadSnapshot({ definitions: definitions.rows, objects: objects.rows });
+  gameWorld.weather = planetState.rows[0]?.weather ?? null;
+}
+function tokenMatches(candidate, expected) {
+  if (!candidate || !expected) return false;
+  const left = Buffer.from(candidate);
+  const right = Buffer.from(expected);
+  return left.length === right.length && crypto.timingSafeEqual(left, right);
 }
 app.get("/api/health", async (_req, res) => {
   try {
@@ -197,11 +223,65 @@ app.get("/api/world/:planet", async (req, res) => {
       planet,
       definitions: definitions.rows,
       objects: objects.rows,
+      weather: gameWorld.weather,
       characters: "loaded_by_socket_presence"
     });
   } catch (error) {
     console.error("world_load_failed", error.message);
     res.status(500).json({ error: "Не удалось загрузить игровой мир." });
+  }
+});
+app.post("/api/internal/world-command", async (req, res) => {
+  if (!WORLD_ADMIN_TOKEN) return res.sendStatus(404);
+  const authorization = req.get("authorization") || "";
+  const supplied = authorization.startsWith("Bearer ") ? authorization.slice(7) : "";
+  if (!tokenMatches(supplied, WORLD_ADMIN_TOKEN)) return res.sendStatus(401);
+  const command = typeof req.body?.command === "string" ? req.body.command : "";
+  const fields = Array.isArray(req.body?.fields) ? req.body.fields.map(String) : [];
+  const allowed = new Set(["OBJ_ADD", "OBJ_DEL", "OBJ_MOVE", "OBJ_POS_SET", "WEATHER"]);
+  if (!allowed.has(command)) return res.status(400).json({ error: "Команда не поддерживается или её формат ещё не подтверждён." });
+  const result = galaxyCommands.apply(command, fields);
+  if (!result.ok) return res.status(400).json({ error: result.reason || "Команда не применена." });
+  try {
+    if (command === "OBJ_ADD") {
+      const object = result.object;
+      const collection = gameWorld.primaryObjects.has(object.id) ? "primary" : "auxiliary";
+      await pool.query(
+        `INSERT INTO ${SCHEMA}.world_objects (planet_id,object_id,collection_kind,type_id,x,y,payload)
+         VALUES ($1,$2,$3,$4,$5,$6,$7::jsonb)
+         ON CONFLICT (planet_id,object_id) DO UPDATE SET collection_kind=EXCLUDED.collection_kind,type_id=EXCLUDED.type_id,x=EXCLUDED.x,y=EXCLUDED.y,payload=EXCLUDED.payload,updated_at=NOW()`,
+        [ROOM_ID,object.id,collection,object.typeId,object.x,object.y,JSON.stringify(object.raw || {})]
+      );
+    } else if (command === "OBJ_DEL") {
+      await pool.query(`DELETE FROM ${SCHEMA}.world_objects WHERE planet_id=$1 AND object_id=$2`, [ROOM_ID,fields[0]]);
+    } else if (command === "OBJ_MOVE" || command === "OBJ_POS_SET") {
+      const id = command === "OBJ_MOVE" ? fields[0] : fields[2];
+      const x = command === "OBJ_MOVE" ? Number(fields[1]) : Number(fields[0]);
+      const y = command === "OBJ_MOVE" ? Number(fields[2]) : Number(fields[1]);
+      if (gameWorld.characters.has(String(id))) {
+        await pool.query(`UPDATE ${SCHEMA}.characters SET x=$1,y=$2,updated_at=NOW() WHERE id=$3`, [x,y,id]);
+        for (const player of online.values()) {
+          if (String(player.id) === String(id)) { player.x=x; player.y=y; }
+        }
+      } else {
+        const motion = command === "OBJ_MOVE" ? { jumpHeight:Number(fields[3]) || 0, jumpTime:Number(fields[4]) || 0 } : null;
+        await pool.query(
+          `UPDATE ${SCHEMA}.world_objects SET x=$1,y=$2,payload=payload || $3::jsonb,updated_at=NOW() WHERE planet_id=$4 AND object_id=$5`,
+          [x,y,JSON.stringify(motion ? { motion } : {}),ROOM_ID,id]
+        );
+      }
+    } else if (command === "WEATHER") {
+      await pool.query(
+        `INSERT INTO ${SCHEMA}.world_planet_state (planet_id,weather) VALUES ($1,$2::jsonb)
+         ON CONFLICT (planet_id) DO UPDATE SET weather=EXCLUDED.weather,updated_at=NOW()`,
+        [ROOM_ID,JSON.stringify(Number(fields[0]))]
+      );
+    }
+    io.to(ROOM_ID).emit("world:command", { command, fields });
+    res.json({ ok: true, revision: gameWorld.revision });
+  } catch (error) {
+    console.error("world_command_persist_failed", error.message);
+    res.status(500).json({ error: "Не удалось сохранить изменение мира." });
   }
 });
 app.get("/api/chat/:planet", async (req, res) => {
@@ -232,6 +312,7 @@ io.on("connection", async socket => {
     socket.data.character = character;
     socket.join(ROOM_ID);
     online.set(socket.id, { ...character, socketId: socket.id });
+    gameWorld.characters.set(String(character.id), new WorldObject({ id: character.id, x: character.x, y: character.y, raw: { nickname: character.nickname } }));
     socket.emit("world:init", { world: WORLD, planet: ROOM_ID, players: [...online.values()] });
     socket.to(ROOM_ID).emit("player:joined", character);
     io.to(ROOM_ID).emit("world:online", online.size);
@@ -250,6 +331,8 @@ io.on("connection", async socket => {
       current.x = Math.round(Math.max(24, Math.min(WORLD.width - 24, x)));
       current.y = Math.round(Math.max(80, Math.min(WORLD.height - 24, y)));
       current.lastMoveAt = now;
+      const worldCharacter = gameWorld.characters.get(String(current.id));
+      if (worldCharacter) { worldCharacter.x = current.x; worldCharacter.y = current.y; }
       socket.to(ROOM_ID).volatile.emit("player:moved", { id: current.id, x: current.x, y: current.y });
       if (!current.lastPersistAt || now - current.lastPersistAt >= 500) {
         current.lastPersistAt = now;
@@ -273,6 +356,9 @@ io.on("connection", async socket => {
     socket.on("disconnect", () => {
       const finalPosition = online.get(socket.id);
       online.delete(socket.id);
+      if (finalPosition && ![...online.values()].some(player => String(player.id) === String(finalPosition.id))) {
+        gameWorld.characters.delete(String(finalPosition.id));
+      }
       if (finalPosition) {
         pool.query(`UPDATE ${SCHEMA}.characters SET x=$1,y=$2,updated_at=NOW() WHERE id=$3`, [finalPosition.x,finalPosition.y,finalPosition.id]).catch(() => {});
       }
@@ -285,7 +371,7 @@ io.on("connection", async socket => {
   }
 });
 
-migrate().then(() => {
+migrate().then(loadWorldState).then(() => {
   server.listen(PORT, "0.0.0.0", () => console.log(`GPT game server listening on ${PORT}`));
 }).catch(error => {
   console.error("Database migration failed:", error);
