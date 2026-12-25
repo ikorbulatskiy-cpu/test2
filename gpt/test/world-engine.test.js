@@ -185,3 +185,20 @@ test("live chat events include the sender id for correct own-message rendering",
   const server = fs.readFileSync(path.join(__dirname, "../server.js"), "utf8");
   assert.match(server, /character_id: character\.id, nickname: character\.nickname, message/);
 });
+
+test("chat history merges with live socket events without duplicate ids", () => {
+  const fs = require("node:fs");
+  const path = require("node:path");
+  const client = fs.readFileSync(path.join(__dirname, "../public/game.js"), "utf8");
+  assert.match(client, /const renderedChatIds = new Set\(\)/);
+  assert.match(client, /if \(messageId && renderedChatIds\.has\(messageId\)\) return/);
+  assert.match(client, /data\.messages\.forEach\(appendMessage\)/);
+  assert.doesNotMatch(client, /replaceChildren\(\); data\.messages/);
+});
+
+test("expired socket authentication returns the player to recovery login", () => {
+  const fs = require("node:fs");
+  const path = require("node:path");
+  const client = fs.readFileSync(path.join(__dirname, "../public/game.js"), "utf8");
+  assert.match(client, /showAuth\(\);\s*authError\.textContent = "Сессия истекла/);
+});
