@@ -219,7 +219,8 @@ test("i41 asset loader resolves only paths from the researched APK manifest", ()
   const assets = new SpriteAssetRegistry();
   assert.equal(assets.assetPath("100408_"), "hb/100408_.webp");
   assert.equal(assets.assetUrl("100408_"), "/assets/galaxy/hb/100408_.webp");
-  assert.equal(assets.urlForPath("hb/100408_.webp", true), "https://galaxy.mobstudio.ru/server_pics/hb/100408_.png");
+  assert.equal(assets.urlForPath("hb/100408_.webp", true), "/api/assets/galaxy/hb/100408_.png");
+  assert.equal(assets.urlForPath("hb/default_body.webp", true), "/api/assets/galaxy/hb/default_body.png");
   assert.equal(assets.urlForPath("aura/0_1_.webp", true), null);
   assert.equal(assets.urlForPath("smiles/smile_01.webp", true), null);
   assert.equal(assets.smilePathForCode(1000), "smiles/smile_00.webp");
