@@ -335,14 +335,26 @@
           this.world.addGalaxyObject(object);
           return { ok: true, object };
         }
-        case "OBJ_DEL":
-          return { ok: f.length === 1 && String(f[0]).trim() !== "" && this.world.removeGalaxyObject(f[0]) };
-        case "OBJ_DEL_BY_TYPE":
-          if (f.length !== 1 || !finite(f[0])) return { ok: false, reason: "invalid_fields" };
-          return { ok: true, removed: this.world.removeGalaxyObjectsByType(f[0]) };
-        case "OBJ_STATUS_SET":
-          if (f.length !== 2 || !finite(f[0]) || typeof f[1] !== "string") return { ok: false, reason: "invalid_fields" };
-          return { ok: this.world.setObjectStatus(f[0], f[1]) };
+        case "OBJ_DEL": {
+          const id = f.length === 1 ? integer(f[0]) : null;
+          return { ok: id !== null && this.world.removeGalaxyObject(id) };
+        }
+        case "OBJ_DEL_BY_TYPE": {
+          const typeId = f.length === 1 ? integer(f[0]) : null;
+          if (typeId === null) return { ok: false, reason: "invalid_fields" };
+          const removed = this.world.removeGalaxyObjectsByType(typeId);
+          return { ok: removed > 0, removed };
+        }
+        case "OBJ_STATUS_SET": {
+          const id = f.length >= 2 ? integer(f[0]) : null;
+          const count = f.length >= 2 ? integer(f[1]) : null;
+          if (id === null || count === null) return { ok: false, reason: "invalid_fields" };
+          const end = count * 2;
+          if (count > 1 && f.length < end) return { ok: false, reason: "invalid_fields" };
+          const status = [];
+          for (let index = 2; index < end; index++) status.push(String(f[index]));
+          return { ok: this.world.setObjectStatus(id, status.join(" ").trim()) };
+        }
         case "OBJ_MOVE": {
           const id = f.length === 5 ? integer(f[0]) : null;
           const x = f.length === 5 ? Number(f[1]) : NaN;
