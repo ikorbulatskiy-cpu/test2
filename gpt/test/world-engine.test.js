@@ -323,7 +323,7 @@ test("xw1 descriptor parser rejects incomplete original descriptor records", () 
   assert.deepEqual(parseGalaxyVisualDescriptor(99, "1"), { kind: "none", rating: 99, images: [] });
   assert.equal(parseGalaxyVisualDescriptor(100, "1").images.length, 0);
   assert.throws(() => parseGalaxyVisualDescriptor(100, "1;hb"), /Incomplete xw1 image descriptor/);
-  assert.throws(() => parseGalaxyVisualDescriptor(100, "2;1;0"), /Missing xw1 animation arrays/);
+  assert.throws(() => parseGalaxyVisualDescriptor(100, "2;1;0"), /Incomplete xw1 animation descriptor/);
 });
 
 test("xw1 descriptor parser applies the DEX negative-rating clamp", () => {
