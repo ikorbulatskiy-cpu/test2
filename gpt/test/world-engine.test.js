@@ -377,3 +377,23 @@ test("xw1 descriptor parser resolves only inspected aura paths", () => {
     image: { assetPath: "aura/0_5_.webp", x: 0, y: 0, flags: 33 }
   });
 });
+
+
+test("yw1.g generic numeric records preserve rf.a grouping and pl0 sign", () => {
+  const record = decodeYw1GraphicRecord("53", ["10", "20", "30"], true);
+  assert.equal(record.sourceMethod, "rf.a");
+  assert.equal(record.resourcePath, "53");
+  assert.deepEqual(record.rfAGroupArguments, { id: -1, order: 1, state: 1 });
+  assert.deepEqual(record.pl0, { path: "53", a: 10, b: -20, c: 30 });
+});
+
+test("yw1.g decodes c/e extras and the -2 k tail using DEX static tables", () => {
+  const decoded = decodeYw1GraphicBlock("header nickname 17 9 1 1 0 fffffffe end");
+  assert.deepEqual(decoded.extraGraphics, [
+    { sourceMethod: "yw1.c", resourcePath: "hb/b1_", pl0: { path: "hb/b1_", a: 0, b: 0, c: 33 } },
+    { sourceMethod: "yw1.e", resourcePath: "hb/1_", pl0: { path: "hb/1_", a: 0, b: 74, c: 33 } }
+  ]);
+  assert.equal(decoded.baseFloat, 0);
+  assert.equal(decoded.tailParsed, true);
+  assert.deepEqual(decoded.tail, { sourceMethod: "yw1.k", s: [], t: [], v: 0, u: "end_", rawU: "end" });
+});
