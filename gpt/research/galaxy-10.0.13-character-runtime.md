@@ -177,7 +177,7 @@ The network dispatcher `le0.x(String)` contains the call site for the character 
 
 1. It splits the incoming line on whitespace for dispatch.
 2. In the character-description branch it calls `yw1.g(originalLine)`.
-3. It reads the integer initially stored in `yw1.i`; the separate `le0.x` update later overwrites `yw1.i` with the current xw1 rating value. The inherited `rf.a` field is separate.
+3. It passes the integer to `rf.<init>(int)`, which stores it in inherited field `rf.a` (the character/object ID). The separate `le0.x` update later writes the xw1 rating to `yw1.i`.
 4. It checks the current player ID and looks up the character in `m41.h(id)`.
 5. If the character is absent, it adds the parsed `yw1` to `m41` through `m41.b(yw1)`.
 
@@ -227,7 +227,7 @@ The browser engine now contains a strict decoder for the confirmed branches of `
 ### `yw1.g` token structure
 
 - Tokens are trimmed and split on whitespace.
-- Token 0 is assigned to `yw1.h`; token 1 is passed unchanged to the constructor and stored in `yw1.k`; token 2 is passed as the constructor integer and initially stored in `yw1.i` with the original `-1` fallback; token 3 is parsed as a validation integer.
+- Token 0 is assigned to `yw1.h`; token 1 is passed to `yw1(int,String)` and stored in inherited `rf.d`; token 2 is passed to `rf.<init>(int)` and stored in inherited `rf.a` with the original `-1` fallback; token 3 is parsed as a validation integer.
 - Token 4 is a signed record count. The record loop runs only when it is negative. Its magnitude determines the number of records, and each record advances by five tokens.
 - Each record has a type token, three value tokens, and a fifth token retained separately. A leading `+` on the type token changes the two integer arguments passed to `rf.a`.
 - Types 2–52 call `yw1.d`: resource path `hb/b{type-2}_`; three `pl0` integers are preserved as parsed.
@@ -262,9 +262,9 @@ The production server's current character records do not contain the original `y
 
 The browser-side decoder now goes beyond the initial record loop:
 
-- Token 2 is the integer constructor argument for `yw1(int,String)` and is initially stored in `yw1.i`. Its final semantic is not assigned here; a later `le0.x` update overwrites `yw1.i` with the xw1 rating value.
+- Token 2 is the character/object ID passed to `rf.<init>(int)` and stored in inherited `rf.a`. It is not the xw1 rating; a later `le0.x` update writes the rating to `yw1.i`.
 - Token 3 is parsed as an integer by `yw1.g`; it is retained as `validatedInteger` and is not treated as the rating field.
-- The constructor string is passed unchanged to `yw1.k`. The `+` marker is handled on graphic-record type tokens inside the signed record loop and changes `rf.a` grouping. The role code `yw1.j` is updated separately by `le0.d1`.
+- The constructor string is stored in inherited `rf.d`; the constructor strips `+` or `@` and initializes `yw1.j` to 2 or 1. The separate graphic-record `+` marker changes `rf.a` grouping. `le0.d1` can later override `yw1.j` and set `yw1.k`.
 - The sign of token 4 selects the branch: a negative value means repeated five-token graphic records; a non-negative value means the additional `yw1.c/e` definitions branch.
 - Record types 2–52 use `yw1.d`; 54–102 use `yw1.f`; remaining numeric types use `rf.a`. Generic `rf.a` resource paths include the underscore appended by the DEX StringBuilder. The second `pl0` integer is negated by the original helper.
 - The tail parser now reads the `rf.b(float)` integer-backed float, the hexadecimal `-2` marker, and the `yw1.j` or `yw1.k` state arrays. The `yw1.e` helper's two static offset arrays were extracted from the DEX fill-array-data payloads and are included verbatim in the port.
@@ -293,13 +293,13 @@ Other xw1 inputs are updated separately by the original dispatcher: `le0.d1` upd
 Some earlier notes assigned meanings to the first `yw1.g` tokens that the bytecode does not prove. The implementation and tests now preserve the exact fields without guessing:
 
 - Token 0 is assigned to `yw1.h`.
-- Token 1 is passed unchanged to `yw1(int, String)` and stored in `yw1.k`. It is preserved as `constructorString`; it is not stripped or relabelled as a nickname by the parser.
-- Token 2 is passed as the integer constructor argument and initially stored in `yw1.i`. It is preserved as `constructorInteger`; it must not be treated as the final rating value.
+- Token 1 is passed to `yw1(int, String)` and stored in inherited `rf.d`. The constructor strips a leading `+` (sets `yw1.j=2`) or leading `@` (sets `yw1.j=1`) and stores the remaining string in `rf.d`. The raw value is preserved as `constructorString`.
+- Token 2 is passed to `rf.<init>(int)` and stored in inherited `rf.a` (character/object ID). It is preserved as `characterId`; it must not be treated as the final rating value.
 - The separate `le0.x(String)` command handler later updates `yw1.i` and invokes `yw1.i(String)` to update `yw1.l`. The `xw1` constructor passes the current `yw1.i` and `yw1.l` to `xw1.r(int,String)`. Therefore the xw1 descriptor/rating inputs are separate character-update data, not safely inferable from token 2 alone.
-- The `+` prefix handling in `yw1.g` applies to the current graphic-record type token inside the signed record loop. It changes the `rf.a` group constructor arguments. It is not a name prefix and does not establish `yw1.j`.
+- In addition to the constructor's name marker handling, `yw1.g` has a separate `+` prefix branch on graphic-record type tokens inside the signed record loop. That second marker changes the `rf.a` group constructor arguments.
 - The `le0.d1` update handler sets `yw1.j` and `yw1.k`, which are passed to `xw1.t(int,String)` for the crown/star overlay. The `yw1.m` value is passed to `xw1.s(int)`; its update source is not assigned here without further call-site evidence.
 
-The browser decoder now reports the raw constructor fields as `constructorString` and `constructorInteger`. The visual builder uses the separately supplied `yw1.i` and `yw1.l` update values when present; it does not guess them from the initial constructor integer.
+The browser decoder reports the raw constructor string as `constructorString` and the inherited `rf.a` value as `characterId`. The visual builder uses the separately supplied `yw1.i` and `yw1.l` update values when present; it does not guess them from the character ID.
 
 
 ## xw1 overlay state port
