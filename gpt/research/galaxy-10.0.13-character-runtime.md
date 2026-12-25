@@ -177,7 +177,7 @@ The network dispatcher `le0.x(String)` contains the call site for the character 
 
 1. It splits the incoming line on whitespace for dispatch.
 2. In the character-description branch it calls `yw1.g(originalLine)`.
-3. It reads the parsed character ID from inherited `rf.a`.
+3. It reads the integer initially stored in `yw1.i`; the separate `le0.x` update later overwrites `yw1.i` with the current xw1 rating value. The inherited `rf.a` field is separate.
 4. It checks the current player ID and looks up the character in `m41.h(id)`.
 5. If the character is absent, it adds the parsed `yw1` to `m41` through `m41.b(yw1)`.
 
@@ -227,7 +227,7 @@ The browser engine now contains a strict decoder for the confirmed branches of `
 ### `yw1.g` token structure
 
 - Tokens are trimmed and split on whitespace.
-- Header tokens 0 and 1 are copied to the character fields; token 2 is parsed as the character ID with the original `-1` fallback; token 3 is parsed as a validation integer.
+- Token 0 is assigned to `yw1.h`; token 1 is passed unchanged to the constructor and stored in `yw1.k`; token 2 is passed as the constructor integer and initially stored in `yw1.i` with the original `-1` fallback; token 3 is parsed as a validation integer.
 - Token 4 is a signed record count. The record loop runs only when it is negative. Its magnitude determines the number of records, and each record advances by five tokens.
 - Each record has a type token, three value tokens, and a fifth token retained separately. A leading `+` on the type token changes the two integer arguments passed to `rf.a`.
 - Types 2–52 call `yw1.d`: resource path `hb/b{type-2}_`; three `pl0` integers are preserved as parsed.
@@ -262,7 +262,7 @@ The production server's current character records do not contain the original `y
 
 The browser-side decoder now goes beyond the initial record loop:
 
-- Token 2 is the inherited `rf.a` character ID passed to the `yw1(int,String)` constructor. It is **not** `yw1.i`.
+- Token 2 is the integer constructor argument for `yw1(int,String)` and is initially stored in `yw1.i`. Its final semantic is not assigned here; a later `le0.x` update overwrites `yw1.i` with the xw1 rating value.
 - Token 3 is parsed as an integer by `yw1.g`; it is retained as `validatedInteger` and is not treated as the rating field.
 - The constructor strips a leading `+` and then a leading `@` from the name, setting `yw1.j` to 2 or 1 respectively. The decoder preserves the normalized name and marker.
 - The sign of token 4 selects the branch: a negative value means repeated five-token graphic records; a non-negative value means the additional `yw1.c/e` definitions branch.
