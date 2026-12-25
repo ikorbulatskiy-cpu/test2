@@ -281,6 +281,7 @@ app.post("/api/internal/world-command", async (req, res) => {
     res.json({ ok: true, revision: gameWorld.revision });
   } catch (error) {
     console.error("world_command_persist_failed", error.message);
+    await loadWorldState().catch(reloadError => console.error("world_state_reload_failed", reloadError.message));
     res.status(500).json({ error: "Не удалось сохранить изменение мира." });
   }
 });
