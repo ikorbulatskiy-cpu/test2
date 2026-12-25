@@ -90,6 +90,7 @@ $("#copyCode").addEventListener("click", async () => {
 $("#enterWorld").addEventListener("click", () => { dialog.close(); showGame(); });
 
 $("#reconnecting_exit").addEventListener("click", showAuth);
+$("#ab_back_button").addEventListener("click", showAuth);
 
 
 
