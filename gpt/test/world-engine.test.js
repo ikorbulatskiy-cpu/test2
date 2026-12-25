@@ -271,5 +271,5 @@ test("Galaxy hb production proxy accepts only manifest paths and fetches the ori
   assert.ok(server.includes('app.get("/api/assets/galaxy/hb/:filename"'));
   assert.ok(server.includes('if (!GALAXY_HB_ASSETS.has(localAssetPath)) return res.sendStatus(404)'));
   assert.ok(server.includes('https://galaxy.mobstudio.ru/server_pics/hb/'));
-  assert.ok(server.includes('filename.replace(/\\.png$/i, ".webp")'));
+  assert.ok(server.includes('filename.endsWith(".png") ? filename.slice(0, -4) + ".webp" : filename'));
 });
