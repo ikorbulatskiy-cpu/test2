@@ -347,13 +347,9 @@
         }
         case "OBJ_STATUS_SET": {
           const id = f.length >= 2 ? integer(f[0]) : null;
-          const count = f.length >= 2 ? integer(f[1]) : null;
-          if (id === null || count === null) return { ok: false, reason: "invalid_fields" };
-          const end = count * 2;
-          if (count > 1 && f.length < end) return { ok: false, reason: "invalid_fields" };
-          const status = [];
-          for (let index = 2; index < end; index++) status.push(String(f[index]));
-          return { ok: this.world.setObjectStatus(id, status.join(" ").trim()) };
+          const status = f.length >= 2 ? f.slice(1).map(String).join(" ").trim() : "";
+          if (id === null || !status) return { ok: false, reason: "invalid_fields" };
+          return { ok: this.world.setObjectStatus(id, status) };
         }
         case "OBJ_MOVE": {
           const id = f.length === 5 ? integer(f[0]) : null;
@@ -368,10 +364,10 @@
           };
         }
         case "OBJ_POS_SET": {
-          const x = f.length === 3 ? integer(f[0]) : null;
-          const y = f.length === 3 ? integer(f[1]) : null;
+          const x = f.length === 3 ? Number(f[0]) : NaN;
+          const y = f.length === 3 ? Number(f[1]) : NaN;
           const id = f.length === 3 ? integer(f[2]) : null;
-          return { ok: x !== null && y !== null && id !== null && this.world.setObjectPosition(x, y, id) };
+          return { ok: Number.isFinite(x) && Number.isFinite(y) && id !== null && this.world.setObjectPosition(x, y, id) };
         }
         case "WEATHER":
           if (f.length !== 1 || integer(f[0]) === null) return { ok: false, reason: "invalid_fields" };
