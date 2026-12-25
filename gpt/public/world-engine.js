@@ -808,7 +808,7 @@
       if (timestamp <= this.q + duration) return this.n;
 
       this.m = (this.m + 1) % this.p.length;
-      if (this.m === 2 && this.r === 1) {
+      if (this.m === 0 && this.r === 1) {
         this.n = -1;
         this.s = 2;
         return this.n;
@@ -832,7 +832,7 @@
     if (!finite(rating)) throw new TypeError("Galaxy rating must be numeric");
     const value = number(rating);
     const effectiveValue = Math.abs(Math.max(value, -100));
-    if (effectiveValue < 100) return { kind: "none", rating: value, images: [] };
+    if (value < 0 || effectiveValue < 100) return { kind: "none", rating: value, images: [] };
 
     const auraPath = auraPathForRating(value);
     const raw = typeof descriptor === "string" ? descriptor : "";
@@ -867,7 +867,7 @@
       const frameCount = galaxyInteger(parts[2], "animation frame count");
       if (frameCount < 0) throw new RangeError("Negative xw1 animation frame count");
       const arrayStart = 3 + frameCount * 4;
-      const frameOrderIndex = arrayStart + 1;
+      const frameOrderIndex = arrayStart + 4;
       if (parts.length <= frameOrderIndex) throw new RangeError("Missing xw1 animation arrays");
 
       const frames = [];
@@ -900,6 +900,7 @@
         auxiliaryImages,
         e6O,
         e6P,
+        opaqueAnimationMetadata: parts.slice(arrayStart + 1, frameOrderIndex),
         durations: e6O,
         frameOrder: e6P,
         timeline: new GalaxyE6Timeline({ e6R: animationCode, e6O, e6P })
