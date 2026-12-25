@@ -5,6 +5,7 @@ const authView = $("#auth"), gameView = $("#game"), authError = $("#authError");
 const createForm = $("#createForm"), recoverForm = $("#recoverForm");
 const dialog = $("#recoveryDialog");
 let character = null, token = null, socket = null, players = new Map();
+const renderedChatIds = new Set();
 let target = null, keys = new Set(), lastFrame = 0, lastMoveSentAt = 0;
 const canvas = $("#world"), ctx = canvas.getContext("2d");
 const WORLD = { width: 1800, height: 1100 };
@@ -51,7 +52,7 @@ async function showGame() {
 }
 function showAuth() {
   if (socket) socket.disconnect();
-  socket = null; players.clear(); character = null; token = null;
+  socket = null; players.clear(); renderedChatIds.clear(); $("#chatMessages").replaceChildren(); character = null; token = null;
   gameView.classList.add("hidden"); authView.classList.remove("hidden");
   setTab("home");
   localStorage.removeItem("gpt-session");
@@ -110,6 +111,10 @@ function connectWorld() {
   socket.on("connect_error", error => {
     $("#reconnecting_text").textContent = "Нет связи. Переподключение...";
     $("#reconnecting_panel").classList.remove("hidden");
+    if (/авторизац|authentication|unauthorized/i.test(error.message || "")) {
+      showAuth();
+      authError.textContent = "Сессия истекла. Войдите по коду восстановления.";
+    }
     console.warn(error.message);
   });
   socket.on("world:init", data => {
@@ -151,11 +156,15 @@ async function loadWorldSnapshot() {
 async function loadChat() {
   try {
     const response=await fetch("/api/chat/starter"); const data=await response.json();
-    $("#chatMessages").replaceChildren(); data.messages.forEach(appendMessage);
+    data.messages.forEach(appendMessage);
   } catch {}
 }
 function appendMessage(message) {
+  const messageId = message.id === undefined || message.id === null ? null : String(message.id);
+  if (messageId && renderedChatIds.has(messageId)) return;
+  if (messageId) renderedChatIds.add(messageId);
   const row=document.createElement("article");
+  if (messageId) row.dataset.messageId = messageId;
   const mine = String(message.character_id ?? "") === String(character?.id ?? "");
   row.className = "chat-line" + (mine ? " is-mine" : "");
   const head = document.createElement("div");
@@ -187,8 +196,12 @@ function appendMessage(message) {
   content.className = "chat-content";
   content.append(head,bubble);
   row.append(avatar,content);
-  $("#chatMessages").append(row);
-  $("#chatMessages").scrollTop = $("#chatMessages").scrollHeight;
+  const list = $("#chatMessages");
+  if (messageId) {
+    const next = [...list.children].find(node => node.dataset.messageId && BigInt(node.dataset.messageId) > BigInt(messageId));
+    list.insertBefore(row, next || null);
+  } else list.append(row);
+  list.scrollTop = list.scrollHeight;
 }
 $("#bottom_line").addEventListener("submit",event=>{
   event.preventDefault(); const input=$("#chatInput"); const message=input.value.trim();
