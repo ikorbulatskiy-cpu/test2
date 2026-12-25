@@ -311,7 +311,7 @@ test("yw1.g positive record count skips the graphic block as in the original bra
 });
 
 test("yw1 graphic decoder rejects truncated blocks and invalid pl0 integers", () => {
-  assert.throws(() => decodeYw1GraphicBlock("h n 1 0 1 2 3"), /truncated/);
+  assert.throws(() => decodeYw1GraphicBlock("h n 1 0 -1 2 3"), /truncated/);
   assert.throws(() => decodeYw1GraphicRecord(2, ["1", "bad", "3"]), /Invalid Galaxy integer/);
 });
 
