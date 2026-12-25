@@ -255,6 +255,9 @@ test("browser client does not draw guessed renderLayers as original Galaxy chara
   assert.doesNotMatch(client, /spriteAssets\.drawLayers/);
   assert.match(client, /spriteAssets\.drawGalaxyVisual/);
   assert.match(client, /object\.galaxyVisual/);
+  assert.match(client, /original\.yw1/);
+  assert.match(client, /original\.i/);
+  assert.match(client, /original\.l/);
 });
 
 
@@ -447,4 +450,30 @@ test("yw1.g decodes c/e extras and the -2 k tail using DEX static tables", () =>
   assert.equal(decoded.baseFloat, 0);
   assert.equal(decoded.tailParsed, true);
   assert.deepEqual(decoded.tail, { sourceMethod: "yw1.k", s: [], t: [], v: 0, u: "end_", rawU: "end" });
+});
+
+
+test("yw1.g records assemble into SparseArray-ordered gz1 groups", () => {
+  const decoded = decodeYw1GraphicBlock([
+    "header", "nickname", "17", "9", "-3",
+    "+2", "10", "20", "30", "reserved-1",
+    "54", "4", "5", "6", "reserved-2",
+    "53", "7", "8", "9", "reserved-3",
+    "tail"
+  ]);
+  assert.deepEqual(decoded.gz1Groups.map(group => group.key), [0, 1]);
+  assert.equal(decoded.gz1Groups[0].c, 1);
+  assert.deepEqual(decoded.gz1Groups[0].a.map(item => item.path), ["hb/b0_"]);
+  assert.deepEqual(decoded.gz1Groups[1].a.map(item => item.path), ["53_", "hb/1_"]);
+  assert.equal(decoded.gz1Groups[1].e, 0);
+});
+
+test("xw1 builder requires a complete yw1.g block and assembles original c/e groups", () => {
+  const { buildGalaxyCharacterVisual } = require("../public/world-engine.js");
+  const description = "header nickname 17 9 1 1 0 fffffffe end";
+  const visual = buildGalaxyCharacterVisual(description, 0, "");
+  assert.equal(visual.kind, "character");
+  assert.equal(visual.characterId, 17);
+  assert.deepEqual(visual.groups.map(group => group.kind), ["e6", "e6"]);
+  assert.throws(() => buildGalaxyCharacterVisual("header nickname 17 9 -1 2", 0, ""), /Incomplete original yw1.g data/);
 });
