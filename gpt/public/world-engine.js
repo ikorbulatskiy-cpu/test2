@@ -339,7 +339,7 @@
   function decodeYw1GraphicBlock(input) {
     const tokens = Array.isArray(input)
       ? input.map(value => String(value))
-      : String(input ?? "").trim().split(/\\s+/);
+      : String(input ?? "").trim().replaceAll("\t", " ").replaceAll("\n", " ").replaceAll("\r", " ").replaceAll("\v", " ").replaceAll("\f", " ").split(" ").filter(Boolean);
     if (tokens.length < 5 || !tokens[0] || !tokens[1]) {
       throw new TypeError("yw1 graphic block header is incomplete");
     }
