@@ -92,6 +92,12 @@ $("#copyCode").addEventListener("click", async () => {
 });
 $("#enterWorld").addEventListener("click", () => { dialog.close(); showGame(); });
 $("#logout").addEventListener("click", showAuth);
+$("#ab_back_button").addEventListener("click", showAuth);
+$("#ab_planet_menu").addEventListener("click", () => $("#planetMenu").classList.toggle("hidden"));
+document.addEventListener("pointerdown", event => {
+  const menu = $("#planetMenu");
+  if (!menu.contains(event.target) && event.target !== $("#ab_planet_menu")) menu.classList.add("hidden");
+});
 
 function connectWorld() {
   socket = io({auth:{token}});
