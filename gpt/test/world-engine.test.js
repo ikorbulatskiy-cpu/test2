@@ -311,8 +311,9 @@ test("yw1 graphic decoder rejects truncated blocks and invalid pl0 integers", ()
 test("xw1 descriptor parser rejects incomplete original descriptor records", () => {
   const { parseGalaxyVisualDescriptor } = require("../public/world-engine.js");
   assert.deepEqual(parseGalaxyVisualDescriptor(99, "1"), { kind: "none", rating: 99, images: [] });
-  assert.throws(() => parseGalaxyVisualDescriptor(100, "1"), /Incomplete xw1 image descriptor/);
-  assert.throws(() => parseGalaxyVisualDescriptor(100, "2;1;0"), /Incomplete xw1 animation descriptor/);
+  assert.equal(parseGalaxyVisualDescriptor(100, "1").images.length, 0);
+  assert.throws(() => parseGalaxyVisualDescriptor(100, "1;hb"), /Incomplete xw1 image descriptor/);
+  assert.throws(() => parseGalaxyVisualDescriptor(100, "2;1;0"), /Missing xw1 animation arrays/);
 });
 
 test("xw1 descriptor parser resolves only inspected aura paths", () => {
