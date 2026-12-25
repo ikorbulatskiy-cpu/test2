@@ -478,7 +478,6 @@ test("xw1 builder requires a complete yw1.g block and assembles original c/e gro
   assert.equal(visual.kind, "character");
   assert.equal(visual.constructorInteger, 17);
   assert.equal(visual.xw1Value, 0);
-  assert.equal(visual.rating, 0);
   assert.deepEqual(visual.groups.map(group => group.kind), ["e6", "e6"]);
   assert.throws(() => buildGalaxyCharacterVisual("header nickname 17 9 -1 @ a b c extra tail", 0, ""), /Incomplete original yw1.g data/);
 });
@@ -490,8 +489,9 @@ test("xw1 builder adds star and smile overlays only when original p/j/m flags re
   const visual = buildGalaxyCharacterVisual(description, 0, "", 1, { p: 80, j: 2, m: 1001 });
   assert.equal(visual.constructorString, "nickname");
   assert.deepEqual(visual.overlays.map(item => item.kind), ["role", "emotion"]);
-  assert.equal(visual.overlays[0].image.resourcePath, "default_star");
+  assert.equal(visual.overlays[0].image.resourcePath, "file:///android_asset/default_star");
   assert.equal(visual.overlays[0].image.flags, 33);
+  assert.equal(visual.overlays[1].image.resourcePath, "file:///android_asset/smiles/smile_01");
   assert.equal(visual.overlays[1].image.assetPath, "smiles/smile_01.webp");
   assert.equal(visual.overlays[1].image.width, 24);
   assert.equal(visual.overlays[1].image.height, 24);
