@@ -114,4 +114,6 @@ The `ac_galaxy_full.xml` root contains `bot_nav` (`2131296400`), a 68dp-high bot
 
 ## Known implementation gaps
 
-The current browser page does not yet reproduce the original five-slot bottom navigation, native login selection layouts, original navigation drawer rows, or the native emoticon picker. The static XML structure is now mapped, but runtime content and event behavior still need to be traced from the correct Galaxy 10.0.13 DEX. No labels, icons, tabs or actions have been invented to fill these gaps.
+The browser page now contains the five-slot bottom-navigation DOM structure with the original view IDs. It remains hidden because the APK's runtime visibility, icon resources, labels, data source and click handlers have not yet been established. The page still does not reproduce the native login selection layouts, original navigation drawer rows, or native emoticon picker. These runtime details must be traced from the correct Galaxy 10.0.13 DEX. No labels, icons, tabs or actions have been invented to fill these gaps.
+
+The browser toolbar IDs were aligned with the decoded resource table: `ab_user_number` is the online count (`2131296281`), `ab_user_number_online` is its label (`2131296282`), and the rocket view is `ab_rocket` (`2131296279`). The online-count update handler now targets `#ab_user_number`.
