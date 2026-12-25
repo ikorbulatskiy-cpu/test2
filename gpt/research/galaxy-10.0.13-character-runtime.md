@@ -169,3 +169,52 @@ The path registry now includes the 133 supplied local smile images `smiles/smile
 The remote fallback was corrected to match `i41`: only `hb` resources are sent to `server_pics`, and the remote URL uses `.png` where the packaged local inventory uses `.webp`. Aura and smile paths remain local APK-resource paths and are not incorrectly requested from `server_pics`.
 
 This is a path-resolution correction, not a transfer of the binary resources. The GitHub production tree still needs the actual asset files.
+
+
+## Additional direct DEX trace: incoming character records and manager
+
+The network dispatcher `le0.x(String)` contains the call site for the character parser:
+
+1. It splits the incoming line on whitespace for dispatch.
+2. In the character-description branch it calls `yw1.g(originalLine)`.
+3. It reads the parsed character ID from inherited `rf.a`.
+4. It checks the current player ID and looks up the character in `m41.h(id)`.
+5. If the character is absent, it adds the parsed `yw1` to `m41` through `m41.b(yw1)`.
+
+The `m41` manager owns five `SparseArray` collections and two `ArrayList` collections. Its `e` SparseArray is the character map keyed by `rf.a`. The `b(yw1)` method removes any existing entry with the same ID and stores the new `yw1` instance. This establishes that `yw1.g` parses a live character-description record received through the original network dispatcher, rather than a local registration form.
+
+### Exact helper for resource paths
+
+The path helper `qt.h(int, String, String)` is a direct concatenation:
+
+`prefix + integer + suffix`
+
+Therefore the inspected `yw1` helpers construct these resource families:
+
+- `yw1.d`: `hb/b<integer>_`
+- `yw1.f`: `hb/<integer>_`
+- `yw1.c`: `hb/b<integer>_`
+
+`yw1.d` and `yw1.f` parse three integer parameters from their three string arguments and pass those values to `pl0`. `yw1.f` negates its first parsed integer before constructing `pl0`. Both wrap the `pl0` in a `gz1` and append that group to the inherited SparseArray.
+
+### Exact xw1 visual descriptor structure
+
+The `xw1.r(int, String)` bytecode confirms a semicolon-separated descriptor:
+
+- The first value is an integer descriptor kind.
+- Kind `1` creates a `j41` component group. Following entries are consumed in groups of four: resource path, X, Y, and an integer image parameter. X and Y are multiplied by 2 before creating `i41`. Resource paths are suffixed with `_` when missing.
+- Kind `2` creates an `e6` animation. The next values configure an integer animation field and a frame count. Each frame entry also consumes four values: resource path, X, Y, and an integer image parameter. X and Y are multiplied by 2. A path beginning with `-` is stripped of that prefix and added to the animation's auxiliary image list; other paths are added to the normal `c20` image group.
+- After the frame records, two comma-separated integer arrays are parsed and assigned to `e6.o` and `e6.p`.
+- Other descriptor kinds fall through to the aura construction branch.
+
+The aura thresholds are initialized in the APK as `[100, 500, 1000, 5000, 10000]`. The selected index is used to form `file:///android_asset/aura/0_<index+1>_`. This agrees with the existing `auraPathForRating` mapping.
+
+### Original image scaling and placement evidence
+
+The `i41(String, int, int, int)` constructor stores the supplied resource path, two signed placement values, and a flags integer. Its bitmap layout method `b()` uses the decoded bitmap's source rectangle, optional explicit width/height fields, the two placement values, a scale factor, and bit flags in `o` to compute destination rectangles. `a(Canvas, Paint)` draws the bitmap using source and destination rectangles.
+
+The exact bit-flag geometry is not yet ported to the browser renderer. The native method includes half-size and full-size branches, plus additional sizing modes; treating the three integers as generic CSS width/height/rotation would be incorrect.
+
+### Current implementation boundary
+
+The `m41` parser call site and the `qt.h` path helper are now documented. The JavaScript project still does not receive original Mobstudio character-description packets, so the original `yw1.g` parser cannot populate live characters until the actual incoming record format is connected. The original `xw1.r` descriptor grammar is documented, but its `i41` destination-rectangle flag math and the complete `xw1.e(Canvas)` render state are not yet implemented in the browser renderer.
