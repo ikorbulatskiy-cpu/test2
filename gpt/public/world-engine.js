@@ -672,56 +672,72 @@
       if (phase !== 0 || !visual) return false;
       const originX = number(object?.x);
       const originY = number(object?.y);
-      const images = [];
-
-      if (visual.kind === "component-group") {
-        images.push(...(Array.isArray(visual.images) ? visual.images : []));
-      } else if (visual.kind === "aura") {
-        if (visual.image) images.push(visual.image);
-      } else if (visual.kind === "animation") {
-        images.push(...(Array.isArray(visual.auxiliaryImages) ? visual.auxiliaryImages : []));
-        if (visual.timeline && typeof visual.timeline.advance === "function") {
-          if (!visual.timeline.started) visual.timeline.start(now);
-          const frameIndex = visual.timeline.advance(now);
-          const frame = visual.frames?.[frameIndex];
-          if (frame) images.push(frame);
-        }
-      } else {
-        return false;
-      }
-
+      const scale = finite(visual.scale) && number(visual.scale) > 0 ? number(visual.scale) : 1;
       let drawn = false;
-      context.save();
-      context.translate(originX, originY);
-      for (const item of images) {
+
+      const drawItem = (item) => {
         const path = item?.assetPath;
-        if (!path || !this.knownPaths.has(path)) continue;
+        if (!path || !this.knownPaths.has(path)) return;
         let entry = this.cache.get(path);
         if (!entry) {
           this.loadPath(path);
-          continue;
+          return;
         }
-        if (!entry.loaded || entry.failed) continue;
+        if (!entry.loaded || entry.failed) return;
         const rect = calculateI41DestinationRect(
           entry.image.naturalWidth,
           entry.image.naturalHeight,
           item.x,
           item.y,
           item.flags,
-          1
+          scale
         );
-        if (!rect) continue;
+        if (!rect) return;
         context.drawImage(
           entry.image,
           0, 0, entry.image.naturalWidth, entry.image.naturalHeight,
           rect.x, rect.y, rect.width, rect.height
         );
         drawn = true;
+      };
+
+      context.save();
+      context.translate(originX, originY);
+
+      if (visual.kind === "character") {
+        for (const group of visual.groups || []) {
+          if (group.visible === false || (group.kind !== "e6" && group.kind !== "j41")) continue;
+          context.save();
+          context.translate(number(group.offsetX) * scale, number(group.offsetY) * scale);
+          if (group.kind === "e6") {
+            for (const item of group.auxiliaryImages || []) drawItem(item);
+            let frameIndex = Number.isInteger(group.frameIndex) ? group.frameIndex : 0;
+            if (group.timeline && typeof group.timeline.advance === "function") {
+              if (!group.timeline.started) group.timeline.start(now);
+              frameIndex = group.timeline.advance(now);
+            }
+            if (frameIndex >= 0 && group.images?.[frameIndex]) drawItem(group.images[frameIndex]);
+          } else {
+            for (const item of group.images || []) drawItem(item);
+          }
+          context.restore();
+        }
+      } else if (visual.kind === "component-group") {
+        for (const item of visual.images || []) drawItem(item);
+      } else if (visual.kind === "aura") {
+        if (visual.image) drawItem(visual.image);
+      } else if (visual.kind === "animation") {
+        for (const item of visual.auxiliaryImages || []) drawItem(item);
+        if (visual.timeline && typeof visual.timeline.advance === "function") {
+          if (!visual.timeline.started) visual.timeline.start(now);
+          const frameIndex = visual.timeline.advance(now);
+          if (frameIndex >= 0 && visual.frames?.[frameIndex]) drawItem(visual.frames[frameIndex]);
+        }
       }
+
       context.restore();
       return drawn;
     }
-
     matchesPhase(layer, phase) {
       return (layer?.phase === undefined ? 0 : Number(layer.phase)) === phase;
     }
