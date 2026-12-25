@@ -31,12 +31,16 @@ function addWorldCharacter(data) {
 }
 
 function setTab(tab) {
+  const home = tab === "home";
+  $("#loginEmpty").classList.toggle("hidden", !home);
+  $("#authFormPanel").classList.toggle("hidden", home);
   document.querySelectorAll(".tab").forEach(button => button.classList.toggle("active", button.dataset.tab === tab));
   createForm.classList.toggle("hidden", tab !== "create");
   recoverForm.classList.toggle("hidden", tab !== "recover");
   authError.textContent = "";
 }
 document.querySelectorAll(".tab").forEach(button => button.addEventListener("click", () => setTab(button.dataset.tab)));
+$("#authBack").addEventListener("click", () => setTab("home"));
 $("#headAsset").addEventListener("change", event => { $("#headAssetPreview").src = `/assets/galaxy/hb/${event.target.value}.webp`; });
 $("#clothingAsset").addEventListener("change", event => { $("#clothingAssetPreview").src = `/assets/galaxy/hb/${event.target.value}.webp`; });
 async function showGame() {
@@ -49,6 +53,7 @@ function showAuth() {
   if (socket) socket.disconnect();
   socket = null; players.clear(); character = null; token = null;
   gameView.classList.add("hidden"); authView.classList.remove("hidden");
+  setTab("home");
   localStorage.removeItem("gpt-session");
 }
 function saveSession(data) {
