@@ -11,12 +11,10 @@
   <main id="auth" class="auth-shell">
     <section class="auth-content" aria-label="Вход в Galaxy">
       <section id="loginEmpty" class="login-empty">
-        <img class="login-empty-icon" src="/assets/galaxy/login-empty-icon.svg" alt="">
-        <p>Создайте нового персонажа или введите код восстановления</p>
-        <div class="login-divider" aria-hidden="true"></div>
+        <div id="login_user_list" class="saved-character-list" aria-label="Сохранённые персонажи"></div>
         <div class="auth-actions" role="group" aria-label="Действия с персонажем">
           <button class="tab active" data-tab="create" type="button">Создать персонажа</button>
-          <button class="tab" data-tab="recover" type="button">У меня уже есть персонаж</button>
+          <button class="tab" data-tab="recover" type="button">Восстановить по коду</button>
         </div>
       </section>
       <section id="authFormPanel" class="auth-form-panel hidden">
