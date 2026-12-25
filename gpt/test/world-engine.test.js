@@ -261,3 +261,15 @@ test("recovery input follows the inspected Galaxy login XML constraints", () => 
   assert.match(html, /id="recoveryCode" type="password" minlength="8" maxlength="10"/);
   assert.doesNotMatch(html, /id="recoveryCode"[^>]*maxlength="11"/);
 });
+
+
+test("Galaxy hb production proxy accepts only manifest paths and fetches the original PNG endpoint", () => {
+  const fs = require("node:fs");
+  const path = require("node:path");
+  const server = fs.readFileSync(path.join(__dirname, "../server.js"), "utf8");
+  assert.ok(server.includes('const GALAXY_HB_ASSETS = new Set(GALAXY_ASSET_PATHS.filter(assetPath => assetPath.startsWith("hb/")))'));
+  assert.ok(server.includes('app.get("/api/assets/galaxy/hb/:filename"'));
+  assert.ok(server.includes('if (!GALAXY_HB_ASSETS.has(localAssetPath)) return res.sendStatus(404)'));
+  assert.ok(server.includes('https://galaxy.mobstudio.ru/server_pics/hb/'));
+  assert.ok(server.includes('filename.replace(/\\.png$/i, ".webp")'));
+});
