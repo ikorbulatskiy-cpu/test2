@@ -470,7 +470,7 @@ test("yw1.g records assemble into SparseArray-ordered gz1 groups", () => {
 
 test("xw1 builder requires a complete yw1.g block and assembles original c/e groups", () => {
   const { buildGalaxyCharacterVisual } = require("../public/world-engine.js");
-  const description = "header nickname 17 9 1 1 0 fffffffe end";
+  const description = "header nickname 17 9 1 1 0 -2 end";
   const visual = buildGalaxyCharacterVisual(description, 0, "");
   assert.equal(visual.kind, "character");
   assert.equal(visual.characterId, 17);
