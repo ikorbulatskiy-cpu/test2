@@ -317,9 +317,22 @@ The browser renderer uses these exact fields only when they exist. It does not c
 
 The browser command adapter now handles these additional DEX-confirmed commands:
 
-- `OBJ_STATUS_SET <id> <status>`: updates the status string on either the primary or auxiliary object.
+- `OBJ_STATUS_SET <id> <count> <tokens...>`: parses the integer count, then joins tokens at indices 2 through `2*count-1` with spaces before updating either primary or auxiliary object. It is not a two-field `<id> <status>` packet.
 - `OBJ_DEL_BY_TYPE <typeId>`: removes matching primary objects and the finalized definition, leaving auxiliary objects untouched.
 - `OBJ_DEL <id>`: removes only a primary object; when it was the last primary object of that type, its finalized definition is removed.
 - `OBJ_ADD`: places an object in the primary collection only when its finalized object definition exists. Otherwise it is kept in the auxiliary collection and a pending definition record is created. Finalizing a definition promotes matching auxiliary objects to primary.
 
 The object renderer path is still incomplete. DEX inspection identified `k11` as the original object renderer: it selects an `i11` state through the `j11` status map, uses render modes -1/0/1, and draws ordered `c20` groups. The full `OBJ_DEF_ADD`, `OBJ_DEF_END`, menu-definition, and `ADD_VIEW` payloads have not yet been ported because the exact wire token layout and image-group payload are not completely verified. The current room therefore is not yet a full original Galaxy world.
+
+
+## Verified object-command field order
+
+The original `le0.x(String)` dispatcher was traced through its command switch and helper calls:
+
+- `OBJ_MOVE <id> <x> <y> <jumpHeight> <jumpTime>`: integer ID, floating-point x/y, integer jump height/time; dispatches to `le0.i0(I,F,F,I,I)`.
+- `OBJ_POS_SET <x> <y> <id>`: three integers; dispatches to `le0.N(I,I,I)`. The ID is the third field.
+- `OBJ_DEL <id>`: integer ID; removes from the finalized primary-object map and removes its definition when no remaining primary object uses that type. It does not remove auxiliary objects.
+- `OBJ_DEL_BY_TYPE <typeId>`: one integer type ID; removes matching finalized primary objects and the corresponding definition. Auxiliary objects remain.
+- `OBJ_STATUS_SET <id> <count> <tokens...>`: integer ID and integer count; the original handler joins tokens from index 2 while the token index is less than `2*count`, then calls `le0.t0(id,status)`. The browser adapter now follows this token-count rule.
+
+The adapter and tests were updated to use these exact layouts. Untraced command layouts remain unsupported.
