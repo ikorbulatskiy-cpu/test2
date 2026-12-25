@@ -6,6 +6,7 @@ const express = require("express");
 const http = require("node:http");
 const { Pool } = require("pg");
 const { Server } = require("socket.io");
+const { normalizeGalaxyAppearance } = require("./src/galaxy-appearance");
 const { WorldState, WorldObject, GalaxyCommandAdapter, GALAXY_ASSET_PATHS } = require("./public/world-engine");
 
 const PORT = Number(process.env.PORT || 3000);
@@ -106,11 +107,7 @@ function publicCharacter(row) {
 function cleanNickname(value) {
   return typeof value === "string" ? value.trim().replace(/\s+/g, " ").slice(0, 20) : "";
 }
-function validAppearance() {
-  // Character appearance is supplied by the original registration/world data.
-  // No local substitute catalog has been verified, so new records stay empty.
-  return {};
-}
+
 async function migrate() {
   await pool.query(`CREATE SCHEMA IF NOT EXISTS ${SCHEMA}`);
   await pool.query(`
@@ -208,12 +205,18 @@ app.post("/api/characters", async (req, res) => {
   if (nickname.length < 2 || !["male", "female"].includes(gender)) {
     return res.status(400).json({ error: "Укажите имя от 2 до 20 символов и выберите персонажа." });
   }
+  let appearance;
+  try {
+    appearance = normalizeGalaxyAppearance(req.body?.appearance);
+  } catch (error) {
+    return res.status(400).json({ error: "Некорректные данные внешности Galaxy." });
+  }
   const recoveryCode = randomRecoveryCode();
   try {
     const result = await pool.query(
       `INSERT INTO ${SCHEMA}.characters (nickname,nickname_key,gender,appearance,recovery_hash)
        VALUES ($1,$2,$3,$4,$5) RETURNING *`,
-      [nickname, nickname.toLocaleLowerCase("ru"), gender, validAppearance(req.body.appearance), hash(recoveryCode)]
+      [nickname, nickname.toLocaleLowerCase("ru"), gender, appearance, hash(recoveryCode)]
     );
     const character = publicCharacter(result.rows[0]);
     const token = sign({ id: character.id, exp: Date.now() + 1000 * 60 * 60 * 24 * 30 });
