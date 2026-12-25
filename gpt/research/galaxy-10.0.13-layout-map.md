@@ -90,3 +90,18 @@ The default APK string resources resolve:
 - `CLIENT_TEXT_526`: `Connecting...`
 
 Do not infer click behavior from drawable names. The rocket control's event handler still needs to be traced through the DEX before implementing its action.
+
+
+## Remaining main-screen children confirmed in `ac_galaxy_full.xml`
+
+The main root also contains these elements, which are not represented in the current browser HTML yet:
+
+- `bot_nav` (`2131296400`): bottom navigation container, declared height 68dp.
+- `bot_nav_item1` through `bot_nav_item5` (`2131296402`, `2131296407`, `2131296412`, `2131296417`, `2131296422`): five equal navigation slots.
+- Their icon ImageViews are `2131296405`, `2131296410`, `2131296415`, `2131296420`, `2131296425`; each is declared 24dp square. Their TextViews are `2131296406`, `2131296411`, `2131296416`, `2131296421`, `2131296426`; the XML text values are empty.
+- Badge labels use IDs `2131296403`, `2131296408`, `2131296413`, `2131296418`, `2131296423`. Several default to `99`, but their visibility is INVISIBLE in the XML. Do not display those sample values.
+- The five navigation icons and labels are not assigned drawable/text values in this layout XML. Their runtime population and click behavior must be traced in DEX before adding content or actions.
+- `panel_smile` (`2131296894`) and `emoticons_grid` (`2131296582`) are present as a hidden picker container and grid. The picker should not be fabricated from a generic emoji list; inspect its adapter/data source first.
+- The layout also contains the planet action overlay (`action_home_left`, `action_home_right`, `action_info`, `action_left_element`, `action_right_element`), movement controls (`action_move`, `action_move_cancel`) and a move-info panel. Their initial visibility and data binding must be preserved; no click behavior is inferred from their labels alone.
+
+This section records a known gap in the current web screen. The missing navigation and picker are intentionally not populated with guessed labels, icons, or menu actions.
