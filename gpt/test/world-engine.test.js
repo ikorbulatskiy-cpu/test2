@@ -312,7 +312,7 @@ test("xw1 descriptor parser rejects incomplete original descriptor records", () 
   const { parseGalaxyVisualDescriptor } = require("../public/world-engine.js");
   assert.deepEqual(parseGalaxyVisualDescriptor(99, "1"), { kind: "none", rating: 99, images: [] });
   assert.throws(() => parseGalaxyVisualDescriptor(100, "1"), /Incomplete xw1 image descriptor/);
-  assert.throws(() => parseGalaxyVisualDescriptor(100, "2;1;0"), /Missing xw1 animation arrays/);
+  assert.throws(() => parseGalaxyVisualDescriptor(100, "2;1;0"), /Incomplete xw1 animation descriptor/);
 });
 
 test("xw1 descriptor parser resolves only inspected aura paths", () => {
@@ -321,7 +321,7 @@ test("xw1 descriptor parser resolves only inspected aura paths", () => {
     kind: "aura", rating: 100,
     image: { assetPath: "aura/0_1_.webp", x: 0, y: 0, flags: 33 }
   });
-  assert.deepEqual(parseGalaxyVisualDescriptor(10000, "unknown"), {
+  assert.deepEqual(parseGalaxyVisualDescriptor(10000, "3"), {
     kind: "aura", rating: 10000,
     image: { assetPath: "aura/0_5_.webp", x: 0, y: 0, flags: 33 }
   });
