@@ -1,7 +1,7 @@
 "use strict";
 const test = require("node:test");
 const assert = require("node:assert/strict");
-const { AnimationTimeline, WorldObject, WorldDefinition, CharacterVisualState, ViewScriptStore, WorldState, GalaxyCommandAdapter } = require("../public/world-engine.js");
+const { AnimationTimeline, WorldObject, WorldDefinition, CharacterVisualState, ViewScriptStore, WorldState, GalaxyCommandAdapter, SpriteAssetRegistry } = require("../public/world-engine.js");
 
 test("OBJ_ADD applies the researched coordinate transform and separates object collections", () => {
   const world = new WorldState();
@@ -30,6 +30,14 @@ test("an object moves between primary and auxiliary collections without duplicat
   assert.equal(world.primaryObjects.has("5"), true);
   assert.equal(world.auxiliaryObjects.has("5"), false);
   assert.equal(world.visibleObjects().filter(object => object.id === "5").length, 1);
+});
+
+test("sprite asset registry resolves only safe hb asset ids", () => {
+  const assets = new SpriteAssetRegistry();
+  assert.equal(assets.assetUrl("100408_"), "/assets/galaxy/hb/100408_.webp");
+  assert.equal(assets.assetUrl("b101_"), "/assets/galaxy/hb/b101_.webp");
+  assert.equal(assets.assetUrl("../server"), null);
+  assert.equal(assets.assetUrl(""), null);
 });
 
 test("unknown commands are rejected rather than guessed", () => {
