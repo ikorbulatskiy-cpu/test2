@@ -91,4 +91,4 @@ dialog p{color:rgba(255,255,255,.77);line-height:1.45}
 dialog code{display:block;padding:13px;background:var(--galaxy-main);text-align:center;font-size:20px;letter-spacing:2px;overflow-wrap:anywhere}
 @media(min-width:760px){.chat-panel{flex-basis:32%;max-height:38%}.game-shell{height:100dvh}}
 @media(max-height:560px){.auth-shell{align-items:stretch}.chat-panel{flex-basis:30%;min-height:90px}.topbar{height:48px;min-height:48px}}
-@media(max-width:420px){.auth-shell{padding:18px 12px}.auth-content{padding:0}.auth-title{margin-bottom:24px}.asset-card img{height:88px}}
+@media(max-width:420px){.auth-shell{padding:0 12px env(safe-area-inset-bottom)}.auth-content{padding:0 0 12px}.asset-card img{height:88px}}
