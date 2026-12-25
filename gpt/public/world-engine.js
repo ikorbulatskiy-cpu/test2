@@ -144,7 +144,7 @@
       this.revision++;
     }
     visibleObjects() {
-      return [...this.interiorElements, ...this.primaryObjects.values(), ...this.auxiliaryObjects.values()]
+      return [...this.interiorElements, ...this.primaryObjects.values(), ...this.auxiliaryObjects.values(), ...this.characters.values()]
         .sort((a, b) => a.y - b.y);
     }
   }
