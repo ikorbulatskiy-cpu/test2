@@ -418,8 +418,8 @@
       throw new TypeError("yw1 graphic block header is incomplete");
     }
 
-    let characterId = -1;
-    try { characterId = parseGalaxyInteger(tokens[2], "character id"); } catch {}
+    let yw1I = -1;
+    try { yw1I = parseGalaxyInteger(tokens[2], "yw1.i"); } catch {}
     const headerValidationInteger = parseGalaxyInteger(tokens[3], "header validation integer");
     const signedCount = parseGalaxyInteger(tokens[4], "graphic record count");
     const recordCount = signedCount < 0 && signedCount !== -2147483648 ? -signedCount : 0;
@@ -428,16 +428,7 @@
       throw new RangeError("yw1 graphic block is truncated");
     }
 
-    let name = tokens[1];
-    let nameMarker = 0;
-    if (name.startsWith("+")) {
-      nameMarker = 2;
-      name = name.slice(1);
-    }
-    if (name.startsWith("@")) {
-      nameMarker = 1;
-      name = name.slice(1);
-    }
+
 
     const records = [];
     let cursor = 5;
@@ -458,7 +449,7 @@
 
     const result = {
       header: {
-        h: tokens[0], name, nameMarker, characterId,
+        h: tokens[0], k: tokens[1], i: yw1I,
         validatedInteger: headerValidationInteger,
         signedRecordCount: signedCount
       },
@@ -1033,7 +1024,7 @@
 
     return {
       kind: "character",
-      characterId: decoded.header.characterId,
+      yw1I: decoded.header.i,
       rating: Number(rating),
       scale: finite(scale) && number(scale) > 0 ? number(scale) : 1,
       groups,
