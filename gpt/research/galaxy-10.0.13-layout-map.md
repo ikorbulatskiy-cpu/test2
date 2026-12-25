@@ -136,3 +136,8 @@ The APK layout's recovery EditText has `maxLength=10`, and the inspected native 
 The current registration screen is not yet a faithful copy of Galaxy's registration. The APK layout `ac_galaxy_register.xml` is a WebView container; the remote form contract is unresolved. The inspected Android dynamic action handler lists separate `register` and `recover` actions, but the list does not reveal the original remote URL or request schema. See [registration evidence](galaxy-10.0.13-registration-evidence.md).
 
 Unverified head/clothing selectors and fabricated appearance defaults have been removed from the browser flow. This prevents assigning invented visual data to new characters while the original registration and character-description formats remain under investigation.
+
+
+## Character runtime reconstruction
+
+The i41 asset resolver and verified xw1 aura-rating thresholds are implemented in `public/world-engine.js`. The exact yw1 character-description grammar and pl0/gz1 layer-field semantics remain unresolved, so no guessed parser is connected. The temporary registration flow also remains distinct from the original remote WebView contract. Details and required source evidence: [character runtime research](galaxy-10.0.13-character-runtime.md).
