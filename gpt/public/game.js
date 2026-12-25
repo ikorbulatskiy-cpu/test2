@@ -190,7 +190,7 @@ function appendMessage(message) {
   $("#chatMessages").append(row);
   $("#chatMessages").scrollTop = $("#chatMessages").scrollHeight;
 }
-$("#chatForm").addEventListener("submit",event=>{
+$("#bottom_line").addEventListener("submit",event=>{
   event.preventDefault(); const input=$("#chatInput"); const message=input.value.trim();
   if(message && socket?.connected) socket.emit("chat:send",{message});
   input.value=""; input.blur();
