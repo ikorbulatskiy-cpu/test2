@@ -84,9 +84,63 @@
     }
   }
 
+  class WorldDefinition {
+    constructor({ id, name = null, extra = null, value = null, graphicGroups = [], menus = [], userMenus = [], additional = [], variants = {}, raw = null } = {}) {
+      if (id === undefined || id === null) throw new TypeError("WorldDefinition requires id");
+      this.id = String(id);
+      this.name = name;
+      this.extra = extra;
+      this.value = value;
+      this.graphicGroups = [...graphicGroups];
+      this.menus = [...menus];
+      this.userMenus = [...userMenus];
+      this.additional = [...additional];
+      this.variants = new Map(Object.entries(variants));
+      this.raw = raw;
+    }
+  }
+
+  class CharacterVisualState {
+    constructor({ baseLayers = [], aura = null, emotion = null, crownStar = null, additionalAnimations = [], viewScript = null, raw = null } = {}) {
+      this.baseLayers = [...baseLayers];
+      this.aura = aura;
+      this.emotion = emotion;
+      this.crownStar = crownStar;
+      this.additionalAnimations = [...additionalAnimations];
+      this.viewScript = viewScript;
+      this.raw = raw;
+    }
+  }
+
+  class ViewScriptStore {
+    constructor() { this.scripts = new Map(); }
+    register({ id, graphicLayers = [], instructions = [], raw = null } = {}) {
+      if (id === undefined || id === null) throw new TypeError("ViewScript requires id");
+      const record = { id: String(id), graphicLayers: [...graphicLayers], instructions: [...instructions], raw };
+      this.scripts.set(record.id, record);
+      return record;
+    }
+    applyToCharacters(scriptId, characterIds, world) {
+      const record = this.scripts.get(String(scriptId));
+      if (!record) return 0;
+      let applied = 0;
+      for (const id of characterIds || []) {
+        const key = String(id);
+        if (!world.characters.has(key)) continue;
+        const visual = world.characterVisuals.get(key) || new CharacterVisualState();
+        visual.viewScript = record;
+        world.characterVisuals.set(key, visual);
+        applied++;
+      }
+      return applied;
+    }
+  }
+
   class WorldState {
     constructor() {
       this.characters = new Map();
+      this.characterVisuals = new Map();
+      this.viewScripts = new ViewScriptStore();
       this.primaryObjects = new Map();
       this.auxiliaryObjects = new Map();
       this.groupDefinitions = new Map();
@@ -234,12 +288,12 @@
       for (const phase of [-1, 0, 1]) {
         for (const object of objects) {
           const layers = object.getActiveLayers();
-          this.renderLayer(ctx, object, layers, phase);
+          this.renderLayer(ctx, object, layers, phase, world.characterVisuals.get(object.id) || null);
         }
       }
       ctx.restore();
     }
   }
 
-  return { AnimationTimeline, WorldObject, WorldState, GalaxyCommandAdapter, PlanetRenderer };
+  return { AnimationTimeline, WorldObject, WorldDefinition, CharacterVisualState, ViewScriptStore, WorldState, GalaxyCommandAdapter, PlanetRenderer };
 });
