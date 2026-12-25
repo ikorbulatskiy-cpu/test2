@@ -521,16 +521,15 @@ test("yw1.j special state builds the exact s/t arrays", () => {
   });
 });
 
-test("yw1.g decodes c/e extras and the -2 k tail using DEX static tables", () => {
+test("yw1.g negative record count skips c/e extras and decodes the -2 k tail", () => {
   const decoded = decodeYw1GraphicBlock("header nickname 17 9 -1 54 4 5 6 reserved 0 -2 end");
-  assert.deepEqual(decoded.extraGraphics, [
-    { sourceMethod: "yw1.c", resourcePath: "hb/b1_", pl0: { path: "hb/b1_", a: 0, b: 0, c: 33 } },
-    { sourceMethod: "yw1.e", resourcePath: "hb/1_", pl0: { path: "hb/1_", a: 0, b: 74, c: 33 } }
-  ]);
+  assert.deepEqual(decoded.extraGraphics, []);
+  assert.equal(decoded.gz1Groups.length, 1);
+  assert.equal(decoded.gz1Groups[0].key, 1);
   assert.equal(decoded.baseFloat, 0);
   assert.equal(decoded.tailParsed, true);
-  assert.equal(decoded.complete, false);
-  assert.match(decoded.assemblyError, /SparseArray group keys are unresolved/);
+  assert.equal(decoded.complete, true);
+  assert.equal(decoded.assemblyError, null);
   assert.deepEqual(decoded.tail, { sourceMethod: "yw1.k", s: [], t: [], v: 0, u: "end_", rawU: "end" });
 });
 
@@ -551,13 +550,13 @@ test("yw1.g records assemble into SparseArray-ordered gz1 groups", () => {
   assert.equal(decoded.complete, false);
 });
 
-test("xw1 builder refuses c/e extras until their SparseArray keys are reconstructed", () => {
+test("xw1 builder accepts a complete negative-count yw1.g block", () => {
   const { buildGalaxyCharacterVisual } = require("../public/world-engine.js");
   const description = "header nickname 17 9 -1 54 4 5 6 reserved 0 -2 end";
-  assert.throws(
-    () => buildGalaxyCharacterVisual(description, 0, ""),
-    /Incomplete original yw1.g data: yw1.c\/yw1.e SparseArray group keys are unresolved/
-  );
+  const visual = buildGalaxyCharacterVisual(description, 0, "");
+  assert.equal(visual.kind, "character");
+  assert.equal(visual.groups.length, 2);
+  assert.equal(visual.groups[1].groupId, 0);
   assert.throws(() => buildGalaxyCharacterVisual("header nickname 17 9 -1 @ a b c extra tail", 0, ""), /Incomplete original yw1.g data/);
 });
 
