@@ -677,7 +677,12 @@
     }
     result.gz1Groups = [...sparseGroups.values()].sort((left, right) => left.key - right.key);
     result.unresolvedRecords = records.filter(record => record.opaque);
-    result.complete = result.tailParsed && result.unresolvedRecords.length === 0;
+    result.assemblyError = result.unresolvedRecords.length
+      ? "generic yw1 record assembly is unresolved"
+      : result.extraGraphics.length
+        ? "yw1.c/yw1.e SparseArray group keys are unresolved"
+        : null;
+    result.complete = result.tailParsed && result.unresolvedRecords.length === 0 && result.extraGraphics.length === 0;
     return result;
   }
 
@@ -1154,7 +1159,7 @@
   function buildGalaxyCharacterVisual(baseDescription, rating, visualDescriptor, scale = 1, characterState = {}) {
     const decoded = decodeYw1GraphicBlock(baseDescription);
     if (!decoded.complete) {
-      throw new Error("Incomplete original yw1.g data: " + (decoded.tailError || "opaque record"));
+      throw new Error("Incomplete original yw1.g data: " + (decoded.tailError || decoded.assemblyError || "unresolved record assembly"));
     }
     const xw1Value = Number.isInteger(rating) ? rating : 0;
     const descriptor = parseGalaxyVisualDescriptor(xw1Value, typeof visualDescriptor === "string" ? visualDescriptor : "");
