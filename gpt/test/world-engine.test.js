@@ -674,3 +674,14 @@ test("original smile protocol codes map to the exact local APK filenames", () =>
   assert.equal(assets.urlForPath("smiles/smile_00.webp"), "/assets/galaxy/smiles/smile_00.webp");
   assert.equal(assets.urlForPath("smiles/smile_00.webp", true), null);
 });
+
+test("server exposes an exact local Galaxy asset inventory without claiming missing binaries", () => {
+  const fs = require("node:fs");
+  const path = require("node:path");
+  const server = fs.readFileSync(path.join(__dirname, "../server.js"), "utf8");
+  assert.match(server, /app\.get\("\/api\/assets\/galaxy\/status"/);
+  assert.match(server, /registeredPaths: GALAXY_ASSET_PATHS\.length/);
+  assert.match(server, /remoteProxyCategories: \["hb", "aura", "rating"\]/);
+  assert.match(server, /localOnlyCategories: \["smiles"\]/);
+  assert.match(server, /missingFiles: missing\.length/);
+});
