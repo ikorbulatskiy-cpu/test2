@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover">
+  <meta name="theme-color" content="#17243d">
+  <title>GPT · Мир</title>
+  <link rel="stylesheet" href="/styles.css">
+</head>
+<body>
+  <main id="auth" class="auth-shell">
+    <section class="brand"><div class="brand-mark">G</div><h1>GPT</h1><p>ТВОЙ ВИРТУАЛЬНЫЙ МИР</p></section>
+    <section class="auth-card">
+      <div class="tabs"><button class="tab active" data-tab="create">Создать персонажа</button><button class="tab" data-tab="recover">Уже есть персонаж</button></div>
+      <form id="createForm">
+        <label>Имя персонажа<input id="nickname" minlength="2" maxlength="20" required autocomplete="nickname" placeholder="Например, Луна"></label>
+        <div class="field-title">Персонаж</div>
+        <div class="gender-row"><label><input type="radio" name="gender" value="female" checked><span>Девушка</span></label><label><input type="radio" name="gender" value="male"><span>Парень</span></label></div>
+        <div class="field-title">Внешность</div>
+        <div class="custom-row"><label>Причёска<select id="hair"><option value="short">Короткая</option><option value="long">Длинная</option><option value="bob">Каре</option></select></label><label>Одежда<select id="outfit"><option value="#547bd8">Синяя</option><option value="#a45fc4">Фиолетовая</option><option value="#d36a76">Розовая</option><option value="#4d9b83">Зелёная</option></select></label></div>
+        <button class="primary" type="submit">Создать персонажа</button>
+      </form>
+      <form id="recoverForm" class="hidden">
+        <label>Код восстановления<input id="recoveryCode" minlength="11" maxlength="11" required autocomplete="off" autocapitalize="none" placeholder="11 символов"></label>
+        <button class="primary" type="submit">Войти в мир</button>
+      </form>
+      <p id="authError" class="error" role="status"></p>
+    </section>
+  </main>
+
+  <main id="game" class="game-shell hidden">
+    <header class="topbar"><div class="planet-name">Планета <strong>Старт</strong></div><div class="online-count"><i></i><span id="onlineCount">1</span> онлайн</div><button id="logout" class="text-button">Выход</button></header>
+    <section class="world-wrap"><canvas id="world" aria-label="Игровой мир"></canvas><div class="world-hint">Коснись места, чтобы переместиться · WASD на компьютере</div></section>
+    <section class="chat-panel"><div class="chat-head"><strong>Общий чат</strong><span>Планета Старт</span></div><div id="chatMessages" class="chat-messages"></div><form id="chatForm" class="chat-form"><input id="chatInput" maxlength="300" placeholder="Написать сообщение..." autocomplete="off"><button type="submit" aria-label="Отправить">➤</button></form></section>
+  </main>
+  <dialog id="recoveryDialog"><h2>Персонаж создан</h2><p>Сохрани код восстановления. Он показывается только сейчас.</p><code id="newRecoveryCode"></code><button id="copyCode" class="secondary">Скопировать код</button><button id="enterWorld" class="primary">Я сохранил код</button></dialog>
+  <script src="/socket.io/socket.io.js"></script>
+  <script src="/game.js"></script>
+</body>
+</html>
