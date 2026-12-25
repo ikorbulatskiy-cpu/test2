@@ -473,7 +473,7 @@ test("xw1 builder requires a complete yw1.g block and assembles original c/e gro
   const description = "header nickname 17 9 1 1 0 -2 end";
   const visual = buildGalaxyCharacterVisual(description, 0, "");
   assert.equal(visual.kind, "character");
-  assert.equal(visual.characterId, 17);
+  assert.equal(visual.yw1I, 17);
   assert.deepEqual(visual.groups.map(group => group.kind), ["e6", "e6"]);
   assert.throws(() => buildGalaxyCharacterVisual("header nickname 17 9 -1 @ a b c extra tail", 0, ""), /Incomplete original yw1.g data/);
 });
