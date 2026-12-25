@@ -341,6 +341,31 @@ test("xw1 descriptor parser applies the DEX negative-rating clamp", () => {
   });
 });
 
+test("xw1 animation descriptor maps e6.o durations and e6.p frame order", () => {
+  const { parseGalaxyVisualDescriptor } = require("../public/world-engine.js");
+  const parsed = parseGalaxyVisualDescriptor(100, "2;7;1;hb/100408;1;2;33;100;0");
+  assert.equal(parsed.kind, "animation");
+  assert.equal(parsed.e6R, 7);
+  assert.equal(parsed.frameCount, 1);
+  assert.deepEqual(parsed.frames[0], {
+    resourcePath: "hb/100408_",
+    assetPath: "hb/100408_.webp",
+    auxiliary: false,
+    x: 2,
+    y: 4,
+    flags: 33
+  });
+  assert.deepEqual(parsed.e6O, [100]);
+  assert.deepEqual(parsed.e6P, [0]);
+  assert.deepEqual(parsed.durations, [100]);
+  assert.deepEqual(parsed.frameOrder, [0]);
+
+  const withAuxiliary = parseGalaxyVisualDescriptor(100, "2;7;1;-hb/100408;1;2;33;100;0");
+  assert.equal(withAuxiliary.frames.length, 0);
+  assert.equal(withAuxiliary.auxiliaryImages[0].auxiliary, true);
+  assert.equal(withAuxiliary.auxiliaryImages[0].assetPath, "hb/100408_.webp");
+});
+
 test("xw1 descriptor parser resolves only inspected aura paths", () => {
   const { parseGalaxyVisualDescriptor } = require("../public/world-engine.js");
   assert.deepEqual(parseGalaxyVisualDescriptor(100, ""), {
