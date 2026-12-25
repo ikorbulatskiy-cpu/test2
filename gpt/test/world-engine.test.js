@@ -38,6 +38,15 @@ test("unknown commands are rejected rather than guessed", () => {
   assert.equal(result.reason, "unsupported_or_unverified_command");
 });
 
+test("definition kind changes replace the previous definition map entry", () => {
+  const world = new WorldState();
+  assert.equal(world.setDefinition("group", "9", { group: true }), true);
+  assert.equal(world.groupDefinitions.has("9"), true);
+  assert.equal(world.setDefinition("object", "9", { object: true }), true);
+  assert.equal(world.groupDefinitions.has("9"), false);
+  assert.equal(world.objectDefinitions.get("9").object, true);
+});
+
 test("definition model preserves graphic groups, menus, and opaque variants", () => {
   const definition = new WorldDefinition({
     id: 8, name: "room-object", graphicGroups: [{ id: 1 }],
