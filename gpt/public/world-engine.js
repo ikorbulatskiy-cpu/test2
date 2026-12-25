@@ -486,18 +486,14 @@
     const b = parseGalaxyInteger(values[1], "pl0.b");
     const c = parseGalaxyInteger(values[2], "pl0.c");
     const path = String(typeToken);
-    const groupId = plusPrefix ? -1 : 1;
-    const groupState = plusPrefix ? 1 : 0;
     return {
       sourceMethod: "rf.a",
       typeCode: type,
       plusPrefix: Boolean(plusPrefix),
-      groupId,
-      groupState,
       resourcePath: path,
       pl0: { path, a, b, c },
-      rfAGroupArguments: { id: groupId, order: 1, state: groupState },
-      rawValues: [...values]
+      rawValues: [...values],
+      assembly: "unresolved"
     };
   }
 
@@ -569,12 +565,23 @@
       const rawType = tokens[cursor];
       const plusPrefix = rawType.startsWith("+");
       const typeToken = plusPrefix ? rawType.slice(1) : rawType;
-      const record = decodeYw1GraphicRecord(typeToken, tokens.slice(cursor + 1, cursor + 4), plusPrefix);
-      if (record.sourceMethod === "rf.a") {
-        record.resourcePath += "_";
-        record.pl0.path += "_";
+      const rawRecordTokens = tokens.slice(cursor, cursor + 5);
+      let record;
+      const numericType = /^\\d+$/.test(typeToken) ? Number(typeToken) : null;
+      if (numericType === 53 || (numericType !== null && (numericType < 2 || numericType > 52) && (numericType < 54 || numericType > 102))) {
+        record = {
+          sourceMethod: "unresolved",
+          typeCode: numericType,
+          rawType: typeToken,
+          plusPrefix: Boolean(plusPrefix),
+          rawValues: rawRecordTokens.slice(1, 4),
+          opaque: true,
+          assembly: "unresolved"
+        };
+      } else {
+        record = decodeYw1GraphicRecord(typeToken, rawRecordTokens.slice(1, 4), plusPrefix);
       }
-      record.rawTokens = tokens.slice(cursor, cursor + 5);
+      record.rawTokens = rawRecordTokens;
       record.extraToken = tokens[cursor + 4];
       records.push(record);
       cursor += 5;
@@ -647,30 +654,30 @@
       result.tailError = error.message;
     }
 
+    /*
+     * Only d/f group keys are established by the helper call sites:
+     * yw1.d(type - 2, ...) and yw1.f(type - 53, ...).
+     * Generic records (including type 53) are not assigned to gz1 here:
+     * their rf.a arguments / coordinate branch have not been fully traced.
+     */
     const sparseGroups = new Map();
-    const defaultGroup = pl0 => {
-      const key = sparseGroups.size;
-      const group = { key, c: 1, d: true, e: 0, f: 0, g: 0, i: null, j: null, m: 0, n: 0, a: [], b: [] };
-      group.a.unshift(pl0);
-      sparseGroups.set(key, group);
-    };
     for (const record of records) {
       if (!record.pl0 || record.opaque) continue;
       if (record.sourceMethod === "yw1.d" || record.sourceMethod === "yw1.f") {
-        defaultGroup(record.pl0);
-      } else if (record.sourceMethod === "rf.a") {
-        const args = record.rfAGroupArguments;
-        let group = sparseGroups.get(args.id);
+        const key = record.sourceMethod === "yw1.d"
+          ? record.typeCode - 2
+          : record.typeCode - 53;
+        let group = sparseGroups.get(key);
         if (!group) {
-          group = { key: args.id, c: args.order, d: true, e: args.id, f: args.state, g: 0, i: null, j: null, m: 0, n: 0, a: [], b: [] };
-          sparseGroups.set(args.id, group);
+          group = { key, c: 1, d: true, e: 0, f: 0, g: 0, i: null, j: null, m: 0, n: 0, a: [], b: [] };
+          sparseGroups.set(key, group);
         }
         group.a.unshift(record.pl0);
       }
     }
-    for (const extra of result.extraGraphics) defaultGroup(extra.pl0);
     result.gz1Groups = [...sparseGroups.values()].sort((left, right) => left.key - right.key);
-    result.complete = result.tailParsed && records.every(record => !record.opaque);
+    result.unresolvedRecords = records.filter(record => record.opaque);
+    result.complete = result.tailParsed && result.unresolvedRecords.length === 0;
     return result;
   }
 
