@@ -1,23 +1,30 @@
-# GPT · 2D browser game foundation
+# GPT · 2D browser game
 
-Separate game project inside `test2/gpt/`. Existing files in the repository root are not modified.
+Separate game project inside `test2/gpt/`. Existing files in the repository root and the NEXORA project are not modified.
 
 ## Current implementation
 
 - Russian responsive browser client with character creation and recovery-code login.
 - PostgreSQL persistence in the isolated `gpt_game` schema.
 - Signed session tokens; recovery codes are stored as SHA-256 hashes and shown only once at character creation.
-- Socket.IO presence, server-validated movement, and persistent planet chat.
-- Mobile pointer movement and desktop WASD/arrow-key controls.
-- Additive database setup using `CREATE TABLE IF NOT EXISTS`.
+- Socket.IO presence, movement and persistent planet chat.
+- Evidence-led world model in `public/world-engine.js`: characters, primary/auxiliary objects, group/object definitions, interior elements, object states and three rendering phases.
+- Animation timeline model with frames, durations, ordering, looping and fixed final frame.
+- Explicit adapters for the researched packet layouts of `OBJ_ADD`, `OBJ_DEL`, `OBJ_MOVE`, `OBJ_POS_SET` and `WEATHER`.
+- Unknown packet layouts are rejected, not guessed. In particular, exact wire fields for `OBJ_STATUS_SET`, `OBJ_DEL_BY_TYPE`, dynamic `VIEW_SCRIPT` JSON and several menu commands still need further source-level verification.
+- Asset metadata manifest: `public/assets/galaxy-10.0.13-manifest.json` (344 entries: 186 hb, 5 aura, 20 rating and 133 smiles).
+
+## Important asset status
+
+The manifest records filenames, dimensions and visual classifications from the research catalogue. It does **not** contain the image binaries. No original Galaxy artwork is copied into this repository at this stage, and the 186 hb files are not treated as a verified shop taxonomy. The character layer parser and exact visual mapping still require the decoded APK resource files and the confirmed `yw1`/graphic-layer format.
 
 ## Run locally
 
 Requires Node.js 20+ and PostgreSQL.
 
-1. Create a database and set `DATABASE_URL`.
+1. Set `DATABASE_URL`.
 2. Set `SESSION_SECRET` to a random secret of at least 32 characters.
-3. From this directory run `npm install` and `npm start`.
+3. From this directory run `npm install`, `npm test`, then `npm start`.
 4. Open the configured local port.
 
 ## Deployment
@@ -26,4 +33,4 @@ Deploy this directory as the service root. Configure `DATABASE_URL`, `SESSION_SE
 
 ## Research fidelity
 
-The implementation uses only the Galaxy 10.0.13 structures and command behavior established in the project research as reference points. It does not claim to implement undocumented packet formats, unknown asset IDs, or proprietary original art. The present world rendering is a replaceable engine scaffold; the verified original asset catalogue and exact visual mappings remain separate integration work.
+This is an incremental implementation, not a completed Galaxy 10.0.13 recreation. Confirmed structures are implemented as reusable systems; undocumented protocol details, server-only catalogues, exact proprietary graphic placement and unprovided binary assets remain explicitly unresolved.
