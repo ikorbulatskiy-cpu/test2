@@ -163,6 +163,11 @@ async function loadWorldState() {
   gameWorld.loadSnapshot({ definitions: definitions.rows, objects: objects.rows });
   gameWorld.weather = planetState.rows[0]?.weather ?? null;
 }
+function onlineCharacters() {
+  const unique = new Map();
+  for (const player of online.values()) unique.set(String(player.id), player);
+  return [...unique.values()];
+}
 function tokenMatches(candidate, expected) {
   if (!candidate || !expected) return false;
   const left = Buffer.from(candidate);
@@ -343,11 +348,12 @@ io.on("connection", async socket => {
     const character = publicCharacter(result.rows[0]);
     socket.data.character = character;
     socket.join(ROOM_ID);
+    const alreadyOnline = onlineCharacters().some(player => String(player.id) === String(character.id));
     online.set(socket.id, { ...character, socketId: socket.id });
     gameWorld.characters.set(String(character.id), new WorldObject({ id: character.id, x: character.x, y: character.y, raw: { nickname: character.nickname } }));
-    socket.emit("world:init", { world: WORLD, planet: ROOM_ID, players: [...online.values()] });
-    socket.to(ROOM_ID).emit("player:joined", character);
-    io.to(ROOM_ID).emit("world:online", online.size);
+    socket.emit("world:init", { world: WORLD, planet: ROOM_ID, players: onlineCharacters() });
+    if (!alreadyOnline) socket.to(ROOM_ID).emit("player:joined", character);
+    io.to(ROOM_ID).emit("world:online", onlineCharacters().length);
 
     socket.on("player:move", async payload => {
       const current = online.get(socket.id);
@@ -388,14 +394,15 @@ io.on("connection", async socket => {
     socket.on("disconnect", () => {
       const finalPosition = online.get(socket.id);
       online.delete(socket.id);
-      if (finalPosition && ![...online.values()].some(player => String(player.id) === String(finalPosition.id))) {
+      const characterStillOnline = finalPosition && [...online.values()].some(player => String(player.id) === String(finalPosition.id));
+      if (finalPosition && !characterStillOnline) {
         gameWorld.characters.delete(String(finalPosition.id));
       }
       if (finalPosition) {
         pool.query(`UPDATE ${SCHEMA}.characters SET x=$1,y=$2,updated_at=NOW() WHERE id=$3`, [finalPosition.x,finalPosition.y,finalPosition.id]).catch(() => {});
       }
-      socket.to(ROOM_ID).emit("player:left", { id: character.id });
-      io.to(ROOM_ID).emit("world:online", online.size);
+      if (finalPosition && !characterStillOnline) socket.to(ROOM_ID).emit("player:left", { id: character.id });
+      io.to(ROOM_ID).emit("world:online", onlineCharacters().length);
     });
   } catch (error) {
     console.error("socket_init_failed", error.message);
