@@ -287,7 +287,7 @@ test("yw1.g graphic block follows signed count and five-token stride from DEX", 
     "tail"
   ]);
   assert.deepEqual(decoded.header, {
-    h: "header", name: "nickname", characterId: 17,
+    h: "header", name: "nickname", nameMarker: 0, characterId: 17,
     validatedInteger: 9, signedRecordCount: -3
   });
   assert.equal(decoded.records[0].sourceMethod, "yw1.d");
