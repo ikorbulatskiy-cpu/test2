@@ -111,6 +111,33 @@ async function migrate() {
     )
   `);
   await pool.query(`CREATE INDEX IF NOT EXISTS gpt_chat_planet_created_idx ON ${SCHEMA}.chat_messages (planet, created_at DESC)`);
+
+  // Additive world storage. Payloads retain fields whose original semantics
+  // are not yet decoded; no guessed columns are assigned to opaque data.
+  await pool.query(`
+    CREATE TABLE IF NOT EXISTS ${SCHEMA}.world_definitions (
+      id TEXT PRIMARY KEY,
+      definition_kind VARCHAR(16) NOT NULL CHECK (definition_kind IN ('group','object')),
+      payload JSONB NOT NULL,
+      updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+    )
+  `);
+  await pool.query(`
+    CREATE TABLE IF NOT EXISTS ${SCHEMA}.world_objects (
+      planet_id VARCHAR(40) NOT NULL,
+      object_id TEXT NOT NULL,
+      collection_kind VARCHAR(16) NOT NULL CHECK (collection_kind IN ('primary','auxiliary','interior')),
+      type_id TEXT,
+      x DOUBLE PRECISION NOT NULL DEFAULT 0,
+      y DOUBLE PRECISION NOT NULL DEFAULT 0,
+      status JSONB,
+      payload JSONB NOT NULL DEFAULT '{}'::jsonb,
+      updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+      PRIMARY KEY (planet_id, object_id)
+    )
+  `);
+  await pool.query(`CREATE INDEX IF NOT EXISTS gpt_world_objects_planet_depth_idx ON ${SCHEMA}.world_objects (planet_id, y)`);
+  await pool.query(`CREATE INDEX IF NOT EXISTS gpt_world_objects_type_idx ON ${SCHEMA}.world_objects (type_id)`);
 }
 app.get("/api/health", async (_req, res) => {
   try {
@@ -156,6 +183,25 @@ app.post("/api/characters/recover", async (req, res) => {
   } catch (error) {
     console.error("character_recovery_failed", error.message);
     res.status(500).json({ error: "Не удалось восстановить персонажа." });
+  }
+});
+app.get("/api/world/:planet", async (req, res) => {
+  const planet = req.params.planet;
+  if (planet !== ROOM_ID) return res.status(404).json({ error: "Планета не найдена." });
+  try {
+    const [definitions, objects] = await Promise.all([
+      pool.query(`SELECT id,definition_kind,payload FROM ${SCHEMA}.world_definitions ORDER BY id`),
+      pool.query(`SELECT object_id,collection_kind,type_id,x,y,status,payload FROM ${SCHEMA}.world_objects WHERE planet_id=$1 ORDER BY y,object_id`, [planet])
+    ]);
+    res.json({
+      planet,
+      definitions: definitions.rows,
+      objects: objects.rows,
+      characters: "loaded_by_socket_presence"
+    });
+  } catch (error) {
+    console.error("world_load_failed", error.message);
+    res.status(500).json({ error: "Не удалось загрузить игровой мир." });
   }
 });
 app.get("/api/chat/:planet", async (req, res) => {
