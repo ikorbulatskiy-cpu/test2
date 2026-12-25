@@ -13,7 +13,6 @@ const gameWorld = new GPTWorldEngine.WorldState();
 const galaxyCommands = new GPTWorldEngine.GalaxyCommandAdapter(gameWorld);
 const spriteAssets = new GPTWorldEngine.SpriteAssetRegistry();
 const planetRenderer = new GPTWorldEngine.PlanetRenderer(ctx, (context, object, layers, phase, visual) => {
-  spriteAssets.drawLayers(context, layers, object, phase);
   const galaxyVisual = object.galaxyVisual || visual?.galaxyVisual || null;
   if (galaxyVisual) spriteAssets.drawGalaxyVisual(context, object, galaxyVisual, phase);
 });
