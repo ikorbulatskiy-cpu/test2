@@ -250,6 +250,19 @@ test("i41 asset manifest contains the researched 186 hb, five aura, and 133 smil
   assert.equal(GALAXY_ASSET_PATHS.includes("rating/super3.webp"), true);
 });
 
+test("i41 resolves DEX-generated hb/bN_ and hb/N_ paths through the server proxy", () => {
+  const { galaxyAssetPathForResource, SpriteAssetRegistry } = require("../public/world-engine.js");
+  assert.equal(galaxyAssetPathForResource("hb/b1_"), "hb/b1_.webp");
+  assert.equal(galaxyAssetPathForResource("hb/1_"), "hb/1_.webp");
+  assert.equal(galaxyAssetPathForResource("hb/b50_"), "hb/b50_.webp");
+  assert.equal(galaxyAssetPathForResource("hb/49_"), "hb/49_.webp");
+  assert.equal(galaxyAssetPathForResource("../hb/b1_"), null);
+  const assets = new SpriteAssetRegistry();
+  assert.equal(assets.isKnownPath("hb/b1_.webp"), true);
+  assert.equal(assets.urlForPath("hb/b1_.webp", true), "/api/assets/galaxy/hb/b1_.png");
+  assert.equal(assets.urlForPath("hb/1_.webp", true), "/api/assets/galaxy/hb/1_.png");
+});
+
 test("i41 asset loader resolves only paths from the researched APK manifest", () => {
   const assets = new SpriteAssetRegistry();
   assert.equal(assets.assetPath("100408_"), "hb/100408_.webp");
