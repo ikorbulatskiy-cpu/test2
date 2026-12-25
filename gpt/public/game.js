@@ -102,10 +102,7 @@ function connectWorld() {
   socket.on("player:moved", p => { const player=players.get(String(p.id)); if(player){player.targetX=p.x;player.targetY=p.y;} });
   socket.on("world:definition", definition => {
     if (!definition || definition.id === undefined || definition.id === null || !definition.payload) return;
-    gameWorld.groupDefinitions.delete(String(definition.id));
-    gameWorld.objectDefinitions.delete(String(definition.id));
-    const target = definition.definition_kind === "group" ? gameWorld.groupDefinitions : gameWorld.objectDefinitions;
-    target.set(String(definition.id), definition.payload);
+    gameWorld.setDefinition(definition.definition_kind, String(definition.id), definition.payload);
   });
   socket.on("world:command", packet => {
     if (packet && typeof packet.command === "string" && Array.isArray(packet.fields)) {
