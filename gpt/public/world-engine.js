@@ -344,11 +344,17 @@
     constructor(world) { this.world = world; }
     apply(command, fields, trailing = "") {
       const f = Array.isArray(fields) ? fields : [];
+      const parseInteger = value => {
+        const text = String(value ?? "").trim();
+        if (!/^[+-]?\d+$/.test(text)) return null;
+        const parsed = Number(text);
+        return Number.isInteger(parsed) && parsed >= -2147483648 && parsed <= 2147483647 ? parsed : null;
+      };
       switch (command) {
         case "OBJ_ADD": {
-          if (f.length !== 5 || integer(f[0]) === null || integer(f[1]) === null || integer(f[2]) === null || !finite(f[3]) || !finite(f[4])) return { ok: false, reason: "invalid_fields" };
+          if (f.length !== 5 || parseInteger(f[0]) === null || parseInteger(f[1]) === null || parseInteger(f[2]) === null || !finite(f[3]) || !finite(f[4])) return { ok: false, reason: "invalid_fields" };
           const object = new WorldObject({
-            id: integer(f[0]), typeId: integer(f[1]), ownerId: integer(f[2]), definitionId: f[1],
+            id: parseInteger(f[0]), typeId: parseInteger(f[1]), ownerId: parseInteger(f[2]), definitionId: f[1],
             x: number(f[3]) * 2, y: -number(f[4]) * 2,
             extra: String(trailing ?? ""), raw: { extra: String(trailing ?? "") }
           });
@@ -356,23 +362,23 @@
           return { ok: true, object };
         }
         case "OBJ_DEL": {
-          const id = f.length === 1 ? integer(f[0]) : null;
+          const id = f.length === 1 ? parseInteger(f[0]) : null;
           return { ok: id !== null && this.world.removeGalaxyObject(id) };
         }
         case "OBJ_DEL_BY_TYPE": {
-          const typeId = f.length === 1 ? integer(f[0]) : null;
+          const typeId = f.length === 1 ? parseInteger(f[0]) : null;
           if (typeId === null) return { ok: false, reason: "invalid_fields" };
           const removed = this.world.removeGalaxyObjectsByType(typeId);
           return { ok: removed > 0, removed };
         }
         case "OBJ_OWNER_SET": {
-          const id = f.length === 2 ? integer(f[0]) : null;
-          const ownerId = f.length === 2 ? integer(f[1]) : null;
+          const id = f.length === 2 ? parseInteger(f[0]) : null;
+          const ownerId = f.length === 2 ? parseInteger(f[1]) : null;
           return { ok: id !== null && ownerId !== null && this.world.setObjectOwner(id, ownerId) };
         }
         case "OBJ_STATUS_SET": {
-          const id = f.length >= 2 ? integer(f[0]) : null;
-          const count = f.length >= 2 ? integer(f[1]) : null;
+          const id = f.length >= 2 ? parseInteger(f[0]) : null;
+          const count = f.length >= 2 ? parseInteger(f[1]) : null;
           if (id === null || count === null) return { ok: false, reason: "invalid_fields" };
           const end = count * 2;
           if (count > 1 && f.length < end) return { ok: false, reason: "invalid_fields" };
@@ -381,11 +387,11 @@
           return { ok: this.world.setObjectStatus(id, status.join(" ").trim()) };
         }
         case "OBJ_MOVE": {
-          const id = f.length === 5 ? integer(f[0]) : null;
+          const id = f.length === 5 ? parseInteger(f[0]) : null;
           const x = f.length === 5 ? Number(f[1]) : NaN;
           const y = f.length === 5 ? Number(f[2]) : NaN;
-          const jumpHeight = f.length === 5 ? integer(f[3]) : null;
-          const jumpTime = f.length === 5 ? integer(f[4]) : null;
+          const jumpHeight = f.length === 5 ? parseInteger(f[3]) : null;
+          const jumpTime = f.length === 5 ? parseInteger(f[4]) : null;
           return {
             ok: id !== null && Number.isFinite(x) && Number.isFinite(y) &&
               jumpHeight !== null && jumpTime !== null &&
@@ -395,12 +401,12 @@
         case "OBJ_POS_SET": {
           const x = f.length === 3 ? Number(f[0]) : NaN;
           const y = f.length === 3 ? Number(f[1]) : NaN;
-          const id = f.length === 3 ? integer(f[2]) : null;
+          const id = f.length === 3 ? parseInteger(f[2]) : null;
           return { ok: Number.isFinite(x) && Number.isFinite(y) && id !== null && this.world.setObjectPosition(x, y, id) };
         }
         case "WEATHER":
-          if (f.length !== 1 || integer(f[0]) === null) return { ok: false, reason: "invalid_fields" };
-          this.world.setWeather(integer(f[0]));
+          if (f.length !== 1 || parseInteger(f[0]) === null) return { ok: false, reason: "invalid_fields" };
+          this.world.setWeather(parseInteger(f[0]));
           return { ok: true };
         default:
           return { ok: false, reason: "unsupported_or_unverified_command" };
