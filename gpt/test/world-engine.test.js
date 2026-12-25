@@ -322,14 +322,20 @@ test("recovery input follows the inspected Galaxy login XML constraints", () => 
 });
 
 
-test("Galaxy hb production proxy accepts only manifest paths and fetches the original PNG endpoint", () => {
+test("Galaxy hb production proxy accepts manifest and DEX-derived paths only", () => {
   const fs = require("node:fs");
   const path = require("node:path");
   const server = fs.readFileSync(path.join(__dirname, "../server.js"), "utf8");
   assert.ok(server.includes('const GALAXY_HB_ASSETS = new Set(GALAXY_ASSET_PATHS.filter(assetPath => assetPath.startsWith("hb/")))'));
   assert.ok(server.includes('app.get("/api/assets/galaxy/hb/:filename"'));
-  assert.ok(server.includes('if (!GALAXY_HB_ASSETS.has(localAssetPath)) return res.sendStatus(404)'));
+  assert.ok(server.includes('const dexDerivedPath = /^(?:b\\d+|\\d+)_$/.test(stem)'));
+  assert.ok(server.includes('if (!GALAXY_HB_ASSETS.has(localAssetPath) && !dexDerivedPath) return res.sendStatus(404)'));
   assert.ok(server.includes('https://galaxy.mobstudio.ru/server_pics/hb/'));
+  const { SpriteAssetRegistry } = require("../public/world-engine.js");
+  const registry = new SpriteAssetRegistry();
+  assert.equal(registry.isKnownPath("hb/b123_.webp"), true);
+  assert.equal(registry.isKnownPath("hb/123_.webp"), true);
+  assert.equal(registry.isKnownPath("hb/../../secret.webp"), false);
   assert.ok(server.includes('filename.endsWith(".png") ? filename.slice(0, -4) + ".webp" : filename'));
   assert.ok(server.includes('const GALAXY_AURA_ASSETS = new Set(GALAXY_ASSET_PATHS.filter(assetPath => assetPath.startsWith("aura/")))'));
   assert.ok(server.includes('app.get("/api/assets/galaxy/aura/:filename"'));
