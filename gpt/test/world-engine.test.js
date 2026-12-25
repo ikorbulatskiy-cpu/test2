@@ -168,3 +168,13 @@ test("Galaxy room composer and toolbar bindings match the restored screen markup
   assert.match(client, /\$\("#bottom_line"\)\.addEventListener\("submit"/, "composer submit must bind to bottom_line");
   assert.doesNotMatch(client, /\$\("#chatForm"\)/, "stale invented chatForm selector must not return");
 });
+
+test("server presence counts characters, not duplicate browser sessions", () => {
+  const fs = require("node:fs");
+  const path = require("node:path");
+  const server = fs.readFileSync(path.join(__dirname, "../server.js"), "utf8");
+  assert.match(server, /function onlineCharacters\(\)/);
+  assert.match(server, /new Map\(\).*player\.id/s);
+  assert.match(server, /if \(!alreadyOnline\) socket\.to\(ROOM_ID\)\.emit\("player:joined"/);
+  assert.match(server, /if \(finalPosition && !characterStillOnline\) socket\.to\(ROOM_ID\)\.emit\("player:left"/);
+});
