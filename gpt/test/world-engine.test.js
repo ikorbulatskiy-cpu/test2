@@ -26,6 +26,12 @@ test("object states switch only when a state exists", () => {
   assert.deepEqual(object.getActiveLayers(), ["door-open"]);
 });
 
+test("unverified object status and delete-by-type packet layouts are rejected", () => {
+  const adapter = new GalaxyCommandAdapter(new WorldState());
+  assert.equal(adapter.apply("OBJ_STATUS_SET", ["2", "open"]).reason, "unsupported_or_unverified_command");
+  assert.equal(adapter.apply("OBJ_DEL_BY_TYPE", ["3"]).reason, "unsupported_or_unverified_command");
+});
+
 test("object movement and deletion update the world", () => {
   const world = new WorldState();
   const adapter = new GalaxyCommandAdapter(world);
