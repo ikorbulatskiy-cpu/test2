@@ -5,6 +5,7 @@ Separate game project inside `test2/gpt/`. Existing files in the repository root
 ## Current implementation
 
 - Russian responsive browser client with character creation and recovery-code login.
+- Four original Galaxy 10.0.13 selector icons (male, female, head, body) are stored under `public/assets/galaxy/character-select/` and used in the character creation screen.
 - PostgreSQL persistence in the isolated `gpt_game` schema.
 - Signed session tokens; recovery codes are stored as SHA-256 hashes and shown only once at character creation.
 - Socket.IO presence, movement and persistent planet chat.
