@@ -337,10 +337,24 @@
         case "OBJ_STATUS_SET":
           if (f.length !== 2 || !finite(f[0]) || typeof f[1] !== "string") return { ok: false, reason: "invalid_fields" };
           return { ok: this.world.setObjectStatus(f[0], f[1]) };
-        case "OBJ_MOVE":
-          return { ok: f.length === 5 && [1, 2, 3, 4].every(i => finite(f[i])) && this.world.moveObject(f[0], f[1], f[2], f[3], f[4]) };
-        case "OBJ_POS_SET":
-          return { ok: f.length === 3 && finite(f[0]) && finite(f[1]) && this.world.setObjectPosition(f[0], f[1], f[2]) };
+        case "OBJ_MOVE": {
+          const id = f.length === 5 ? integer(f[0]) : null;
+          const x = f.length === 5 ? Number(f[1]) : NaN;
+          const y = f.length === 5 ? Number(f[2]) : NaN;
+          const jumpHeight = f.length === 5 ? integer(f[3]) : null;
+          const jumpTime = f.length === 5 ? integer(f[4]) : null;
+          return {
+            ok: id !== null && Number.isFinite(x) && Number.isFinite(y) &&
+              jumpHeight !== null && jumpTime !== null &&
+              this.world.moveObject(id, x, y, jumpHeight, jumpTime)
+          };
+        }
+        case "OBJ_POS_SET": {
+          const x = f.length === 3 ? integer(f[0]) : null;
+          const y = f.length === 3 ? integer(f[1]) : null;
+          const id = f.length === 3 ? integer(f[2]) : null;
+          return { ok: x !== null && y !== null && id !== null && this.world.setObjectPosition(x, y, id) };
+        }
         case "WEATHER":
           if (f.length !== 1 || !finite(f[0])) return { ok: false, reason: "invalid_fields" };
           this.world.setWeather(number(f[0]));
