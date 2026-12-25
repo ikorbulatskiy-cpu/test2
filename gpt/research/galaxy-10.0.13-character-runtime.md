@@ -256,3 +256,33 @@ The production server's current character records do not contain the original `y
 - Production check: all 186 `hb` inventory paths returned image responses (185 through the same-origin proxy to the original Galaxy image server; `default_body.webp` is local).
 - This does not mean all original assets are bundled locally. The 133 smile images, five aura images, 20 rating images, and the remaining interface assets still require a lawful asset pack deployment.
 - The original `a=user_reg` WebView endpoint currently responds with a deprecation page, not the original form. The Android JavaScript bridge has been mapped, but the remote form contract is not recoverable from that response.
+
+
+## Expanded DEX port and corrections
+
+The browser-side decoder now goes beyond the initial record loop:
+
+- Token 2 is the inherited `rf.a` character ID passed to the `yw1(int,String)` constructor. It is **not** `yw1.i`.
+- Token 3 is parsed as an integer by `yw1.g`; it is retained as `validatedInteger` and is not treated as the rating field.
+- The constructor strips a leading `+` and then a leading `@` from the name, setting `yw1.j` to 2 or 1 respectively. The decoder preserves the normalized name and marker.
+- The sign of token 4 selects the branch: a negative value means repeated five-token graphic records; a non-negative value means the additional `yw1.c/e` definitions branch.
+- Record types 2–52 use `yw1.d`; 54–102 use `yw1.f`; remaining numeric types use `rf.a`. Generic `rf.a` resource paths include the underscore appended by the DEX StringBuilder. The second `pl0` integer is negated by the original helper.
+- The tail parser now reads the `rf.b(float)` integer-backed float, the hexadecimal `-2` marker, and the `yw1.j` or `yw1.k` state arrays. The `yw1.e` helper's two static offset arrays were extracted from the DEX fill-array-data payloads and are included verbatim in the port.
+- The SparseArray grouping behavior is reproduced: default `gz1()` groups use key `SparseArray.size()`; `rf.a` groups use key -1 or 1; additions use the original index-0 insertion behavior; final iteration is by sorted SparseArray key.
+- The `q41.f0` assembly path is ported into `buildGalaxyCharacterVisual`: `gz1.c == 1` becomes an `e6` group, `gz1.c == 2` becomes a `j41` group, and each `pl0` becomes an `i41` image descriptor.
+- The xw1 visual descriptor is placed before the base SparseArray groups, matching the original constructor/assembly sequence. The renderer draws e6 auxiliary images before the selected frame and j41 image lists in order.
+- The i41 destination rectangle uses the inspected horizontal flags 1/8, vertical flags 2/32, the constructor's negated second coordinate, and the default scale of 1 unless a scale is supplied.
+
+### Separate xw1 fields, not part of yw1.g
+
+The original `le0.x` update sets `yw1.i` (rating) and calls `yw1.i(String)` to set `yw1.l` (visual descriptor). This is separate from the `yw1.g` description string. The browser now uses the three original values only when present in stored character appearance data: `yw1`, `i`, and `l`. It does not derive rating from the character ID or token 3.
+
+Other xw1 inputs are updated separately by the original dispatcher: `le0.d1` updates `yw1.j/k` (star/crown selection and optional resource name), `le0.L` updates `yw1.m` (emotion code), and `le0.Q` updates `yw1.o/p/q/r` (view-state values). These are not inferred from the base description. Their rendering gates and resource availability remain to be connected.
+
+### Remaining exact-data gaps
+
+1. The non-numeric special record branch in `yw1.g` is retained as opaque until a real packet fixture confirms its marker and coordinate behavior. Such a record makes the decoded character non-renderable rather than guessing.
+2. Current application characters do not contain original `yw1`, `i`, and `l` data. The browser only renders when those values are present; it does not fabricate a character appearance.
+3. The star/crown and emotion fields `j/k/m`, plus view flags `p`, are separate server updates. They are not yet fully integrated into the browser renderer.
+4. The full room still requires the remaining world object, menu, weather, and state update paths. Character-layer assembly alone is not the complete Galaxy world.
+5. The supplied APK asset archive contains additional root images (including `default_star.webp` and `default_crown.webp`), but those binary files have not been shipped in Production. The 186 `hb` resource paths are known; this does not mean every local APK asset is deployed.
