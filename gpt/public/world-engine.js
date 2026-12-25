@@ -268,18 +268,36 @@
       this.revision++;
       return true;
     }
-    moveObject(id, x, y, jumpHeight = 0, jumpTime = 0) {
-      const object = this.characters.get(String(id)) ||
-        this.primaryObjects.get(String(id)) || this.auxiliaryObjects.get(String(id));
-      if (!object || !finite(x) || !finite(y)) return false;
-      object.x = number(x);
-      object.y = number(y);
-      object.motion = { jumpHeight: number(jumpHeight) || 0, jumpTime: number(jumpTime) || 0 };
+    applyObjectMove(object, x, y, jumpHeight = 0, jumpTime = 0) {
+      if (!object) return false;
+      const worldX = Math.trunc(number(x)) * 2;
+      const worldY = -Math.trunc(number(y)) * 2;
+      object.x = worldX;
+      object.y = worldY;
+      object.targetX = worldX;
+      object.targetY = worldY;
+      object.jumpHeight = number(jumpHeight) || 0;
+      object.jumpTime = number(jumpTime) || 0;
       this.revision++;
       return true;
     }
+    moveObject(id, x, y, jumpHeight = 0, jumpTime = 0) {
+      const key = String(id);
+      const object = this.characters.get(key) || this.primaryObjects.get(key) || this.auxiliaryObjects.get(key);
+      return this.applyObjectMove(object, x, y, jumpHeight, jumpTime);
+    }
+    movePrimaryObject(id, x, y, jumpHeight = 0, jumpTime = 0) {
+      return this.applyObjectMove(this.primaryObjects.get(String(id)), x, y, jumpHeight, jumpTime);
+    }
     setObjectPosition(x, y, id) {
-      return this.moveObject(id, x, y, 0, 0);
+      return this.movePrimaryObject(id, x, y, 0, 0);
+    }
+    setObjectOwner(id, ownerId) {
+      const object = this.primaryObjects.get(String(id));
+      if (!object) return false;
+      object.ownerId = integer(ownerId) ?? 0;
+      this.revision++;
+      return true;
     }
     setWeather(value) {
       this.weather = value;
@@ -347,6 +365,11 @@
           const removed = this.world.removeGalaxyObjectsByType(typeId);
           return { ok: removed > 0, removed };
         }
+        case "OBJ_OWNER_SET": {
+          const id = f.length === 2 ? integer(f[0]) : null;
+          const ownerId = f.length === 2 ? integer(f[1]) : null;
+          return { ok: id !== null && ownerId !== null && this.world.setObjectOwner(id, ownerId) };
+        }
         case "OBJ_STATUS_SET": {
           const id = f.length >= 2 ? integer(f[0]) : null;
           const status = f.length >= 2 ? f.slice(1).map(String).join(" ").trim() : "";
@@ -362,7 +385,7 @@
           return {
             ok: id !== null && Number.isFinite(x) && Number.isFinite(y) &&
               jumpHeight !== null && jumpTime !== null &&
-              this.world.moveObject(id, x, y, jumpHeight, jumpTime)
+              this.world.movePrimaryObject(id, x, y, jumpHeight, jumpTime)
           };
         }
         case "OBJ_POS_SET": {
