@@ -367,13 +367,14 @@ test("e6 timeline uses e6.o durations and e6.p frame order", () => {
   const oneShot = new GalaxyE6Timeline({ e6R: 1, e6O: [100, 100, 100], e6P: [0, 1, 2] });
   assert.equal(oneShot.start(0), 0);
   assert.equal(oneShot.advance(101), 1);
-  assert.equal(oneShot.advance(202), -1);
+  assert.equal(oneShot.advance(202), 2);
+  assert.equal(oneShot.advance(303), -1);
   assert.equal(oneShot.s, 2);
 });
 
 test("xw1 animation descriptor maps e6.o durations and e6.p frame order", () => {
   const { parseGalaxyVisualDescriptor } = require("../public/world-engine.js");
-  const parsed = parseGalaxyVisualDescriptor(100, "2;7;1;hb/100408;1;2;33;100;0");
+  const parsed = parseGalaxyVisualDescriptor(100, "2;7;1;hb/100408;1;2;33;100;opaque-a;opaque-b;opaque-c;0");
   assert.equal(parsed.kind, "animation");
   assert.equal(parsed.e6R, 7);
   assert.equal(parsed.frameCount, 1);
@@ -387,10 +388,11 @@ test("xw1 animation descriptor maps e6.o durations and e6.p frame order", () => 
   });
   assert.deepEqual(parsed.e6O, [100]);
   assert.deepEqual(parsed.e6P, [0]);
+  assert.deepEqual(parsed.opaqueAnimationMetadata, ["opaque-a", "opaque-b", "opaque-c"]);
   assert.deepEqual(parsed.durations, [100]);
   assert.deepEqual(parsed.frameOrder, [0]);
 
-  const withAuxiliary = parseGalaxyVisualDescriptor(100, "2;7;1;-hb/100408;1;2;33;100;0");
+  const withAuxiliary = parseGalaxyVisualDescriptor(100, "2;7;1;-hb/100408;1;2;33;100;opaque-a;opaque-b;opaque-c;0");
   assert.equal(withAuxiliary.frames.length, 0);
   assert.equal(withAuxiliary.auxiliaryImages[0].auxiliary, true);
   assert.equal(withAuxiliary.auxiliaryImages[0].assetPath, "hb/100408_.webp");
