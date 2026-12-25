@@ -836,6 +836,7 @@
   function parseGalaxyVisualDescriptor(rating, descriptor) {
     if (!finite(rating)) throw new TypeError("Galaxy rating must be numeric");
     const value = number(rating);
+    if (value < 0) return null;
     const effectiveValue = Math.abs(Math.max(value, -100));
     if (value < 0 || effectiveValue < 100) return { kind: "none", rating: value, images: [] };
 
