@@ -26,14 +26,14 @@ button{cursor:pointer}
 .hidden{display:none!important}
 
 /* Character entry and recovery */
-.auth-shell{width:100%;min-height:100dvh;overflow:auto;background:var(--galaxy-body);display:flex;justify-content:center;align-items:center;padding:24px 16px}
-.auth-content{width:min(100%,440px);padding:0 10px}
+.auth-shell{position:relative;width:100%;height:100dvh;min-height:100dvh;overflow:auto;background:#353c4d;display:flex;justify-content:center;align-items:stretch;padding:0 16px env(safe-area-inset-bottom)}
+.auth-content{position:relative;width:min(100%,520px);min-height:100%;display:flex;flex-direction:column;padding:0 0 16px}
 .auth-title{text-align:center;margin:0 0 30px}
-.auth-title img{display:block;width:min(204px,72vw);height:auto;margin:0 auto;object-fit:contain}
-.auth-actions{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:24px}
-.tab,.primary,.secondary{min-height:44px;border:0;border-radius:3px;padding:10px 14px;font-size:15px;font-weight:600}
-.tab{background:var(--galaxy-second);color:var(--galaxy-text);border:1px solid #ffffff24}
-.tab.active{background:#414859;border-color:rgba(255,255,255,.54)}
+.login-empty{flex:1;display:flex;flex-direction:column;justify-content:center;align-items:center;min-height:0;padding:24px 12px 12px}.login-empty-icon{width:72px;height:72px;object-fit:contain}.login-empty p{max-width:320px;margin:18px 0 0;color:#fff;text-align:center;font-size:16px;line-height:1.35}.login-divider{height:1px;flex:none;background:rgba(255,255,255,.10);margin:0 0 12px}.auth-form-panel{position:fixed;z-index:5;left:50%;bottom:0;transform:translateX(-50%);width:min(100%,520px);max-height:88dvh;overflow:auto;padding:20px 16px calc(16px + env(safe-area-inset-bottom));border-radius:20px 20px 0 0;background:#414859;box-shadow:0 -8px 32px rgba(0,0,0,.24)}.auth-back{display:block;margin:0 0 18px auto;padding:7px 10px;border:0;background:transparent;color:rgba(255,255,255,.75);font-size:14px}
+.auth-actions{display:grid;grid-template-columns:1fr;gap:8px;margin-bottom:0}
+.tab,.primary,.secondary{min-height:56px;border:0;border-radius:12px;padding:10px 14px;font-size:15px;font-weight:600}
+.tab{background:#58ba56;color:#fff}.tab[data-tab=recover]{background:rgba(88,186,86,.20);color:#58ba56}
+.tab.active{filter:brightness(1.04)}
 label{display:block;color:var(--galaxy-text);font-size:14px}
 .field-title{margin:18px 0 8px;color:var(--galaxy-title);font-size:14px}
 .auth-content input:not([type=radio]),.auth-content select{display:block;width:100%;min-height:42px;margin-top:7px;padding:9px 10px;border:0;border-bottom:1px solid #5e6370;border-radius:0;background:transparent;color:#fff;outline:0}
@@ -50,8 +50,8 @@ label{display:block;color:var(--galaxy-text);font-size:14px}
 .asset-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:10px}
 .asset-card{display:flex;flex-direction:column;gap:8px;padding:8px;background:var(--galaxy-second);color:var(--galaxy-title);font-size:13px}
 .asset-card img{width:100%;height:104px;object-fit:contain;background:var(--galaxy-main);padding:4px}
-.primary{width:100%;margin-top:20px;background:var(--galaxy-send);color:#fff}
-.secondary{width:100%;margin-top:8px;background:var(--galaxy-other);color:#fff}
+.primary{width:100%;margin-top:20px;background:#58ba56;color:#fff}
+.secondary{width:100%;margin-top:8px;background:rgba(255,255,255,.10);color:#fff}
 .error{min-height:18px;margin:12px 0 0;color:#ff8c78;font-size:13px}
 
 /* Galaxy room: app bar, chat, PlanetView, message composer */
@@ -90,5 +90,5 @@ dialog h2{margin:0 0 10px;font-size:20px}
 dialog p{color:rgba(255,255,255,.77);line-height:1.45}
 dialog code{display:block;padding:13px;background:var(--galaxy-main);text-align:center;font-size:20px;letter-spacing:2px;overflow-wrap:anywhere}
 @media(min-width:760px){.chat-panel{flex-basis:32%;max-height:38%}.game-shell{height:100dvh}}
-@media(max-height:560px){.auth-shell{align-items:flex-start}.chat-panel{flex-basis:30%;min-height:90px}.topbar{height:48px;min-height:48px}}
+@media(max-height:560px){.auth-shell{align-items:stretch}.chat-panel{flex-basis:30%;min-height:90px}.topbar{height:48px;min-height:48px}}
 @media(max-width:420px){.auth-shell{padding:18px 12px}.auth-content{padding:0}.auth-title{margin-bottom:24px}.asset-card img{height:88px}}
