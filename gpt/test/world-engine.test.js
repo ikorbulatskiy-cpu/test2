@@ -25,10 +25,12 @@ test("Galaxy appearance storage accepts only original yw1/xw1 fields", () => {
 test("OBJ_ADD applies the researched coordinate transform and separates object collections", () => {
   const world = new WorldState();
   world.objectDefinitions.set("7", { id: "7" });
-  const result = new GalaxyCommandAdapter(world).apply("OBJ_ADD", ["12", "7", "0", "30", "40"]);
+  const result = new GalaxyCommandAdapter(world).apply("OBJ_ADD", ["12", "7", "3", "30", "40"], "owner-extra");
   assert.equal(result.ok, true);
   assert.equal(world.primaryObjects.get("12").x, 60);
   assert.equal(world.primaryObjects.get("12").y, -80);
+  assert.equal(world.primaryObjects.get("12").ownerId, 3);
+  assert.equal(world.primaryObjects.get("12").extra, "owner-extra");
   assert.equal(world.auxiliaryObjects.size, 0);
 });
 
@@ -534,12 +536,12 @@ test("xw1 role overlay inherits the constructor marker and allows le0.d1 overrid
 test("OBJ_STATUS_SET updates either collection and OBJ_DEL_BY_TYPE removes only finalized primary objects", () => {
   const world = new WorldState();
   const adapter = new GalaxyCommandAdapter(world);
-  adapter.apply("OBJ_ADD", ["1", "7", "extra", "10", "20"]);
+  adapter.apply("OBJ_ADD", ["1", "7", "0", "10", "20"]);
   assert.equal(adapter.apply("OBJ_STATUS_SET", ["1", "open", "status"]).ok, true);
   assert.equal(world.auxiliaryObjects.get("1").status, "open status");
 
   world.setDefinition("object", "8", { id: "8" });
-  adapter.apply("OBJ_ADD", ["2", "8", "extra", "30", "40"]);
+  adapter.apply("OBJ_ADD", ["2", "8", "0", "30", "40"]);
   assert.equal(world.primaryObjects.has("2"), true);
   const removed = adapter.apply("OBJ_DEL_BY_TYPE", ["8"]);
   assert.deepEqual(removed, { ok: true, removed: 1 });
