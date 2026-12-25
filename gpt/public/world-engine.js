@@ -1024,7 +1024,7 @@
         offsetY: group.n,
         images: makeImages(group.a),
         auxiliaryImages: makeImages(group.b),
-        timeline: Array.isArray(group.i) && Array.isArray(group.j)
+        timeline: (Array.isArray(group.i) && Array.isArray(group.j)) || Number(group.k) === 2
           ? new GalaxyE6Timeline({ e6R: group.g, e6O: group.i, e6P: group.j })
           : null,
         frameIndex: 0
