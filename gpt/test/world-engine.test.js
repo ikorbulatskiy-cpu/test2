@@ -13,6 +13,13 @@ test("OBJ_ADD applies the researched coordinate transform and separates object c
   assert.equal(world.auxiliaryObjects.size, 0);
 });
 
+test("invalid empty numeric packet fields are rejected", () => {
+  const adapter = new GalaxyCommandAdapter(new WorldState());
+  assert.equal(adapter.apply("OBJ_ADD", ["", "7", "0", "30", "40"]).ok, false);
+  assert.equal(adapter.apply("OBJ_MOVE", ["2", "", "60", "0", "0"]).ok, false);
+  assert.equal(adapter.apply("OBJ_POS_SET", ["", "60", "2"]).ok, false);
+});
+
 test("unknown commands are rejected rather than guessed", () => {
   const result = new GalaxyCommandAdapter(new WorldState()).apply("MAGIC_GIFT", []);
   assert.equal(result.ok, false);
@@ -61,7 +68,8 @@ test("world snapshot hydration restores definitions and typed object collections
       { object_id: "a", collection_kind: "primary", type_id: "group-1", x: 10, y: 20, payload: {} },
       { object_id: "b", collection_kind: "auxiliary", type_id: "object-1", x: 30, y: 40, payload: {} },
       { object_id: "c", collection_kind: "interior", type_id: null, x: 0, y: 0, payload: {} }
-    ]
+    ],
+    weather: 3
   });
   assert.equal(world.characters.has("online-player"), true);
   assert.equal(world.groupDefinitions.get("group-1").opaque, true);
@@ -69,6 +77,7 @@ test("world snapshot hydration restores definitions and typed object collections
   assert.equal(world.primaryObjects.has("a"), true);
   assert.equal(world.auxiliaryObjects.has("b"), true);
   assert.equal(world.interiorElements[0].id, "c");
+  assert.equal(world.weather, 3);
 });
 
 test("characters participate in the world render order", () => {
