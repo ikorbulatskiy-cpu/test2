@@ -68,11 +68,11 @@ label{display:block;color:var(--galaxy-text);font-size:14px}
 .chat-messages{flex:1;overflow:auto;padding:8px 10px 12px;overscroll-behavior:contain;scrollbar-width:thin;scrollbar-color:#586174 transparent}
 .chat-line{display:flex;flex-direction:row;align-items:flex-start;gap:4px;max-width:min(94%,520px);margin:0 0 7px;color:var(--galaxy-text)}
 .chat-line.is-mine{margin-left:auto;flex-direction:row-reverse}
-.chat-avatar{width:40px;height:40px;flex:0 0 40px;object-fit:cover;border-radius:4px;background:#414859}.chat-content{display:flex;flex:0 1 auto;min-width:0;max-width:calc(100% - 44px);flex-direction:column;align-items:flex-start}.chat-line.is-mine .chat-content{align-items:flex-end}.chat-line-head{display:flex;align-items:center;gap:8px;padding:0 8px 3px;font-size:12px;line-height:1.2}
+.chat-avatar{width:40px;height:40px;flex:0 0 40px;object-fit:cover;border:2px solid #fff;border-radius:50%;background:#414859}.chat-content{display:flex;flex:0 1 auto;min-width:0;max-width:calc(100% - 44px);flex-direction:column;align-items:flex-start}.chat-line.is-mine .chat-content{align-items:flex-end}.chat-line-head{display:flex;align-items:center;gap:8px;padding:0 8px 3px;font-size:12px;line-height:1.2}
 .chat-line-name{font-weight:600;color:var(--galaxy-title)}
 .chat-line-time{font-family:Roboto,"Roboto-Regular",sans-serif;font-size:11px;color:rgba(255,255,255,.40)}
-.chat-line-bubble{padding:7px 10px;background:var(--galaxy-other);color:var(--galaxy-text);font-size:14px;line-height:1.35;overflow-wrap:anywhere;white-space:pre-wrap;max-width:100%}
-.chat-line.is-mine .chat-line-bubble{background:var(--galaxy-mine);color:#fff}
+.chat-line-bubble{padding:7px 10px;background:var(--galaxy-other);color:var(--galaxy-text);font-size:14px;line-height:1.35;overflow-wrap:anywhere;white-space:pre-wrap;max-width:100%;border-radius:4px 12px 12px 12px}
+.chat-line.is-mine .chat-line-bubble{background:var(--galaxy-mine);color:#fff;border-radius:12px 4px 12px 12px}.chat-line.is-mine .chat-line-head{text-align:right}
 .chat-line.is-service{align-items:center;max-width:100%;margin:7px auto;color:var(--galaxy-muted)}
 .chat-line.is-service .chat-line-bubble{background:transparent;color:var(--galaxy-muted);font-size:12px}
 .world-wrap{position:relative;flex:1 1 0;min-height:120px;overflow:hidden;background-color:var(--galaxy-main);background-image:url('/assets/galaxy/planet_stars.webp');background-repeat:repeat}
