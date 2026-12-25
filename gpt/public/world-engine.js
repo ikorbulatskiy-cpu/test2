@@ -286,30 +286,68 @@
    * It does not interpret the original pl0 numeric fields; an importer must
    * decode those into local x/y/width/height values before rendering.
    */
+  const GALAXY_ASSET_PATHS = Object.freeze(["aura/0_1_.webp","aura/0_2_.webp","aura/0_3_.webp","aura/0_4_.webp","aura/0_5_.webp","hb/100408_.webp","hb/101716_.webp","hb/108008_.webp","hb/10_.webp","hb/110742_.webp","hb/111135_.webp","hb/111360_.webp","hb/111668_.webp","hb/111934_.webp","hb/112018_.webp","hb/112351_.webp","hb/112979_.webp","hb/113019_.webp","hb/113032_.webp","hb/113090_.webp","hb/113252_.webp","hb/113439_.webp","hb/113442_.webp","hb/113603_.webp","hb/113805_.webp","hb/114802_.webp","hb/115038_.webp","hb/115183_.webp","hb/115241_.webp","hb/115316_.webp","hb/116136_.webp","hb/116141_.webp","hb/116391_.webp","hb/116407_.webp","hb/116412_.webp","hb/117098_.webp","hb/117148_.webp","hb/117499_.webp","hb/117618_.webp","hb/117712_.webp","hb/118174_.webp","hb/118374_.webp","hb/118388_.webp","hb/11_.webp","hb/1933_.webp","hb/206_.webp","hb/259_.webp","hb/2805_.webp","hb/3435_.webp","hb/3442_.webp","hb/3622_.webp","hb/423_.webp","hb/4347_.webp","hb/437_.webp","hb/4421_.webp","hb/45_.webp","hb/5008_.webp","hb/5021_.webp","hb/5058_.webp","hb/5301_.webp","hb/5510_.webp","hb/5564_.webp","hb/5626_.webp","hb/5727_.webp","hb/5813_.webp","hb/5904_.webp","hb/5949_.webp","hb/6024_.webp","hb/65_.webp","hb/6668_.webp","hb/66_.webp","hb/6833_.webp","hb/6839_.webp","hb/701_.webp","hb/702_.webp","hb/7114_.webp","hb/7118_.webp","hb/7237_.webp","hb/72_.webp","hb/7322_.webp","hb/75_.webp","hb/7618_.webp","hb/7703_.webp","hb/7715_.webp","hb/7812_.webp","hb/7907_.webp","hb/7932_.webp","hb/7_.webp","hb/8010_.webp","hb/8021_.webp","hb/8704_.webp","hb/8903_.webp","hb/8_.webp","hb/9202_.webp","hb/9302_.webp","hb/9478_.webp","hb/94_.webp","hb/9501_.webp","hb/9607_.webp","hb/9903_.webp","hb/9909_.webp","hb/b101_.webp","hb/b102_.webp","hb/b108_.webp","hb/b109_.webp","hb/b110_.webp","hb/b111_.webp","hb/b112_.webp","hb/b118_.webp","hb/b132_.webp","hb/b133_.webp","hb/b135_.webp","hb/b136_.webp","hb/b139_.webp","hb/b141_.webp","hb/b142_.webp","hb/b143_.webp","hb/b145_.webp","hb/b146_.webp","hb/b148_.webp","hb/b149_.webp","hb/b150_.webp","hb/b163_.webp","hb/b167_.webp","hb/b169_.webp","hb/b170_.webp","hb/b171_.webp","hb/b172_.webp","hb/b173_.webp","hb/b175_.webp","hb/b176_.webp","hb/b177_.webp","hb/b178_.webp","hb/b181_.webp","hb/b188_.webp","hb/b189_.webp","hb/b191_.webp","hb/b193_.webp","hb/b194_.webp","hb/b195_.webp","hb/b196_.webp","hb/b197_.webp","hb/b198_.webp","hb/b204_.webp","hb/b208_.webp","hb/b210_.webp","hb/b211_.webp","hb/b212_.webp","hb/b214_.webp","hb/b215_.webp","hb/b216_.webp","hb/b217_.webp","hb/b218_.webp","hb/b220_.webp","hb/b221_.webp","hb/b222_.webp","hb/b224_.webp","hb/b227_.webp","hb/b228_.webp","hb/b229_.webp","hb/b230_.webp","hb/b231_.webp","hb/b233_.webp","hb/b234_.webp","hb/b235_.webp","hb/b236_.webp","hb/b238_.webp","hb/b239_.webp","hb/b243_.webp","hb/b244_.webp","hb/b245_.webp","hb/b246_.webp","hb/b249_.webp","hb/b252_.webp","hb/b253_.webp","hb/b254_.webp","hb/b255_.webp","hb/b257_.webp","hb/b258_.webp","hb/b259_.webp","hb/b261_.webp","hb/b52_.webp","hb/b53_.webp","hb/b55_.webp","hb/b57_.webp","hb/b58_.webp","hb/b59_.webp","hb/b60_.webp","hb/b61_.webp","hb/b62_.webp","hb/default_body.webp"]);
+
+  /*
+   * i41 evidence-backed asset path registry:
+   * - local APK inventory: 186 hb WebP paths and 5 aura WebP paths;
+   * - when an image is not packaged locally, the inspected loader uses
+   *   https://galaxy.mobstudio.ru/server_pics/ as the remote base.
+   * The manifest stores resource paths only; visual category labels from the
+   * contact sheet are not treated as server-side item taxonomy.
+   */
   class SpriteAssetRegistry {
-    constructor({ baseUrl = "/assets/galaxy/hb/" } = {}) {
+    constructor({
+      baseUrl = "/assets/galaxy/",
+      remoteBaseUrl = "https://galaxy.mobstudio.ru/server_pics/"
+    } = {}) {
       this.baseUrl = baseUrl.endsWith("/") ? baseUrl : baseUrl + "/";
+      this.remoteBaseUrl = remoteBaseUrl.endsWith("/") ? remoteBaseUrl : remoteBaseUrl + "/";
       this.cache = new Map();
+      this.knownPaths = new Set(GALAXY_ASSET_PATHS);
+    }
+    assetPath(assetId) {
+      const id = String(assetId ?? "");
+      const path = "hb/" + id + ".webp";
+      return this.knownPaths.has(path) ? path : null;
     }
     assetUrl(assetId) {
-      const id = String(assetId ?? "");
-      if (!/^[a-zA-Z0-9_]+$/.test(id)) return null;
-      return this.baseUrl + encodeURIComponent(id) + ".webp";
+      const path = this.assetPath(assetId);
+      return path ? this.baseUrl + path : null;
+    }
+    urlForPath(path, remote = false) {
+      if (!this.knownPaths.has(path)) return null;
+      const base = remote ? this.remoteBaseUrl : this.baseUrl;
+      return base + path.split("/").map(encodeURIComponent).join("/");
     }
     load(assetId) {
-      const url = this.assetUrl(assetId);
-      if (!url || typeof Image === "undefined") return Promise.resolve(null);
-      const key = String(assetId);
-      const existing = this.cache.get(key);
+      const path = this.assetPath(assetId);
+      return path ? this.loadPath(path) : Promise.resolve(null);
+    }
+    loadAura(index) {
+      const n = Number(index);
+      if (!Number.isInteger(n) || n < 1 || n > 5) return Promise.resolve(null);
+      return this.loadPath("aura/0_" + n + "_.webp");
+    }
+    loadPath(path) {
+      if (!this.knownPaths.has(path) || typeof Image === "undefined") return Promise.resolve(null);
+      const existing = this.cache.get(path);
       if (existing) return existing.promise;
       const image = new Image();
-      const entry = { image, promise: null, loaded: false, failed: false };
+      const entry = { image, promise: null, loaded: false, failed: false, source: null };
       entry.promise = new Promise(resolve => {
-        image.onload = () => { entry.loaded = true; resolve(image); };
-        image.onerror = () => { entry.failed = true; resolve(null); };
+        const tryRemote = () => {
+          const remoteUrl = this.urlForPath(path, true);
+          if (!remoteUrl) { entry.failed = true; resolve(null); return; }
+          image.onload = () => { entry.loaded = true; entry.source = "remote"; resolve(image); };
+          image.onerror = () => { entry.failed = true; resolve(null); };
+          image.src = remoteUrl;
+        };
+        image.onload = () => { entry.loaded = true; entry.source = "local"; resolve(image); };
+        image.onerror = tryRemote;
+        image.src = this.urlForPath(path, false);
       });
-      this.cache.set(key, entry);
-      image.src = url;
+      this.cache.set(path, entry);
       return entry.promise;
     }
     matchesPhase(layer, phase) {
@@ -319,11 +357,10 @@
       if (!Array.isArray(layers)) return;
       for (const layer of layers) {
         if (!layer || !this.matchesPhase(layer, phase)) continue;
-        const assetId = layer.assetId;
-        const url = this.assetUrl(assetId);
-        if (!url) continue;
-        const entry = this.cache.get(String(assetId));
-        if (!entry) { this.load(assetId); continue; }
+        const path = layer.assetPath || this.assetPath(layer.assetId);
+        if (!path || !this.knownPaths.has(path)) continue;
+        const entry = this.cache.get(path);
+        if (!entry) { this.loadPath(path); continue; }
         if (!entry.loaded || entry.failed) continue;
         const x = number(object.x) + (number(layer.x) || 0);
         const y = number(object.y) + (number(layer.y) || 0);
@@ -341,6 +378,17 @@
         context.restore();
       }
     }
+  }
+
+  function auraPathForRating(rating) {
+    if (!finite(rating)) return null;
+    const value = number(rating);
+    if (value < 100) return null;
+    if (value < 500) return "aura/0_1_.webp";
+    if (value < 1000) return "aura/0_2_.webp";
+    if (value < 5000) return "aura/0_3_.webp";
+    if (value < 10000) return "aura/0_4_.webp";
+    return "aura/0_5_.webp";
   }
 
   /*
@@ -371,5 +419,5 @@
     }
   }
 
-  return { AnimationTimeline, WorldObject, WorldDefinition, CharacterVisualState, ViewScriptStore, WorldState, GalaxyCommandAdapter, SpriteAssetRegistry, PlanetRenderer };
+  return { AnimationTimeline, WorldObject, WorldDefinition, CharacterVisualState, ViewScriptStore, WorldState, GalaxyCommandAdapter, SpriteAssetRegistry, PlanetRenderer, GALAXY_ASSET_PATHS, auraPathForRating };
 });
