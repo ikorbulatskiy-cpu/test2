@@ -354,3 +354,10 @@ The method's second string argument is stored in `l11.k`. The browser adapter pr
 - `OBJ_OWNER_SET <id> <ownerId>`: two integer fields; dispatches to `le0.r0(id,ownerId)`, which updates `l11.i` on the primary-object map.
 - `OBJ_MOVE`, `OBJ_POS_SET`, and `OBJ_OWNER_SET` resolve objects through `m41.e(id)`, which reads the primary-object SparseArray. They do not operate on auxiliary objects. The browser adapter now preserves this distinction.
 - `OBJ_MOVE` and `OBJ_POS_SET` pass coordinates through `float-to-int`, then `rf.b(x)` doubles x and the y path negates and doubles y. `OBJ_ADD` uses floating-point coordinates directly before the same x/y scale and sign transform.
+
+
+## DEX sign-conversion correction
+
+A cross-check of the helper calls against the yw1.f and inherited rf.a method bodies found a sign-placement error in the browser decoder. yw1.f negates its first parsed integer before constructing pl0; the decoder had negated the second. The generic rf.a path passes its three parsed integers to pl0 without that yw1.f conversion; the decoder had also negated its second integer there.
+
+The decoder now applies the conversion only to yw1.f's first integer and preserves all three rf.a values. Regression tests cover both paths. No field names or visual meanings have been inferred from the numeric values.
