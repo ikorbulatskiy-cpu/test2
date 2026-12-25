@@ -73,15 +73,15 @@ The resource table `resources.arsc` resolves the main-screen references as follo
 | `2131296270` (`ab_back_button`) | `2131230762` | `ab_back` | Left toolbar navigation |
 | `2131296279` (`ab_rocket`) | `2131231194` | `rocket` | First right-side toolbar control |
 | `2131296277` (`ab_planet_menu`) | `2131230765` | `ab_menu_kebab` | Rightmost toolbar menu |
-| `2131296993` | `2131231082` | `mid_action` | First composer icon |
-| `2131296936` | `2131231081` | `mid_cancel_mention` | Second composer icon |
-| `2131296661` | — | `GalaxyEditText` | Native chat text input |
-| `2131296971` (`smile_button`) | `2131231083` | `mid_emo` | Emoticon control |
-| `2131296323` (`send_button`) | `2131231080` | `mid_send` | Send control |
+| `2131296993` (`smile_button`) | `2131231082` | `mid_emo` | First composer icon, emoticons |
+| `2131296936` (`reply_icon`) | `2131231081` | `mid_cancel_mention` | Second composer icon, cancel mention |
+| `2131296661` (`input`) | — | `GalaxyEditText` | Native chat text input |
+| `2131296971` (`send_button`) | `2131231083` | `mid_send` | Fourth composer control, send |
+| `2131296323` (`action_action`) | `2131231080` | `mid_action` | Fifth composer control, action |
 
 The six referenced vector drawables were decoded from the APK's binary XML. The repository SVGs for `ab_back`, `rocket`, `ab_menu_kebab`, `mid_action`, `mid_cancel_mention`, `mid_emo`, and `mid_send` were checked against their original vector path data; the icon geometry matches. The original rocket drawable uses `#202020`, unlike the white toolbar icons.
 
-The main layout encodes a 56dp top row and composer icon slots of 48dp wide by 56dp high. The browser CSS currently uses a 56px toolbar row and 48px composer controls; this is a density-independent browser approximation, not proof of device-density pixel equivalence.
+The main layout encodes a 56dp top row and composer icon slots of 48dp wide by 56dp high. Composer order is emoticons, cancel-mention, text input, send, action. The browser CSS currently uses a 56px toolbar row and 48px composer controls; this is a density-independent browser approximation, not proof of device-density pixel equivalence.
 
 The default APK string resources resolve:
 - `CLIENT_TEXT_549`: `online`
