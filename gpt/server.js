@@ -235,6 +235,34 @@ app.get("/api/world/:planet", async (req, res) => {
     res.status(500).json({ error: "Не удалось загрузить игровой мир." });
   }
 });
+app.post("/api/internal/world-definition", async (req, res) => {
+  if (!WORLD_ADMIN_TOKEN) return res.sendStatus(404);
+  const authorization = req.get("authorization") || "";
+  const supplied = authorization.startsWith("Bearer ") ? authorization.slice(7) : "";
+  if (!tokenMatches(supplied, WORLD_ADMIN_TOKEN)) return res.sendStatus(401);
+  const id = req.body?.id;
+  const definitionKind = req.body?.definitionKind;
+  const payload = req.body?.payload;
+  if ((typeof id !== "string" && typeof id !== "number") || String(id).trim() === "" ||
+      !["group", "object"].includes(definitionKind) || !payload || typeof payload !== "object" || Array.isArray(payload)) {
+    return res.status(400).json({ error: "Некорректное определение объекта." });
+  }
+  try {
+    await pool.query(
+      `INSERT INTO ${SCHEMA}.world_definitions (id,definition_kind,payload)
+       VALUES ($1,$2,$3::jsonb)
+       ON CONFLICT (id) DO UPDATE SET definition_kind=EXCLUDED.definition_kind,payload=EXCLUDED.payload,updated_at=NOW()`,
+      [String(id),definitionKind,JSON.stringify(payload)]
+    );
+    const target = definitionKind === "group" ? gameWorld.groupDefinitions : gameWorld.objectDefinitions;
+    target.set(String(id), payload);
+    io.to(ROOM_ID).emit("world:definition", { id:String(id), definition_kind:definitionKind, payload });
+    res.json({ ok: true, id:String(id), definitionKind });
+  } catch (error) {
+    console.error("world_definition_persist_failed", error.message);
+    res.status(500).json({ error: "Не удалось сохранить определение объекта." });
+  }
+});
 app.post("/api/internal/world-command", async (req, res) => {
   if (!WORLD_ADMIN_TOKEN) return res.sendStatus(404);
   const authorization = req.get("authorization") || "";
