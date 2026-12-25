@@ -231,3 +231,13 @@ test("Galaxy aura thresholds match the inspected xw1 rating mapping", () => {
   assert.equal(auraPathForRating(5000), "aura/0_4_.webp");
   assert.equal(auraPathForRating(10000), "aura/0_5_.webp");
 });
+
+
+test("browser client does not draw guessed renderLayers as original Galaxy character graphics", () => {
+  const fs = require("node:fs");
+  const path = require("node:path");
+  const client = fs.readFileSync(path.join(__dirname, "../public/game.js"), "utf8");
+  assert.doesNotMatch(client, /object\.appearance\?\.renderLayers/);
+  assert.doesNotMatch(client, /spriteAssets\.drawLayers/);
+  assert.match(client, /Do not render the project's normalized renderLayers DTO/);
+});
