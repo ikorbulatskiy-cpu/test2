@@ -492,8 +492,7 @@
   function auraPathForRating(rating) {
     if (!finite(rating)) return null;
     const value = number(rating);
-    if (value < 0) return null;
-    const effectiveValue = Math.max(100, Math.abs(value));
+    const effectiveValue = Math.abs(Math.max(value, -100));
     const thresholds = [100, 500, 1000, 5000, 10000];
     let selected = -1;
     for (let index = 0; index < thresholds.length; index += 1) {
