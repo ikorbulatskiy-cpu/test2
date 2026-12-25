@@ -76,6 +76,8 @@ function publicCharacter(row) {
 function cleanNickname(value) {
   return typeof value === "string" ? value.trim().replace(/\s+/g, " ").slice(0, 20) : "";
 }
+const HEAD_ASSETS = new Set(["100408_", "101716_"]);
+const CLOTHING_ASSETS = new Set(["b101_", "b102_"]);
 function validAppearance(value) {
   const a = value && typeof value === "object" ? value : {};
   const colors = ["#f1c7a5", "#d99b73", "#a96845", "#75452f"];
@@ -84,7 +86,9 @@ function validAppearance(value) {
     skin: colors.includes(a.skin) ? a.skin : colors[0],
     hair: hair.includes(a.hair) ? a.hair : "short",
     hairColor: /^#[0-9a-fA-F]{6}$/.test(a.hairColor || "") ? a.hairColor : "#392b35",
-    outfit: /^#[0-9a-fA-F]{6}$/.test(a.outfit || "") ? a.outfit : "#547bd8"
+    outfit: /^#[0-9a-fA-F]{6}$/.test(a.outfit || "") ? a.outfit : "#547bd8",
+    headAsset: HEAD_ASSETS.has(a.headAsset) ? a.headAsset : "100408_",
+    clothingAsset: CLOTHING_ASSETS.has(a.clothingAsset) ? a.clothingAsset : "b101_"
   };
 }
 async function migrate() {
