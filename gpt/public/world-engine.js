@@ -334,6 +334,21 @@
 
     if (type >= 54 && type <= 102) {
       const a = parseGalaxyInteger(values[0], "pl0.a");
+      const b = parseGalaxyInteger(values[1], "pl0.b");
+      const c = parseGalaxyInteger(values[2], "pl0.c");
+      const resourceId = type - 53;
+      const path = "hb/" + resourceId + "_";
+      return {
+        sourceMethod: "yw1.f",
+        typeCode: type,
+        plusPrefix: Boolean(plusPrefix),
+        resourcePath: path,
+        pl0: { path, a, b: -b, c },
+        rawValues: [...values]
+      };
+    }
+
+    const a = parseGalaxyInteger(values[0], "pl0.a");
     const b = parseGalaxyInteger(values[1], "pl0.b");
     const c = parseGalaxyInteger(values[2], "pl0.c");
     const path = String(typeToken) + "_";
@@ -348,12 +363,6 @@
     };
   }
 
-  /*
-   * Strict partial port of yw1.g(String). DEX confirms that records are
-   * present only when the signed count is negative and that the loop advances
-   * five tokens per record. The first three value tokens feed d/f/rf.a;
-   * the fifth token is preserved because the loop skips it.
-   */
   function decodeYw1GraphicBlock(input) {
     const tokens = Array.isArray(input)
       ? input.map(value => String(value))
