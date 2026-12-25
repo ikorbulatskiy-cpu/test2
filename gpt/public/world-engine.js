@@ -500,6 +500,7 @@
     return "aura/0_5_.webp";
   }
 
+
   function galaxyInteger(value, fieldName) {
     if (typeof value !== "string" || !/^[+-]?\d+$/.test(value)) {
       throw new TypeError("Invalid Galaxy integer in " + fieldName);
@@ -509,7 +510,7 @@
     return parsed;
   }
 
-  function galaxyResourcePath(value) {
+  function galaxyResourcePath(value, allowAuxiliary = false) {
     let path = String(value);
     if (!path.endsWith("_")) path += "_";
     const auxiliary = path.startsWith("-");
@@ -550,7 +551,7 @@
       const images = [];
       for (let index = 1; index < parts.length; index += 4) {
         if (index + 3 >= parts.length) throw new RangeError("Incomplete xw1 image descriptor");
-        const resource = galaxyResourcePath(parts[index]);
+        const resource = galaxyResourcePath(parts[index], true);
         images.push({
           ...resource,
           x: galaxyInteger(parts[index + 1], "image x") * 2,
@@ -562,12 +563,13 @@
     }
 
     if (descriptorKind === 2) {
-      if (parts.length < 7) throw new RangeError("Incomplete xw1 animation descriptor");
+      if (parts.length < 5) throw new RangeError("Incomplete xw1 animation descriptor");
       const animationCode = galaxyInteger(parts[1], "animation code");
       const frameCount = galaxyInteger(parts[2], "animation frame count");
       if (frameCount < 0) throw new RangeError("Negative xw1 animation frame count");
       const arrayStart = 3 + frameCount * 4;
-      if (parts.length <= arrayStart + 1) throw new RangeError("Missing xw1 animation arrays");
+      const durationsIndex = arrayStart + 4;
+      if (parts.length <= durationsIndex) throw new RangeError("Missing xw1 animation arrays");
       const frames = [];
       const auxiliaryImages = [];
       for (let frame = 0; frame < frameCount; frame += 1) {
@@ -583,7 +585,6 @@
         else frames.push(item);
       }
       const parseIntegerArray = (rawValues, fieldName) => {
-        if (rawValues === "") return [];
         return rawValues.split(",").map(value => galaxyInteger(value, fieldName));
       };
       return {
@@ -595,7 +596,8 @@
         frames,
         auxiliaryImages,
         frameOrder: parseIntegerArray(parts[arrayStart], "animation frame order"),
-        durations: parseIntegerArray(parts[arrayStart + 1], "animation durations")
+        opaqueAnimationMetadata: parts.slice(arrayStart + 1, durationsIndex),
+        durations: parseIntegerArray(parts[durationsIndex], "animation durations")
       };
     }
 
