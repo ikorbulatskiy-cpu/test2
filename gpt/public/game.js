@@ -92,6 +92,7 @@ $("#copyCode").addEventListener("click", async () => {
 });
 $("#enterWorld").addEventListener("click", () => { dialog.close(); showGame(); });
 $("#logout").addEventListener("click", showAuth);
+$("#reconnecting_exit").addEventListener("click", showAuth);
 $("#ab_back_button").addEventListener("click", showAuth);
 $("#ab_planet_menu").addEventListener("click", () => $("#planetMenu").classList.toggle("hidden"));
 document.addEventListener("pointerdown", event => {
@@ -101,7 +102,16 @@ document.addEventListener("pointerdown", event => {
 
 function connectWorld() {
   socket = io({auth:{token}});
-  socket.on("connect_error", error => { $("#onlineCount").textContent = "нет связи"; console.warn(error.message); });
+  socket.on("connect", () => $("#reconnecting_panel").classList.add("hidden"));
+  socket.on("disconnect", () => {
+    $("#reconnecting_text").textContent = "Подключение...";
+    $("#reconnecting_panel").classList.remove("hidden");
+  });
+  socket.on("connect_error", error => {
+    $("#reconnecting_text").textContent = "Нет связи. Переподключение...";
+    $("#reconnecting_panel").classList.remove("hidden");
+    console.warn(error.message);
+  });
   socket.on("world:init", data => {
     players.clear();
     gameWorld.characters.clear();
