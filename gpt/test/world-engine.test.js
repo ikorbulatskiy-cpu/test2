@@ -178,3 +178,10 @@ test("server presence counts characters, not duplicate browser sessions", () => 
   assert.match(server, /if \(!alreadyOnline\) socket\.to\(ROOM_ID\)\.emit\("player:joined"/);
   assert.match(server, /if \(finalPosition && !characterStillOnline\) socket\.to\(ROOM_ID\)\.emit\("player:left"/);
 });
+
+test("live chat events include the sender id for correct own-message rendering", () => {
+  const fs = require("node:fs");
+  const path = require("node:path");
+  const server = fs.readFileSync(path.join(__dirname, "../server.js"), "utf8");
+  assert.match(server, /character_id: character\.id, nickname: character\.nickname, message/);
+});
