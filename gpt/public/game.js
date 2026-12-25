@@ -165,10 +165,18 @@ function appendMessage(message) {
   }
   head.append(name);
   if (time.textContent) head.append(time);
+  const avatar = document.createElement("img");
+  avatar.className = "chat-avatar";
+  avatar.src = "/assets/galaxy/default_userpic.png";
+  avatar.alt = "";
+  avatar.loading = "lazy";
   const bubble = document.createElement("div");
   bubble.className = "chat-line-bubble";
   bubble.textContent = message.message || "";
-  row.append(head,bubble);
+  const content = document.createElement("div");
+  content.className = "chat-content";
+  content.append(head,bubble);
+  row.append(avatar,content);
   $("#chatMessages").append(row);
   $("#chatMessages").scrollTop = $("#chatMessages").scrollHeight;
 }
