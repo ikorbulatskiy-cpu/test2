@@ -143,6 +143,33 @@
       this.weather = value;
       this.revision++;
     }
+    loadSnapshot(snapshot = {}) {
+      this.characters.clear();
+      this.primaryObjects.clear();
+      this.auxiliaryObjects.clear();
+      this.groupDefinitions.clear();
+      this.objectDefinitions.clear();
+      this.interiorElements = [];
+      for (const definition of snapshot.definitions || []) {
+        const map = definition.definition_kind === "group" ? this.groupDefinitions : this.objectDefinitions;
+        map.set(String(definition.id), definition.payload);
+      }
+      for (const row of snapshot.objects || []) {
+        const payload = row.payload && typeof row.payload === "object" ? row.payload : {};
+        const object = new WorldObject({
+          id: row.object_id, typeId: row.type_id, x: row.x, y: row.y,
+          status: row.status, definitionId: row.type_id,
+          layers: Array.isArray(payload.renderLayers) ? payload.renderLayers : [],
+          states: payload.states && typeof payload.states === "object" ? payload.states : {},
+          raw: payload
+        });
+        if (row.collection_kind === "interior") this.interiorElements.push(object);
+        else if (row.collection_kind === "primary") this.primaryObjects.set(object.id, object);
+        else this.auxiliaryObjects.set(object.id, object);
+      }
+      this.revision++;
+      return this;
+    }
     visibleObjects() {
       return [...this.interiorElements, ...this.primaryObjects.values(), ...this.auxiliaryObjects.values(), ...this.characters.values()]
         .sort((a, b) => a.y - b.y);
