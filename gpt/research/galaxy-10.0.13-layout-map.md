@@ -129,3 +129,10 @@ The separate [toolbar and composer resource map](galaxy-10.0.13-toolbar-composer
 ## Browser compatibility note: recovery code length
 
 The APK layout's recovery EditText has `maxLength=10`, and the inspected native recovery handler rejects codes shorter than 8. The current browser project's own server, however, generates 11-character recovery codes and validates exactly 11 characters in `gpt/server.js`. The browser input now allows 8–11 characters so characters created by this server can be recovered. This is an explicit compatibility difference in the current web backend, not a claim about the original APK's maximum accepted code length.
+
+
+## Registration source boundary
+
+The current registration screen is not yet a faithful copy of Galaxy's registration. The APK layout `ac_galaxy_register.xml` is a WebView container; the remote form contract is unresolved. The inspected Android dynamic action handler lists separate `register` and `recover` actions, but the list does not reveal the original remote URL or request schema. See [registration evidence](galaxy-10.0.13-registration-evidence.md).
+
+Unverified head/clothing selectors and fabricated appearance defaults have been removed from the browser flow. This prevents assigning invented visual data to new characters while the original registration and character-description formats remain under investigation.
