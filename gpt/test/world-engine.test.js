@@ -237,7 +237,8 @@ test("i41 asset loader resolves only paths from the researched APK manifest", ()
   assert.equal(assets.assetUrl("100408_"), "/assets/galaxy/hb/100408_.webp");
   assert.equal(assets.urlForPath("hb/100408_.webp", true), "/api/assets/galaxy/hb/100408_.png");
   assert.equal(assets.urlForPath("hb/default_body.webp", true), "/api/assets/galaxy/hb/default_body.png");
-  assert.equal(assets.urlForPath("aura/0_1_.webp", true), null);
+  assert.equal(assets.urlForPath("aura/0_1_.webp", true), "/api/assets/galaxy/aura/0_1_.png");
+  assert.equal(assets.urlForPath("aura/not-in-apk.webp", true), null);
   assert.equal(assets.urlForPath("smiles/smile_01.webp", true), null);
   assert.equal(assets.smilePathForCode(1000), "smiles/smile_00.webp");
   assert.equal(assets.smilePathForCode(1001), "smiles/smile_01.webp");
@@ -296,6 +297,9 @@ test("Galaxy hb production proxy accepts only manifest paths and fetches the ori
   assert.ok(server.includes('if (!GALAXY_HB_ASSETS.has(localAssetPath)) return res.sendStatus(404)'));
   assert.ok(server.includes('https://galaxy.mobstudio.ru/server_pics/hb/'));
   assert.ok(server.includes('filename.endsWith(".png") ? filename.slice(0, -4) + ".webp" : filename'));
+  assert.ok(server.includes('const GALAXY_AURA_ASSETS = new Set(GALAXY_ASSET_PATHS.filter(assetPath => assetPath.startsWith("aura/")))'));
+  assert.ok(server.includes('app.get("/api/assets/galaxy/aura/:filename"'));
+  assert.ok(server.includes('https://galaxy.mobstudio.ru/server_pics/aura/'));
 });
 
 
