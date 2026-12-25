@@ -3,15 +3,18 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover">
-  <meta name="theme-color" content="#263b58">
+  <meta name="theme-color" content="#1d2331">
   <title>Galaxy · Планета</title>
   <link rel="stylesheet" href="/styles.css">
 </head>
-<body>
+<body class="galaxy-client">
   <main id="auth" class="auth-shell">
-    <section class="brand"><h1>Galaxy</h1></section>
-    <section class="auth-card">
-      <div class="tabs"><button class="tab active" data-tab="create">Создать персонажа</button><button class="tab" data-tab="recover">Уже есть персонаж</button></div>
+    <section class="auth-content" aria-label="Вход в Galaxy">
+      <div class="auth-title"><h1>Galaxy</h1></div>
+      <div class="auth-actions" role="group" aria-label="Действия с персонажем">
+        <button class="tab active" data-tab="create" type="button">Создать персонажа</button>
+        <button class="tab" data-tab="recover" type="button">Восстановить персонажа</button>
+      </div>
       <form id="createForm">
         <label>Имя персонажа<input id="nickname" minlength="2" maxlength="20" required autocomplete="nickname" placeholder="Имя"></label>
         <div class="field-title">Пол</div>
@@ -34,31 +37,44 @@
       </form>
       <form id="recoverForm" class="hidden">
         <label>Код восстановления<input id="recoveryCode" minlength="11" maxlength="11" required autocomplete="off" autocapitalize="none" placeholder="Код персонажа"></label>
-        <button class="primary" type="submit">Войти</button>
+        <button class="primary" type="submit">Продолжить</button>
       </form>
       <p id="authError" class="error" role="status"></p>
     </section>
   </main>
 
   <main id="game" class="game-shell hidden">
-    <header class="topbar">
-      <button id="menuButton" class="text-button" type="button" aria-label="Меню">☰</button>
-      <div class="planet-name"><strong id="planetTitle">Планета</strong><span id="onlineCount">1</span></div>
-      <button id="logout" class="text-button">Выход</button>
+    <header class="topbar" id="planetToolbar">
+      <button id="menuButton" class="toolbar-button" type="button" aria-label="Меню планеты">☰</button>
+      <div class="planet-name">
+        <strong id="planetTitle">Планета</strong>
+        <span class="online-indicator"><i aria-hidden="true"></i><b id="onlineCount">1</b></span>
+      </div>
+      <button id="logout" class="toolbar-button logout-button" type="button">Выход</button>
     </header>
-    <section class="chat-panel" aria-label="Чат планеты">
-      <div id="chatMessages" class="chat-messages"></div>
+
+    <section id="panel_chat" class="chat-panel" aria-label="Чат планеты">
+      <div id="chatMessages" class="chat-messages" aria-live="polite"></div>
     </section>
-    <section class="world-wrap" aria-label="Игровая планета">
+
+    <section id="panel_planet_parent" class="world-wrap" aria-label="Игровая планета">
       <canvas id="world"></canvas>
     </section>
-    <form id="chatForm" class="chat-form">
+
+    <form id="bottom_line" class="chat-form" autocomplete="off">
       <button id="smileButton" type="button" aria-label="Смайлы"><img src="/assets/galaxy/chat/smile@2x.png" alt=""></button>
-      <input id="chatInput" maxlength="300" placeholder="Сообщение..." autocomplete="off">
+      <input id="chatInput" maxlength="300" placeholder="Текст сообщения" autocomplete="off" aria-label="Текст сообщения">
       <button type="submit" aria-label="Отправить"><img src="/assets/galaxy/chat/send@2x.png" alt=""></button>
     </form>
   </main>
-  <dialog id="recoveryDialog"><h2>Персонаж создан</h2><p>Сохрани код восстановления.</p><code id="newRecoveryCode"></code><button id="copyCode" class="secondary">Скопировать код</button><button id="enterWorld" class="primary">Продолжить</button></dialog>
+
+  <dialog id="recoveryDialog">
+    <h2>Персонаж создан</h2>
+    <p>Сохрани код восстановления.</p>
+    <code id="newRecoveryCode"></code>
+    <button id="copyCode" class="secondary" type="button">Скопировать код</button>
+    <button id="enterWorld" class="primary" type="button">Продолжить</button>
+  </dialog>
   <script src="/socket.io/socket.io.js"></script>
   <script src="/world-engine.js"></script>
   <script src="/game.js"></script>
