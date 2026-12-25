@@ -66,13 +66,15 @@
   }
 
   class WorldObject {
-    constructor({ id, typeId = null, x = 0, y = 0, status = null, definitionId = null, layers = [], states = {}, raw = null } = {}) {
+    constructor({ id, typeId = null, ownerId = 0, x = 0, y = 0, status = null, extra = "", definitionId = null, layers = [], states = {}, raw = null } = {}) {
       if (id === undefined || id === null) throw new TypeError("WorldObject requires id");
       this.id = String(id);
       this.typeId = typeId === null ? null : String(typeId);
+      this.ownerId = integer(ownerId) ?? 0;
       this.x = number(x);
       this.y = number(y);
       this.status = status;
+      this.extra = String(extra ?? "");
       this.definitionId = definitionId === null ? this.typeId : String(definitionId);
       this.layers = [...layers];
       this.states = new Map(Object.entries(states));
@@ -326,11 +328,11 @@
       const f = Array.isArray(fields) ? fields : [];
       switch (command) {
         case "OBJ_ADD": {
-          if (f.length !== 5 || integer(f[0]) === null || integer(f[1]) === null || !finite(f[3]) || !finite(f[4])) return { ok: false, reason: "invalid_fields" };
+          if (f.length !== 5 || integer(f[0]) === null || integer(f[1]) === null || integer(f[2]) === null || !finite(f[3]) || !finite(f[4])) return { ok: false, reason: "invalid_fields" };
           const object = new WorldObject({
-            id: f[0], typeId: f[1], definitionId: f[1],
+            id: integer(f[0]), typeId: integer(f[1]), ownerId: integer(f[2]), definitionId: f[1],
             x: number(f[3]) * 2, y: -number(f[4]) * 2,
-            raw: { extra: f[2] }
+            extra: String(trailing ?? ""), raw: { extra: String(trailing ?? "") }
           });
           this.world.addGalaxyObject(object);
           return { ok: true, object };
