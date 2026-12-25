@@ -202,3 +202,32 @@ test("expired socket authentication returns the player to recovery login", () =>
   const client = fs.readFileSync(path.join(__dirname, "../public/game.js"), "utf8");
   assert.match(client, /showAuth\(\);\s*authError\.textContent = "Сессия истекла/);
 });
+
+
+test("i41 asset manifest contains the researched 186 hb and five aura paths", () => {
+  const { GALAXY_ASSET_PATHS } = require("../public/world-engine.js");
+  assert.equal(GALAXY_ASSET_PATHS.filter(path => path.startsWith("hb/")).length, 186);
+  assert.equal(GALAXY_ASSET_PATHS.filter(path => path.startsWith("aura/")).length, 5);
+  assert.equal(GALAXY_ASSET_PATHS.includes("hb/100408_.webp"), true);
+  assert.equal(GALAXY_ASSET_PATHS.includes("aura/0_5_.webp"), true);
+});
+
+test("i41 asset loader resolves only paths from the researched APK manifest", () => {
+  const assets = new SpriteAssetRegistry();
+  assert.equal(assets.assetPath("100408_"), "hb/100408_.webp");
+  assert.equal(assets.assetUrl("100408_"), "/assets/galaxy/hb/100408_.webp");
+  assert.equal(assets.urlForPath("aura/0_1_.webp", true), "https://galaxy.mobstudio.ru/server_pics/aura/0_1_.webp");
+  assert.equal(assets.urlForPath("hb/not-in-apk.webp", true), null);
+  assert.equal(assets.urlForPath("../server.webp", true), null);
+});
+
+test("Galaxy aura thresholds match the inspected xw1 rating mapping", () => {
+  const { auraPathForRating } = require("../public/world-engine.js");
+  assert.equal(auraPathForRating(-1), null);
+  assert.equal(auraPathForRating(99), null);
+  assert.equal(auraPathForRating(100), "aura/0_1_.webp");
+  assert.equal(auraPathForRating(500), "aura/0_2_.webp");
+  assert.equal(auraPathForRating(1000), "aura/0_3_.webp");
+  assert.equal(auraPathForRating(5000), "aura/0_4_.webp");
+  assert.equal(auraPathForRating(10000), "aura/0_5_.webp");
+});
