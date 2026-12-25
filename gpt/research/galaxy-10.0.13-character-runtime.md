@@ -330,10 +330,10 @@ The object renderer path is still incomplete. DEX inspection identified `k11` as
 The original `le0.x(String)` dispatcher was traced through its command switch and helper calls:
 
 - `OBJ_MOVE <id> <x> <y> <jumpHeight> <jumpTime>`: integer ID, floating-point x/y, integer jump height/time; dispatches to `le0.i0(I,F,F,I,I)`.
-- `OBJ_POS_SET <x> <y> <id>`: three integers; dispatches to `le0.N(I,I,I)`. The ID is the third field.
+- `OBJ_POS_SET <x> <y> <id>`: floating-point x/y and integer ID; dispatches to `le0.N(F,F,I)`. The ID is the third field.
 - `OBJ_DEL <id>`: integer ID; removes from the finalized primary-object map and removes its definition when no remaining primary object uses that type. It does not remove auxiliary objects.
 - `OBJ_DEL_BY_TYPE <typeId>`: one integer type ID; removes matching finalized primary objects and the corresponding definition. Auxiliary objects remain.
-- `OBJ_STATUS_SET <id> <count> <tokens...>`: integer ID and integer count; the original handler joins tokens from index 2 while the token index is less than `2*count`, then calls `le0.t0(id,status)`. The browser adapter now follows this token-count rule.
+- `OBJ_STATUS_SET <id> <count> <tokens...>`: integer ID and integer count; the original handler starts at token index 2 and appends exactly `count` tokens (stopping at index `count + 2`) with spaces, then calls `le0.t0(id,status)`. The browser adapter follows this boundary.
 
 The adapter and tests were updated to use these exact layouts. Untraced command layouts remain unsupported.
 
@@ -345,10 +345,10 @@ The original `le0.F(String,String)` method splits its first string on whitespace
 1. object ID (integer), passed to `rf.<init>(int)`;
 2. object type ID (integer), stored in `l11.h`;
 3. owner ID (integer), stored in `l11.i`;
-4. x (float), passed to `rf.b(float)`, which multiplies by 2;
+4. x (float), passed to `rf.b(float)), which multiplies by 2;
 5. y (float), negated and multiplied by 2 before storage in `rf.c`.
 
-The method's second string argument is stored in `l11.k`. The browser adapter now preserves the owner ID separately and accepts that second string as its optional trailing argument; it no longer treats field 3 as arbitrary text.
+The method's second string argument is stored in `l11.k`. The browser adapter preserves the owner ID separately and accepts that second string as its optional trailing argument.
 
 
 - `OBJ_OWNER_SET <id> <ownerId>`: two integer fields; dispatches to `le0.r0(id,ownerId)`, which updates `l11.i` on the primary-object map.
