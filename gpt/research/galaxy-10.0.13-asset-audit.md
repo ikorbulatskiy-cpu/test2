@@ -26,3 +26,10 @@ The manifest describes 344 source assets: 186 `hb`, 5 `aura`, 20 `rating`, and 1
 Do not populate the browser emoticon grid from the manifest, substitute Unicode emoji, or generate navigation icons and labels. First recover the actual source binaries and trace the DEX adapter and event handlers. Until then, retain only the verified empty, initially hidden six-column grid structure.
 
 This audit describes the checked-in branch contents, not the contents of the user's separate Library ZIP archives.
+
+
+## Registration appearance cleanup
+
+The browser registration previously exposed two hard-coded head choices (`100408_`, `101716_`) and two clothing choices (`b101_`, `b102_`) with generic labels "Вариант 1/2". The checked-in APK research does not establish these as the original registration choices or prove that these four assets form the registration selector catalog. Those selectors and their client-side preview handlers have been removed. New browser-created character records now store an empty appearance object rather than fabricated skin, hair, outfit, head, and clothing defaults.
+
+This does not reconstruct the original registration form. The APK identifies `ac_galaxy_register.xml` as a WebView container; the actual remote registration page/form and its data contract remain unresolved. Nickname/gender fields in the current web registration are still part of the project's own backend flow, not a verified copy of the original WebView form.
