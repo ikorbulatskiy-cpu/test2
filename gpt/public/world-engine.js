@@ -569,7 +569,6 @@
     }
 
     if (descriptorKind === 2) {
-      if (parts.length < 5) throw new RangeError("Incomplete xw1 animation descriptor");
       const animationCode = galaxyInteger(parts[1], "animation code");
       const frameCount = galaxyInteger(parts[2], "animation frame count");
       if (frameCount < 0) throw new RangeError("Negative xw1 animation frame count");
