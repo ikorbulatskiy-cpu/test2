@@ -14,6 +14,10 @@ Separate game project inside `test2/gpt/`. Existing files in the repository root
 - Unknown packet layouts are rejected, not guessed. In particular, exact wire fields for `OBJ_STATUS_SET`, `OBJ_DEL_BY_TYPE`, dynamic `VIEW_SCRIPT` JSON and several menu commands still need further source-level verification.
 - Asset metadata manifest: `public/assets/galaxy-10.0.13-manifest.json` (344 entries: 186 hb, 5 aura, 20 rating and 133 smiles).
 
+## Automated checks
+
+GitHub Actions runs the built-in Node.js test suite on changes under `gpt/`.
+
 ## Important asset status
 
 The manifest records filenames, dimensions and visual classifications from the research catalogue. It does **not** contain the image binaries. No original Galaxy artwork is copied into this repository at this stage, and the 186 hb files are not treated as a verified shop taxonomy. The character layer parser and exact visual mapping still require the decoded APK resource files and the confirmed `yw1`/graphic-layer format.
