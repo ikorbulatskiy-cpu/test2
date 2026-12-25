@@ -421,6 +421,11 @@
     let characterId = -1;
     try { characterId = parseGalaxyInteger(tokens[2], "character id"); } catch {}
     const constructorString = tokens[1];
+    const headerValidationInteger = parseGalaxyInteger(tokens[3], "header validation integer");
+    const signedCount = parseGalaxyInteger(tokens[4], "signed record count");
+    const recordCount = signedCount < 0
+      ? (signedCount === -2147483648 ? -2147483648 : Math.abs(signedCount))
+      : 0;
 
     const records = [];
     let cursor = 5;
