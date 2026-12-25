@@ -296,6 +296,20 @@
     return parsed;
   }
 
+  function parseGalaxyIntegerRadix(value, radix, field) {
+    const text = String(value ?? "");
+    const pattern = radix === 16 ? /^[+-]?[0-9a-fA-F]+$/ : /^[+-]?[0-9]+$/;
+    if (!pattern.test(text)) throw new TypeError("Invalid Galaxy integer: " + field);
+    const parsed = Number.parseInt(text, radix);
+    if (!Number.isInteger(parsed) || parsed < -2147483648 || parsed > 2147483647) {
+      throw new RangeError("Galaxy integer out of range in " + field);
+    }
+    return parsed;
+  }
+
+  const YW1_RF_F = Object.freeze([-7,-7,-6,-7,-13,-5,-5,-6,-5,-6,-5,-5,-9,-5,-7,-5,-2,-6,-8,-7,-6,-5,-5,-6,-6,-6,-10,-19,-5,-5,-24,-20,-16,-11,-17,-4,-5,-2,-6,-8,-4,-3,-4,-4,-7,-4,-2,-4,-6]);
+  const YW1_RF_G = Object.freeze([81,79,84,82,82,80,79,82,76,82,81,80,75,76,76,82,76,72,45,74,74,36,75,80,63,46,76,67,81,67,81,76,74,83,78,80,82,83,81,80,71,79,81,86,80,78,80,83,79,82,43]);
+
   function decodeYw1GraphicRecord(typeToken, values, plusPrefix = false) {
     if (!Array.isArray(values) || values.length !== 3) {
       throw new TypeError("yw1 graphic record requires exactly three pl0 values");
@@ -320,49 +334,75 @@
       const a = parseGalaxyInteger(values[0], "pl0.a");
       const b = parseGalaxyInteger(values[1], "pl0.b");
       const c = parseGalaxyInteger(values[2], "pl0.c");
-      const resourceId = type - 2;
-      const path = "hb/b" + resourceId + "_";
-      return {
-        sourceMethod: "yw1.d",
-        typeCode: type,
-        plusPrefix: Boolean(plusPrefix),
-        resourcePath: path,
-        pl0: { path, a, b, c },
-        rawValues: [...values]
-      };
+      const path = "hb/b" + (type - 2) + "_";
+      return { sourceMethod: "yw1.d", typeCode: type, plusPrefix: Boolean(plusPrefix), resourcePath: path, pl0: { path, a, b, c }, rawValues: [...values] };
     }
 
     if (type >= 54 && type <= 102) {
       const a = parseGalaxyInteger(values[0], "pl0.a");
       const b = parseGalaxyInteger(values[1], "pl0.b");
       const c = parseGalaxyInteger(values[2], "pl0.c");
-      const resourceId = type - 53;
-      const path = "hb/" + resourceId + "_";
-      return {
-        sourceMethod: "yw1.f",
-        typeCode: type,
-        plusPrefix: Boolean(plusPrefix),
-        resourcePath: path,
-        pl0: { path, a, b: -b, c },
-        rawValues: [...values]
-      };
+      const path = "hb/" + (type - 53) + "_";
+      return { sourceMethod: "yw1.f", typeCode: type, plusPrefix: Boolean(plusPrefix), resourcePath: path, pl0: { path, a, b: -b, c }, rawValues: [...values] };
     }
 
     const a = parseGalaxyInteger(values[0], "pl0.a");
     const b = parseGalaxyInteger(values[1], "pl0.b");
     const c = parseGalaxyInteger(values[2], "pl0.c");
-    const path = String(typeToken) + "_";
+    const path = String(typeToken);
+    const groupId = plusPrefix ? -1 : 1;
+    const groupState = plusPrefix ? 1 : 0;
     return {
       sourceMethod: "rf.a",
       typeCode: type,
       plusPrefix: Boolean(plusPrefix),
+      groupId,
+      groupState,
       resourcePath: path,
-      pl0: { path, a, b, c },
-      rawValues: [...values],
-      rfAGroupArguments: null
+      pl0: { path, a, b: -b, c },
+      rfAGroupArguments: { id: groupId, order: 1, state: groupState },
+      rawValues: [...values]
     };
   }
 
+  function decodeYw1ExtraDefinition(first, second) {
+    let pathId = first;
+    let firstOffsetIndex = first;
+    let secondOffsetIndex = second;
+    if (first >= 49 || second >= 51) {
+      pathId = 0;
+      firstOffsetIndex = 0;
+      secondOffsetIndex = 0;
+    } else {
+      firstOffsetIndex -= 1;
+      secondOffsetIndex -= 1;
+    }
+    const firstOffset = YW1_RF_F[firstOffsetIndex];
+    const secondOffset = YW1_RF_G[secondOffsetIndex];
+    if (firstOffset === undefined || secondOffset === undefined) {
+      throw new RangeError("yw1.e static resource index out of range");
+    }
+    const path = "hb/" + pathId + "_";
+    return { sourceMethod: "yw1.e", resourcePath: path, pl0: { path, a: 0, b: firstOffset + secondOffset, c: 33 } };
+  }
+
+  function decodeYw1SpecialState(first, second, third) {
+    let side = second;
+    let color;
+    if (first === -1 && second === -1 && third === -1) {
+      color = 6447871;
+      side = color;
+    } else {
+      color = 16777215;
+    }
+    return { sourceMethod: "yw1.j", s: [side, color, color, side], t: [0, 50, 0, 50], v: 0 };
+  }
+
+  /*
+   * DEX-derived yw1.g(String) decoder. It parses the signed graphic block,
+   * d/f/rf.a pl0 records, the extra c/e definitions, rf.b float field and
+   * the j/k tail state. Unknown non-numeric record markers remain opaque.
+   */
   function decodeYw1GraphicBlock(input) {
     const tokens = Array.isArray(input)
       ? input.map(value => String(value))
@@ -381,6 +421,17 @@
       throw new RangeError("yw1 graphic block is truncated");
     }
 
+    let name = tokens[1];
+    let nameMarker = 0;
+    if (name.startsWith("+")) {
+      nameMarker = 2;
+      name = name.slice(1);
+    }
+    if (name.startsWith("@")) {
+      nameMarker = 1;
+      name = name.slice(1);
+    }
+
     const records = [];
     let cursor = 5;
     for (let index = 0; index < recordCount; index += 1) {
@@ -394,21 +445,73 @@
       cursor += 5;
     }
 
-    return {
+    const result = {
       header: {
-        h: tokens[0],
-        name: tokens[1],
-        characterId,
+        h: tokens[0], name, nameMarker, characterId,
         validatedInteger: headerValidationInteger,
         signedRecordCount: signedCount
       },
       records,
-      tailTokens: tokens.slice(cursor),
+      extraGraphics: [],
+      baseFloat: null,
+      tail: null,
       tailParsed: false,
-      complete: false
+      complete: false,
+      tailTokens: tokens.slice(cursor)
     };
-  }
 
+    try {
+      if (signedCount >= 0) {
+        const extraValue = parseGalaxyInteger(tokens[cursor], "yw1 extra value");
+        if (extraValue !== 0) {
+          const pathC = "hb/b" + extraValue + "_";
+          result.extraGraphics.push({
+            sourceMethod: "yw1.c",
+            resourcePath: pathC,
+            pl0: { path: pathC, a: 0, b: 0, c: 33 }
+          });
+          result.extraGraphics.push(decodeYw1ExtraDefinition(signedCount, extraValue));
+        }
+      }
+
+      const floatIndex = signedCount >= 0 ? 6 : cursor;
+      result.baseFloat = parseGalaxyInteger(tokens[floatIndex], "rf.b float value");
+      const sentinel = parseGalaxyIntegerRadix(tokens[floatIndex + 1], 16, "yw1 tail marker");
+
+      if (sentinel === -2) {
+        const listS = [];
+        const listT = [];
+        let index = floatIndex + 2;
+        while (index < tokens.length - 1) {
+          if (index + 2 >= tokens.length - 1) throw new RangeError("yw1 tail triplet is truncated");
+          listS.push(parseGalaxyIntegerRadix(tokens[index], 16, "yw1 tail s"));
+          listS.push(parseGalaxyIntegerRadix(tokens[index + 1], 16, "yw1 tail s"));
+          listT.push(0);
+          listT.push(parseGalaxyIntegerRadix(tokens[index + 2], 16, "yw1 tail t"));
+          index += 3;
+        }
+        const rawU = tokens[tokens.length - 1];
+        result.tail = {
+          sourceMethod: "yw1.k",
+          s: listS,
+          t: listT,
+          v: 0,
+          u: rawU.endsWith("_") ? null : rawU + "_",
+          rawU
+        };
+      } else {
+        const second = parseGalaxyIntegerRadix(tokens[floatIndex + 2], 16, "yw1 state value 2");
+        const third = parseGalaxyIntegerRadix(tokens[floatIndex + 3], 16, "yw1 state value 3");
+        result.tail = decodeYw1SpecialState(sentinel, second, third);
+      }
+      result.tailParsed = true;
+      result.tailTokens = [];
+    } catch (error) {
+      result.tailError = error.message;
+    }
+
+    return result;
+  }
 
   /*
    * Browser asset loader for the normalized layer DTO used by this project.
