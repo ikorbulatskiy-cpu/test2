@@ -34,7 +34,7 @@ const galaxyAssetCache = new Map();
 
 app.get("/api/assets/galaxy/hb/:filename", async (req, res) => {
   const filename = req.params.filename;
-  const localAssetPath = "hb/" + filename.replace(/\\.png$/i, ".webp");
+  const localAssetPath = "hb/" + (filename.endsWith(".png") ? filename.slice(0, -4) + ".webp" : filename);
   if (!GALAXY_HB_ASSETS.has(localAssetPath)) return res.sendStatus(404);
 
   if (galaxyAssetCache.has(localAssetPath)) {
