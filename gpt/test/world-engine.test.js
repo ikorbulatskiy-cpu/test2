@@ -204,19 +204,29 @@ test("expired socket authentication returns the player to recovery login", () =>
 });
 
 
-test("i41 asset manifest contains the researched 186 hb and five aura paths", () => {
+test("i41 asset manifest contains the researched 186 hb, five aura, and 133 smile paths", () => {
   const { GALAXY_ASSET_PATHS } = require("../public/world-engine.js");
   assert.equal(GALAXY_ASSET_PATHS.filter(path => path.startsWith("hb/")).length, 186);
   assert.equal(GALAXY_ASSET_PATHS.filter(path => path.startsWith("aura/")).length, 5);
+  assert.equal(GALAXY_ASSET_PATHS.filter(path => path.startsWith("smiles/")).length, 133);
+  assert.equal(GALAXY_ASSET_PATHS.length, 324);
   assert.equal(GALAXY_ASSET_PATHS.includes("hb/100408_.webp"), true);
   assert.equal(GALAXY_ASSET_PATHS.includes("aura/0_5_.webp"), true);
+  assert.equal(GALAXY_ASSET_PATHS.includes("smiles/smile_132.webp"), true);
 });
 
 test("i41 asset loader resolves only paths from the researched APK manifest", () => {
   const assets = new SpriteAssetRegistry();
   assert.equal(assets.assetPath("100408_"), "hb/100408_.webp");
   assert.equal(assets.assetUrl("100408_"), "/assets/galaxy/hb/100408_.webp");
-  assert.equal(assets.urlForPath("aura/0_1_.webp", true), "https://galaxy.mobstudio.ru/server_pics/aura/0_1_.webp");
+  assert.equal(assets.urlForPath("hb/100408_.webp", true), "https://galaxy.mobstudio.ru/server_pics/hb/100408_.png");
+  assert.equal(assets.urlForPath("aura/0_1_.webp", true), null);
+  assert.equal(assets.urlForPath("smiles/smile_01.webp", true), null);
+  assert.equal(assets.smilePathForCode(1000), "smiles/smile_00.webp");
+  assert.equal(assets.smilePathForCode(1001), "smiles/smile_01.webp");
+  assert.equal(assets.smilePathForCode(1132), "smiles/smile_132.webp");
+  assert.equal(assets.smilePathForCode(1133), null);
+  assert.equal(assets.loadSmile(1001) instanceof Promise, true);
   assert.equal(assets.urlForPath("hb/not-in-apk.webp", true), null);
   assert.equal(assets.urlForPath("../server.webp", true), null);
 });
