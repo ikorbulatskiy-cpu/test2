@@ -62,3 +62,45 @@ The DEX control flow now confirms the registration URL is actually loaded by the
 - `Mj.d(String, boolean)` wraps the URL in the original navigation request object and passes it to the WebView navigation controller.
 
 Therefore `a=user_reg` is the actual default registration WebView destination, not merely an unused DEX string. The original form HTML and its submitted request/response contract remain unavailable; the WebView destination alone does not establish those details.
+
+
+## Original JavaScript bridge exposed to the registration WebView
+
+The `Mj` WebView controller's constructor calls Android `WebView.addJavascriptInterface` with these exact object names:
+
+- `galaBrowser` — backed by class `Liq0;`
+- `localStorageManager` — backed by `Lsq0;`
+- `sessionStorageManager` — backed by `Lsq0;`
+- `galaxyClipboard` — backed by `Lrq0;`
+
+The `galaBrowser` object exposes these methods and signatures from DEX:
+
+| Method | Java signature |
+|---|---|
+| `callback` | `callback(String)` |
+| `escapeHtml` | `escapeHtml(String): String` |
+| `getPageInformation` | `getPageInformation(String, String, String)` |
+| `getSign` | `getSign(String): String` |
+| `log` | `log(String, String)` |
+| `observe` | `observe(String): String` |
+| `onJsVersion` | `onJsVersion(String)` |
+| `postExtBrowser` | `postExtBrowser(String, String, String)` |
+| `recoveryCode` | `recoveryCode(String)` |
+| `reportEvent` | `reportEvent(String)` |
+| `sendPost` | `sendPost(String href, String postdata, String param)` |
+| `sendRegister` | `sendRegister(String href, String postdata, String param)` |
+| `showBottomSheet` | `showBottomSheet(String)` |
+| `showNote` | `showNote(String)` |
+| `showSmile` | `showSmile(String, String)` |
+
+The storage interfaces expose `get(String)`, `set(String, String, long)`, and `remove(String)`. The clipboard interface exposes `copy(String)`.
+
+### Exact registration bridge message
+
+The DEX body of `galaBrowser.sendRegister(href, postdata, param)` constructs this internal navigation message before dispatching it through the original WebView controller:
+
+`http://prefix/#   |action=register  |href=<href>  |param=<param>  |postdata=<postdata>`
+
+The corresponding `sendPost(href, postdata, param)` uses a separate internal request model. This proves the registration page communicates its submission through a dedicated Android bridge call, rather than only relying on an ordinary browser form submit.
+
+The exact page-side field names and values passed as `href`, `postdata`, and `param` remain unknown because the remote HTML/JavaScript response was not available. The bridge contract is now known; the form payload is not. A browser port must reproduce the four named bridge objects and the original action dispatch semantics, not invent a replacement form.
