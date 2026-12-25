@@ -512,7 +512,7 @@
       throw new TypeError("Invalid Galaxy integer in " + fieldName);
     }
     const parsed = Number(value);
-    if (!Number.isInteger(parsed) || parsed < -2147483648 || parsed > 2147483647) throw new RangeError("Galaxy integer out of range: " + field);
+    if (!Number.isInteger(parsed) || parsed < -2147483648 || parsed > 2147483647) throw new RangeError("Galaxy integer out of range in " + fieldName);
     return parsed;
   }
 
