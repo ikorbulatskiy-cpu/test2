@@ -516,25 +516,25 @@ test("xw1 builder adds star and smile overlays only when original p/j/m flags re
 });
 
 
-test("xw1 inherits star/crown marker from the yw1 constructor name prefix", () => {
+test("xw1 role overlay uses le0.d1 fields, not constructor-string prefixes", () => {
   const { buildGalaxyCharacterVisual } = require("../public/world-engine.js");
-  const star = buildGalaxyCharacterVisual("header +nickname 17 9 1 1 0 -2 end", 0, "", 1, { p: 16 });
-  const crown = buildGalaxyCharacterVisual("header @nickname 18 9 1 1 0 -2 end", 0, "", 1, { p: 16 });
-  assert.equal(star.name, "nickname");
-  assert.equal(star.nameMarker, 2);
+  const description = "header +nickname 17 9 1 1 0 -2 end";
+  const noRole = buildGalaxyCharacterVisual(description, 0, "", 1, { p: 16 });
+  assert.equal(noRole.constructorString, "+nickname");
+  assert.deepEqual(noRole.overlays, []);
+
+  const star = buildGalaxyCharacterVisual(description, 0, "", 1, { p: 16, j: 2 });
+  const crown = buildGalaxyCharacterVisual(description, 0, "", 1, { p: 16, j: 1 });
   assert.equal(star.overlays[0].image.resourcePath, "file:///android_asset/default_star");
-  assert.equal(crown.name, "nickname");
-  assert.equal(crown.nameMarker, 1);
   assert.equal(crown.overlays[0].image.resourcePath, "file:///android_asset/default_crown");
 });
-
 
 test("OBJ_STATUS_SET updates either collection and OBJ_DEL_BY_TYPE removes only finalized primary objects", () => {
   const world = new WorldState();
   const adapter = new GalaxyCommandAdapter(world);
   adapter.apply("OBJ_ADD", ["1", "7", "extra", "10", "20"]);
-  assert.equal(adapter.apply("OBJ_STATUS_SET", ["1", "open"]).ok, true);
-  assert.equal(world.auxiliaryObjects.get("1").status, "open");
+  assert.equal(adapter.apply("OBJ_STATUS_SET", ["1", "2", "open", "status"]).ok, true);
+  assert.equal(world.auxiliaryObjects.get("1").status, "open status");
 
   world.setDefinition("object", "8", { id: "8" });
   adapter.apply("OBJ_ADD", ["2", "8", "extra", "30", "40"]);
