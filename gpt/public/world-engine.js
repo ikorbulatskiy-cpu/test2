@@ -312,10 +312,13 @@
       image.src = url;
       return entry.promise;
     }
+    matchesPhase(layer, phase) {
+      return (layer?.phase === undefined ? 0 : Number(layer.phase)) === phase;
+    }
     drawLayers(context, layers, object, phase) {
       if (!Array.isArray(layers)) return;
       for (const layer of layers) {
-        if (!layer || (layer.phase !== undefined && Number(layer.phase) !== phase)) continue;
+        if (!layer || !this.matchesPhase(layer, phase)) continue;
         const assetId = layer.assetId;
         const url = this.assetUrl(assetId);
         if (!url) continue;
