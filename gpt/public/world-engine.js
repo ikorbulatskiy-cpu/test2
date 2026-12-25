@@ -539,7 +539,8 @@
   function parseGalaxyVisualDescriptor(rating, descriptor) {
     if (!finite(rating)) throw new TypeError("Galaxy rating must be numeric");
     const value = number(rating);
-    if (value < 100) return { kind: "none", rating: value, images: [] };
+    const effectiveValue = Math.abs(Math.max(value, -100));
+    if (effectiveValue < 100) return { kind: "none", rating: value, images: [] };
 
     const auraPath = auraPathForRating(value);
     const raw = typeof descriptor === "string" ? descriptor : "";
