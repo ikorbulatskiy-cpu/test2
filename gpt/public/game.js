@@ -33,6 +33,8 @@ function setTab(tab) {
   authError.textContent = "";
 }
 document.querySelectorAll(".tab").forEach(button => button.addEventListener("click", () => setTab(button.dataset.tab)));
+$("#headAsset").addEventListener("change", event => { $("#headAssetPreview").src = `/assets/galaxy/hb/${event.target.value}.webp`; });
+$("#clothingAsset").addEventListener("change", event => { $("#clothingAssetPreview").src = `/assets/galaxy/hb/${event.target.value}.webp`; });
 async function showGame() {
   authView.classList.add("hidden"); gameView.classList.remove("hidden");
   resizeCanvas();
@@ -61,7 +63,7 @@ createForm.addEventListener("submit", async event => {
   try {
     const data = await api("/api/characters", {
       nickname:$("#nickname").value, gender,
-      appearance:{skin:COLORS[0],hair:$("#hair").value,hairColor:"#392b35",outfit:$("#outfit").value}
+      appearance:{skin:COLORS[0],hair:$("#hair").value,hairColor:"#392b35",outfit:$("#outfit").value,headAsset:$("#headAsset").value,clothingAsset:$("#clothingAsset").value}
     });
     saveSession(data);
     $("#newRecoveryCode").textContent = data.recoveryCode;
