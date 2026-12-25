@@ -729,6 +729,9 @@
       this.cache = new Map();
       this.knownPaths = new Set(GALAXY_ASSET_PATHS);
     }
+    isKnownPath(path) {
+      return this.knownPaths.has(path) || /^hb\/(?:b\d+|\d+)_\.webp$/.test(String(path ?? ""));
+    }
     assetPath(assetId) {
       const id = String(assetId ?? "");
       const path = "hb/" + id + ".webp";
@@ -739,7 +742,7 @@
       return path ? this.baseUrl + path : null;
     }
     urlForPath(path, remote = false) {
-      if (!this.knownPaths.has(path)) return null;
+      if (!this.isKnownPath(path)) return null;
       if (remote) {
         // i41's relative server resources use .png by default. Local smile
         // and aura resources are APK assets, not server_pics resources.
@@ -779,7 +782,7 @@
       return this.loadPath("aura/0_" + n + "_.webp");
     }
     loadPath(path) {
-      if (!this.knownPaths.has(path) || typeof Image === "undefined") return Promise.resolve(null);
+      if (!this.isKnownPath(path) || typeof Image === "undefined") return Promise.resolve(null);
       const existing = this.cache.get(path);
       if (existing) return existing.promise;
       const image = new Image();
@@ -808,7 +811,7 @@
 
       const drawItem = (item, offsetX = 0, offsetY = 0) => {
         const path = item?.assetPath;
-        if (!path || !this.knownPaths.has(path)) return;
+        if (!path || !this.isKnownPath(path)) return;
         let entry = this.cache.get(path);
         if (!entry) {
           this.loadPath(path);
@@ -906,7 +909,7 @@
       for (const layer of layers) {
         if (!layer || !this.matchesPhase(layer, phase)) continue;
         const path = layer.assetPath || this.assetPath(layer.assetId);
-        if (!path || !this.knownPaths.has(path)) continue;
+        if (!path || !this.isKnownPath(path)) continue;
         const entry = this.cache.get(path);
         if (!entry) { this.loadPath(path); continue; }
         if (!entry.loaded || entry.failed) continue;
@@ -1136,7 +1139,7 @@
     let path = String(resourcePath ?? "");
     if (path.startsWith("file:///android_asset/")) path = path.slice("file:///android_asset/".length);
     if (!path.endsWith(".webp")) path += ".webp";
-    return GALAXY_ASSET_PATHS.includes(path) ? path : null;
+    return GALAXY_ASSET_PATHS.includes(path) || /^hb\/(?:b\d+|\d+)_\.webp$/.test(path) ? path : null;
   }
 
   /*
