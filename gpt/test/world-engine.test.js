@@ -228,12 +228,15 @@ test("i41 asset manifest contains the researched 186 hb, five aura, and 133 smil
   assert.equal(GALAXY_ASSET_PATHS.filter(path => path.startsWith("hb/")).length, 186);
   assert.equal(GALAXY_ASSET_PATHS.filter(path => path.startsWith("aura/")).length, 5);
   assert.equal(GALAXY_ASSET_PATHS.filter(path => path.startsWith("smiles/")).length, 133);
-  assert.equal(GALAXY_ASSET_PATHS.length, 326);
+  assert.equal(GALAXY_ASSET_PATHS.filter(path => path.startsWith("rating/")).length, 20);
+  assert.equal(GALAXY_ASSET_PATHS.length, 346);
   assert.equal(GALAXY_ASSET_PATHS.includes("default_crown.webp"), true);
   assert.equal(GALAXY_ASSET_PATHS.includes("default_star.webp"), true);
   assert.equal(GALAXY_ASSET_PATHS.includes("hb/100408_.webp"), true);
   assert.equal(GALAXY_ASSET_PATHS.includes("aura/0_5_.webp"), true);
   assert.equal(GALAXY_ASSET_PATHS.includes("smiles/smile_132.webp"), true);
+  assert.equal(GALAXY_ASSET_PATHS.includes("rating/100.webp"), true);
+  assert.equal(GALAXY_ASSET_PATHS.includes("rating/super3.webp"), true);
 });
 
 test("i41 asset loader resolves only paths from the researched APK manifest", () => {
@@ -244,6 +247,8 @@ test("i41 asset loader resolves only paths from the researched APK manifest", ()
   assert.equal(assets.urlForPath("hb/default_body.webp", true), "/api/assets/galaxy/hb/default_body.png");
   assert.equal(assets.urlForPath("aura/0_1_.webp", true), "/api/assets/galaxy/aura/0_1_.png");
   assert.equal(assets.urlForPath("aura/not-in-apk.webp", true), null);
+  assert.equal(assets.urlForPath("rating/100.webp", true), "/api/assets/galaxy/rating/100.png");
+  assert.equal(assets.urlForPath("rating/not-in-apk.webp", true), null);
   assert.equal(assets.urlForPath("smiles/smile_01.webp", true), null);
   assert.equal(assets.smilePathForCode(1000), "smiles/smile_00.webp");
   assert.equal(assets.smilePathForCode(1001), "smiles/smile_01.webp");
@@ -305,6 +310,9 @@ test("Galaxy hb production proxy accepts only manifest paths and fetches the ori
   assert.ok(server.includes('const GALAXY_AURA_ASSETS = new Set(GALAXY_ASSET_PATHS.filter(assetPath => assetPath.startsWith("aura/")))'));
   assert.ok(server.includes('app.get("/api/assets/galaxy/aura/:filename"'));
   assert.ok(server.includes('https://galaxy.mobstudio.ru/server_pics/aura/'));
+  assert.ok(server.includes('const GALAXY_RATING_ASSETS = new Set(GALAXY_ASSET_PATHS.filter(assetPath => assetPath.startsWith("rating/")))'));
+  assert.ok(server.includes('app.get("/api/assets/galaxy/rating/:filename"'));
+  assert.ok(server.includes('https://galaxy.mobstudio.ru/server_pics/rating/'));
 });
 
 
