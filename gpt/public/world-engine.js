@@ -321,8 +321,8 @@
         // i41's relative server resources use .png by default. Local smile
         // and aura resources are APK assets, not server_pics resources.
         if (!path.startsWith("hb/")) return null;
-        const remotePath = path.endsWith(".webp") ? path.slice(0, -5) + ".png" : path;
-        return this.remoteBaseUrl + remotePath.split("/").map(encodeURIComponent).join("/");
+        const file = path.slice("hb/".length);
+        return "/api/assets/galaxy/hb/" + encodeURIComponent(file.replace(/\\.webp$/, ".png"));
       }
       return this.baseUrl + path.split("/").map(encodeURIComponent).join("/");
     }
