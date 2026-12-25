@@ -528,6 +528,41 @@
    * The manifest stores resource paths only; visual category labels from the
    * contact sheet are not treated as server-side item taxonomy.
    */
+  /*
+   * Exact i41.b() destination rectangle for descriptors created by xw1.r().
+   * i41 stores x as supplied and negates y in its constructor.
+   * Flag precedence follows the inspected Android bit tests.
+   */
+  function calculateI41DestinationRect(bitmapWidth, bitmapHeight, x, y, flags, scale = 1) {
+    const width = number(bitmapWidth);
+    const height = number(bitmapHeight);
+    const factor = number(scale);
+    const mask = Number(flags);
+    if (![width, height, factor, mask, number(x), number(y)].every(Number.isFinite)
+      || width <= 0 || height <= 0 || factor <= 0 || !Number.isInteger(mask)) return null;
+
+    let left = number(x);
+    let top = -number(y);
+    if ((mask & 1) !== 0) left -= width / 2;
+    else if ((mask & 8) !== 0) left -= width;
+
+    if ((mask & 2) !== 0) top -= height / 2;
+    else if ((mask & 32) !== 0) top -= height;
+
+    left *= factor;
+    top *= factor;
+    const scaledWidth = width * factor;
+    const scaledHeight = height * factor;
+    return {
+      x: left,
+      y: top,
+      width: scaledWidth,
+      height: scaledHeight,
+      right: left + scaledWidth,
+      bottom: top + scaledHeight
+    };
+  }
+
   class SpriteAssetRegistry {
     constructor({
       baseUrl = "/assets/galaxy/",
@@ -598,6 +633,60 @@
       this.cache.set(path, entry);
       return entry.promise;
     }
+    drawGalaxyVisual(context, object, visual, phase = 0, now = Date.now()) {
+      if (phase !== 0 || !visual) return false;
+      const originX = number(object?.x);
+      const originY = number(object?.y);
+      const images = [];
+
+      if (visual.kind === "component-group") {
+        images.push(...(Array.isArray(visual.images) ? visual.images : []));
+      } else if (visual.kind === "aura") {
+        if (visual.image) images.push(visual.image);
+      } else if (visual.kind === "animation") {
+        images.push(...(Array.isArray(visual.auxiliaryImages) ? visual.auxiliaryImages : []));
+        if (visual.timeline && typeof visual.timeline.advance === "function") {
+          if (!visual.timeline.started) visual.timeline.start(now);
+          const frameIndex = visual.timeline.advance(now);
+          const frame = visual.frames?.[frameIndex];
+          if (frame) images.push(frame);
+        }
+      } else {
+        return false;
+      }
+
+      let drawn = false;
+      context.save();
+      context.translate(originX, originY);
+      for (const item of images) {
+        const path = item?.assetPath;
+        if (!path || !this.knownPaths.has(path)) continue;
+        let entry = this.cache.get(path);
+        if (!entry) {
+          this.loadPath(path);
+          continue;
+        }
+        if (!entry.loaded || entry.failed) continue;
+        const rect = calculateI41DestinationRect(
+          entry.image.naturalWidth,
+          entry.image.naturalHeight,
+          item.x,
+          item.y,
+          item.flags,
+          1
+        );
+        if (!rect) continue;
+        context.drawImage(
+          entry.image,
+          0, 0, entry.image.naturalWidth, entry.image.naturalHeight,
+          rect.x, rect.y, rect.width, rect.height
+        );
+        drawn = true;
+      }
+      context.restore();
+      return drawn;
+    }
+
     matchesPhase(layer, phase) {
       return (layer?.phase === undefined ? 0 : Number(layer.phase)) === phase;
     }
