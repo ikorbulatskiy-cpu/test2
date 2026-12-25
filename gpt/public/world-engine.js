@@ -1105,17 +1105,7 @@
     }
 
     const viewFlags = Number.isInteger(characterState.p) ? characterState.p : 0;
-    let constructorName = decoded.header.constructorString;
-    let constructorNameMarker = 0;
-    if (constructorName.startsWith("+")) {
-      constructorNameMarker = 2;
-      constructorName = constructorName.slice(1);
-    }
-    if (constructorName.startsWith("@")) {
-      constructorNameMarker = 1;
-      constructorName = constructorName.slice(1);
-    }
-    const roleCode = Number.isInteger(characterState.j) ? characterState.j : constructorNameMarker;
+    const roleCode = Number.isInteger(characterState.j) ? characterState.j : 0;
     const roleResource = roleCode === 1
       ? (characterState.k == null ? "file:///android_asset/default_crown" : String(characterState.k))
       : roleCode === 2
@@ -1169,9 +1159,8 @@
       kind: "character",
       constructorInteger: decoded.header.constructorInteger,
       constructorString: decoded.header.constructorString,
-      name: constructorName,
-      nameMarker: constructorNameMarker,
       xw1Value: Number(xw1Value),
+      w: characterState.n === true,
       scale: finite(scale) && number(scale) > 0 ? number(scale) : 1,
       groups,
       overlays,
