@@ -416,6 +416,28 @@ test("yw1.g generic numeric records preserve rf.a grouping and pl0 sign", () => 
   assert.deepEqual(record.pl0, { path: "53", a: 10, b: -20, c: 30 });
 });
 
+test("yw1.j special state builds the exact s/t arrays", () => {
+  const { decodeYw1SpecialState } = require("../public/world-engine.js");
+  assert.deepEqual(decodeYw1SpecialState(10, 20, 30), {
+    sourceMethod: "yw1.j",
+    s: [20, 10, 10, 20],
+    t: [2, 0, 2, 0],
+    v: 30
+  });
+  assert.deepEqual(decodeYw1SpecialState(-1, -1, -1), {
+    sourceMethod: "yw1.j",
+    s: [6447871, 16777215, 16777215, 6447871],
+    t: [2, 0, 2, 0],
+    v: 0
+  });
+  assert.deepEqual(decodeYw1SpecialState(-1, -1, -1, true), {
+    sourceMethod: "yw1.j",
+    s: [16711680, 16777215, 16777215, 16711680],
+    t: [2, 0, 2, 0],
+    v: 0
+  });
+});
+
 test("yw1.g decodes c/e extras and the -2 k tail using DEX static tables", () => {
   const decoded = decodeYw1GraphicBlock("header nickname 17 9 1 1 0 -2 end");
   assert.deepEqual(decoded.extraGraphics, [
