@@ -311,7 +311,10 @@
   const YW1_RF_G = Object.freeze([81,79,84,82,82,80,79,82,76,82,81,80,75,76,76,82,76,72,45,74,74,36,75,80,63,46,76,67,81,67,81,76,74,83,78,80,82,83,81,80,71,79,81,86,80,78,80,83,79,82,43]);
 
   function decodeYw1GraphicRecord(typeToken, values, plusPrefix = false) {
-    if (!Array.isArray(values) || values.length !== 3) {
+    if (!Array.isArray(values) || values.length < 3) {
+      throw new RangeError("Truncated yw1 graphic record: expected three pl0 values");
+    }
+    if (values.length > 3) {
       throw new TypeError("yw1 graphic record requires exactly three pl0 values");
     }
 
