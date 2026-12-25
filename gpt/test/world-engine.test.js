@@ -209,7 +209,9 @@ test("i41 asset manifest contains the researched 186 hb, five aura, and 133 smil
   assert.equal(GALAXY_ASSET_PATHS.filter(path => path.startsWith("hb/")).length, 186);
   assert.equal(GALAXY_ASSET_PATHS.filter(path => path.startsWith("aura/")).length, 5);
   assert.equal(GALAXY_ASSET_PATHS.filter(path => path.startsWith("smiles/")).length, 133);
-  assert.equal(GALAXY_ASSET_PATHS.length, 324);
+  assert.equal(GALAXY_ASSET_PATHS.length, 326);
+  assert.equal(GALAXY_ASSET_PATHS.includes("default_crown.webp"), true);
+  assert.equal(GALAXY_ASSET_PATHS.includes("default_star.webp"), true);
   assert.equal(GALAXY_ASSET_PATHS.includes("hb/100408_.webp"), true);
   assert.equal(GALAXY_ASSET_PATHS.includes("aura/0_5_.webp"), true);
   assert.equal(GALAXY_ASSET_PATHS.includes("smiles/smile_132.webp"), true);
@@ -258,6 +260,7 @@ test("browser client does not draw guessed renderLayers as original Galaxy chara
   assert.match(client, /original\.yw1/);
   assert.match(client, /original\.i/);
   assert.match(client, /original\.l/);
+  assert.match(client, /original/);
 });
 
 
@@ -478,4 +481,19 @@ test("xw1 builder requires a complete yw1.g block and assembles original c/e gro
   assert.equal(visual.rating, 0);
   assert.deepEqual(visual.groups.map(group => group.kind), ["e6", "e6"]);
   assert.throws(() => buildGalaxyCharacterVisual("header nickname 17 9 -1 @ a b c extra tail", 0, ""), /Incomplete original yw1.g data/);
+});
+
+
+test("xw1 builder adds star and smile overlays only when original p/j/m flags request them", () => {
+  const { buildGalaxyCharacterVisual } = require("../public/world-engine.js");
+  const description = "header +nickname 17 9 1 1 0 -2 end";
+  const visual = buildGalaxyCharacterVisual(description, 0, "", 1, { p: 80, m: 1001 });
+  assert.equal(visual.name, "nickname");
+  assert.equal(visual.nameMarker, 2);
+  assert.deepEqual(visual.overlays.map(item => item.kind), ["role", "emotion"]);
+  assert.equal(visual.overlays[0].image.resourcePath, "default_star");
+  assert.equal(visual.overlays[0].image.flags, 33);
+  assert.equal(visual.overlays[1].image.assetPath, "smiles/smile_01.webp");
+  assert.equal(visual.overlays[1].image.width, 24);
+  assert.equal(visual.overlays[1].image.height, 24);
 });
