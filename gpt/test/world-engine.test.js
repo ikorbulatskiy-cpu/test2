@@ -556,7 +556,7 @@ test("xw1 builder accepts a complete negative-count yw1.g block", () => {
   const visual = buildGalaxyCharacterVisual(description, 0, "");
   assert.equal(visual.kind, "character");
   assert.equal(visual.groups.length, 1);
-  assert.equal(visual.groups[1].groupId, 0);
+  assert.equal(visual.groups[0].groupId, 0);
   assert.throws(() => buildGalaxyCharacterVisual("header nickname 17 9 -1 @ a b c extra tail", 0, ""), /Incomplete original yw1.g data/);
 });
 
