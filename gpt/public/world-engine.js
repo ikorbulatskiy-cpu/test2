@@ -312,7 +312,7 @@
 
   function decodeYw1GraphicRecord(typeToken, values, plusPrefix = false) {
     if (!Array.isArray(values) || values.length < 3) {
-      throw new RangeError("Truncated yw1 graphic record: expected three pl0 values");
+      throw new RangeError("truncated yw1 graphic record: expected three pl0 values");
     }
     if (values.length > 3) {
       throw new TypeError("yw1 graphic record requires exactly three pl0 values");
