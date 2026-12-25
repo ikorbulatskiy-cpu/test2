@@ -536,7 +536,7 @@ test("OBJ_STATUS_SET updates either collection and OBJ_DEL_BY_TYPE removes only 
   const world = new WorldState();
   const adapter = new GalaxyCommandAdapter(world);
   adapter.apply("OBJ_ADD", ["1", "7", "extra", "10", "20"]);
-  assert.equal(adapter.apply("OBJ_STATUS_SET", ["1", "2", "open", "status"]).ok, true);
+  assert.equal(adapter.apply("OBJ_STATUS_SET", ["1", "open", "status"]).ok, true);
   assert.equal(world.auxiliaryObjects.get("1").status, "open status");
 
   world.setDefinition("object", "8", { id: "8" });
