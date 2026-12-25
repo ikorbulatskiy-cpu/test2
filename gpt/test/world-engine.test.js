@@ -3,6 +3,25 @@ const test = require("node:test");
 const assert = require("node:assert/strict");
 const { AnimationTimeline, WorldObject, WorldDefinition, CharacterVisualState, ViewScriptStore, WorldState, GalaxyCommandAdapter, SpriteAssetRegistry, decodeYw1GraphicRecord, decodeYw1GraphicBlock } = require("../public/world-engine.js");
 
+test("Galaxy appearance storage accepts only original yw1/xw1 fields", () => {
+  const { normalizeGalaxyAppearance } = require("../src/galaxy-appearance");
+  const source = {
+    yw1: "header raw description",
+    i: 1200,
+    l: "1;descriptor",
+    j: 2,
+    k: "file:///android_asset/default_star",
+    m: 1001,
+    p: 80,
+    n: false
+  };
+  assert.deepEqual(normalizeGalaxyAppearance(source), source);
+  assert.deepEqual(normalizeGalaxyAppearance(undefined), {});
+  assert.throws(() => normalizeGalaxyAppearance({ nickname: "invented" }), /Unknown Galaxy appearance field/);
+  assert.throws(() => normalizeGalaxyAppearance({ i: "1200" }), /Invalid Galaxy appearance integer field/);
+  assert.throws(() => normalizeGalaxyAppearance({ yw1: "x".repeat(65537) }), /Invalid Galaxy appearance string field/);
+});
+
 test("OBJ_ADD applies the researched coordinate transform and separates object collections", () => {
   const world = new WorldState();
   world.groupDefinitions.set("7", { id: "7" });
