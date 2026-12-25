@@ -606,3 +606,30 @@ test("OBJ_STATUS_SET updates either collection and OBJ_DEL_BY_TYPE removes only 
   assert.equal(world.auxiliaryObjects.has("1"), true);
   assert.equal(adapter.apply("OBJ_DEL", ["1"]).ok, false);
 });
+
+
+test("yw1.d and yw1.f groups use the helper's type-derived SparseArray keys", () => {
+  const decoded = decodeYw1GraphicBlock([
+    "header", "nickname", "17", "9", "-2",
+    "7", "10", "20", "30", "reserved-a",
+    "60", "4", "5", "6", "reserved-b",
+    "tail"
+  ]);
+  assert.deepEqual(decoded.gz1Groups.map(group => group.key), [5, 7]);
+  assert.deepEqual(decoded.gz1Groups.map(group => group.a[0].path), ["hb/7_", "hb/b5_"]);
+});
+
+test("yw1 type 53 and generic record branches remain opaque until their DEX branches are resolved", () => {
+  const decoded = decodeYw1GraphicBlock([
+    "header", "nickname", "17", "9", "-2",
+    "53", "7", "8", "9", "reserved-53",
+    "103", "1", "2", "3", "reserved-generic",
+    "tail"
+  ]);
+  assert.equal(decoded.records[0].sourceMethod, "unresolved");
+  assert.equal(decoded.records[0].opaque, true);
+  assert.equal(decoded.records[1].sourceMethod, "unresolved");
+  assert.equal(decoded.records[1].opaque, true);
+  assert.equal(decoded.gz1Groups.length, 0);
+  assert.equal(decoded.complete, false);
+});
