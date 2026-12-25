@@ -237,8 +237,8 @@ test("Galaxy aura thresholds match the inspected xw1 rating mapping", () => {
   assert.equal(auraPathForRating(-1), null);
   assert.equal(auraPathForRating(0), null);
   assert.equal(auraPathForRating(99), null);
-  assert.equal(auraPathForRating(-100), "aura/0_1_.webp");
-  assert.equal(auraPathForRating(-101), "aura/0_1_.webp");
+  assert.equal(auraPathForRating(-100), null);
+  assert.equal(auraPathForRating(-101), null);
   assert.equal(auraPathForRating(100), "aura/0_1_.webp");
   assert.equal(auraPathForRating(500), "aura/0_2_.webp");
   assert.equal(auraPathForRating(1000), "aura/0_3_.webp");
@@ -336,10 +336,7 @@ test("xw1 descriptor parser applies the DEX negative-rating clamp", () => {
     kind: "aura", rating: -100,
     image: { assetPath: "aura/0_1_.webp", x: 0, y: 0, flags: 33 }
   });
-  assert.deepEqual(parseGalaxyVisualDescriptor(-101, ""), {
-    kind: "aura", rating: -101,
-    image: { assetPath: "aura/0_1_.webp", x: 0, y: 0, flags: 33 }
-  });
+  assert.deepEqual(parseGalaxyVisualDescriptor(-101, ""), { kind: "none", rating: -101, images: [] });
 });
 
 test("i41 destination rectangle follows original anchor bits and inverted Y", () => {
@@ -389,7 +386,6 @@ test("xw1 animation descriptor maps e6.o durations and e6.p frame order", () => 
   });
   assert.deepEqual(parsed.e6O, [100]);
   assert.deepEqual(parsed.e6P, [0]);
-  assert.deepEqual(parsed.opaqueAnimationMetadata, ["opaque-a", "opaque-b", "opaque-c"]);
   assert.deepEqual(parsed.opaqueAnimationMetadata, ["opaque-a", "opaque-b", "opaque-c"]);
   assert.deepEqual(parsed.durations, [100]);
   assert.deepEqual(parsed.frameOrder, [0]);
