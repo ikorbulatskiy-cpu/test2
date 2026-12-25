@@ -264,7 +264,7 @@ The browser-side decoder now goes beyond the initial record loop:
 
 - Token 2 is the integer constructor argument for `yw1(int,String)` and is initially stored in `yw1.i`. Its final semantic is not assigned here; a later `le0.x` update overwrites `yw1.i` with the xw1 rating value.
 - Token 3 is parsed as an integer by `yw1.g`; it is retained as `validatedInteger` and is not treated as the rating field.
-- The constructor strips a leading `+` and then a leading `@` from the name, setting `yw1.j` to 2 or 1 respectively. The decoder preserves the normalized name and marker.
+- The constructor string is passed unchanged to `yw1.k`. The `+` marker is handled on graphic-record type tokens inside the signed record loop and changes `rf.a` grouping. The role code `yw1.j` is updated separately by `le0.d1`.
 - The sign of token 4 selects the branch: a negative value means repeated five-token graphic records; a non-negative value means the additional `yw1.c/e` definitions branch.
 - Record types 2–52 use `yw1.d`; 54–102 use `yw1.f`; remaining numeric types use `rf.a`. Generic `rf.a` resource paths include the underscore appended by the DEX StringBuilder. The second `pl0` integer is negated by the original helper.
 - The tail parser now reads the `rf.b(float)` integer-backed float, the hexadecimal `-2` marker, and the `yw1.j` or `yw1.k` state arrays. The `yw1.e` helper's two static offset arrays were extracted from the DEX fill-array-data payloads and are included verbatim in the port.
