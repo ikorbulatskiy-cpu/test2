@@ -28,7 +28,9 @@ function addWorldCharacter(data) {
       galaxyVisual = GPTWorldEngine.buildGalaxyCharacterVisual(
         original.yw1,
         Number.isInteger(original.i) ? original.i : undefined,
-        typeof original.l === "string" ? original.l : ""
+        typeof original.l === "string" ? original.l : "",
+        1,
+        original
       );
     } catch (error) {
       console.warn("Original Galaxy character data was not renderable:", error.message);
