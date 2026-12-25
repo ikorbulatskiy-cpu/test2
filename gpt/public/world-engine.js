@@ -150,6 +150,8 @@
       this.revision = 0;
     }
     addObject(object) {
+      this.primaryObjects.delete(object.id);
+      this.auxiliaryObjects.delete(object.id);
       const target = this.groupDefinitions.has(String(object.typeId))
         ? this.primaryObjects : this.auxiliaryObjects;
       target.set(object.id, object);
@@ -158,7 +160,9 @@
     }
     removeObject(id) {
       const key = String(id);
-      const removed = this.primaryObjects.delete(key) || this.auxiliaryObjects.delete(key);
+      const primaryRemoved = this.primaryObjects.delete(key);
+      const auxiliaryRemoved = this.auxiliaryObjects.delete(key);
+      const removed = primaryRemoved || auxiliaryRemoved;
       if (removed) this.revision++;
       return removed;
     }
