@@ -37,7 +37,7 @@ The companion `tb_galaxy_toolbar.xml` confirms the toolbar's planet title, onlin
 - `login_user_item.xml`: saved-character row containing an avatar ImageView, nickname TextView and trailing ImageView.
 - `login_adduser_item.xml`: add-character row with the same avatar/text structure and a different trailing image.
 - `ac_galaxy_register.xml`: registration WebView container (`GalaxyWebView`) with loader and browser-tip views.
-- In `ac_galaxy_login.xml`, the recovery input has maxLength 10 and password input type; in `ac_galaxy_login2.xml`, the recovery EditText also has maxLength 10. This is the XML maximum length, not evidence of the full server-side code validation rules.
+- In `ac_galaxy_login.xml`, the recovery input has maxLength 10 and password input type; in `ac_galaxy_login2.xml`, the recovery EditText also has maxLength 10. The native recovery handler additionally rejects codes shorter than 8 characters. This establishes the client-side 8–10 character range, not the full server-side validation rules.
 - Exact registration fields and transitions must be taken from the registration WebView code and its server contract, not inferred from the container XML.
 
 ## Chat row templates
