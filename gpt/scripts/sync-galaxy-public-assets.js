@@ -32,7 +32,7 @@ function sha256(buffer) {
 }
 
 async function download(item) {
-  const basename = path.basename(item.file).replace(/\\.webp$/i, "");
+  const basename = path.basename(item.file).replace(/\.webp$/i, "");
   const filename = basename + ".png";
   const relativePath = path.join(item.group, filename);
   const destination = path.join(outputRoot, relativePath);
@@ -88,7 +88,7 @@ async function main() {
     failed: failed.length,
     files: results
   };
-  fs.writeFileSync(reportPath, JSON.stringify(report, null, 2) + "\\n");
+  fs.writeFileSync(reportPath, JSON.stringify(report, null, 2) + "\n");
   console.log(`Galaxy public assets: ${successful.length}/${assets.length} downloaded.`);
   console.log("Report:", path.relative(root, reportPath));
   if (failed.length) {
