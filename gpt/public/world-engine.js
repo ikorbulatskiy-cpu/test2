@@ -439,6 +439,10 @@
       const plusPrefix = rawType.startsWith("+");
       const typeToken = plusPrefix ? rawType.slice(1) : rawType;
       const record = decodeYw1GraphicRecord(typeToken, tokens.slice(cursor + 1, cursor + 4), plusPrefix);
+      if (record.sourceMethod === "rf.a") {
+        record.resourcePath += "_";
+        record.pl0.path += "_";
+      }
       record.rawTokens = tokens.slice(cursor, cursor + 5);
       record.extraToken = tokens[cursor + 4];
       records.push(record);
