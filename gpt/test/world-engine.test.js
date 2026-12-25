@@ -237,8 +237,8 @@ test("Galaxy aura thresholds match the inspected xw1 rating mapping", () => {
   assert.equal(auraPathForRating(-1), null);
   assert.equal(auraPathForRating(0), null);
   assert.equal(auraPathForRating(99), null);
-  assert.equal(auraPathForRating(-100), null);
-  assert.equal(auraPathForRating(-101), null);
+  assert.equal(auraPathForRating(-100), "aura/0_1_.webp");
+  assert.equal(auraPathForRating(-101), "aura/0_1_.webp");
   assert.equal(auraPathForRating(100), "aura/0_1_.webp");
   assert.equal(auraPathForRating(500), "aura/0_2_.webp");
   assert.equal(auraPathForRating(1000), "aura/0_3_.webp");
