@@ -1,7 +1,7 @@
 "use strict";
 const test = require("node:test");
 const assert = require("node:assert/strict");
-const { AnimationTimeline, WorldObject, WorldState, GalaxyCommandAdapter } = require("../public/world-engine.js");
+const { AnimationTimeline, WorldObject, WorldDefinition, CharacterVisualState, ViewScriptStore, WorldState, GalaxyCommandAdapter } = require("../public/world-engine.js");
 
 test("OBJ_ADD applies the researched coordinate transform and separates object collections", () => {
   const world = new WorldState();
@@ -17,6 +17,36 @@ test("unknown commands are rejected rather than guessed", () => {
   const result = new GalaxyCommandAdapter(new WorldState()).apply("MAGIC_GIFT", []);
   assert.equal(result.ok, false);
   assert.equal(result.reason, "unsupported_or_unverified_command");
+});
+
+test("definition model preserves graphic groups, menus, and opaque variants", () => {
+  const definition = new WorldDefinition({
+    id: 8, name: "room-object", graphicGroups: [{ id: 1 }],
+    menus: [{ id: 2 }], userMenus: [{ id: 3 }], additional: ["opaque"],
+    variants: { "open": { raw: true } }
+  });
+  assert.equal(definition.name, "room-object");
+  assert.equal(definition.menus.length, 1);
+  assert.equal(definition.userMenus.length, 1);
+  assert.equal(definition.variants.get("open").raw, true);
+});
+
+test("view scripts attach opaque visual data to selected online characters", () => {
+  const world = new WorldState();
+  world.characters.set("1", new WorldObject({ id: "1" }));
+  world.characters.set("2", new WorldObject({ id: "2" }));
+  world.viewScripts.register({ id: "s1", graphicLayers: [{ raw: 1 }], instructions: ["aw..."], raw: { original: true } });
+  assert.equal(world.viewScripts.applyToCharacters("s1", ["1", "missing", "2"], world), 2);
+  assert.equal(world.characterVisuals.get("1").viewScript.id, "s1");
+  assert.equal(world.characterVisuals.get("2").viewScript.raw.original, true);
+});
+
+test("character visual state keeps aura and animation channels separate", () => {
+  const visual = new CharacterVisualState({ aura: "opaque-aura", emotion: "opaque-emotion", crownStar: "opaque-star", additionalAnimations: ["a"] });
+  assert.equal(visual.aura, "opaque-aura");
+  assert.equal(visual.emotion, "opaque-emotion");
+  assert.equal(visual.crownStar, "opaque-star");
+  assert.deepEqual(visual.additionalAnimations, ["a"]);
 });
 
 test("world snapshot hydration restores definitions and typed object collections", () => {
