@@ -134,11 +134,32 @@ async function loadChat() {
   } catch {}
 }
 function appendMessage(message) {
-  const row=document.createElement("div"); row.className="chat-line";
-  const name=document.createElement("strong"); name.textContent=message.nickname;
-  const text=document.createElement("span"); text.textContent=message.message;
-  row.append(name,text); $("#chatMessages").append(row);
-  $("#chatMessages").scrollTop=$("#chatMessages").scrollHeight;
+  const row=document.createElement("article");
+  const mine = String(message.character_id ?? "") === String(character?.id ?? "");
+  row.className = "chat-line" + (mine ? " is-mine" : "");
+  const head = document.createElement("div");
+  head.className = "chat-line-head";
+  const name = document.createElement("strong");
+  name.className = "chat-line-name";
+  name.textContent = message.nickname || "";
+  const time = document.createElement("time");
+  time.className = "chat-line-time";
+  const stamp = message.createdAt || message.created_at;
+  if (stamp) {
+    const date = new Date(stamp);
+    if (!Number.isNaN(date.getTime())) {
+      time.dateTime = date.toISOString();
+      time.textContent = date.toLocaleTimeString("ru-RU", {hour:"2-digit",minute:"2-digit"});
+    }
+  }
+  head.append(name);
+  if (time.textContent) head.append(time);
+  const bubble = document.createElement("div");
+  bubble.className = "chat-line-bubble";
+  bubble.textContent = message.message || "";
+  row.append(head,bubble);
+  $("#chatMessages").append(row);
+  $("#chatMessages").scrollTop = $("#chatMessages").scrollHeight;
 }
 $("#chatForm").addEventListener("submit",event=>{
   event.preventDefault(); const input=$("#chatInput"); const message=input.value.trim();
