@@ -341,6 +341,36 @@ test("xw1 descriptor parser applies the DEX negative-rating clamp", () => {
   });
 });
 
+test("i41 destination rectangle follows original anchor bits and inverted Y", () => {
+  const { calculateI41DestinationRect } = require("../public/world-engine.js");
+  assert.deepEqual(calculateI41DestinationRect(100, 80, 20, 30, 0), {
+    x: 20, y: -30, width: 100, height: 80, right: 120, bottom: 50
+  });
+  assert.deepEqual(calculateI41DestinationRect(100, 80, 20, 30, 33), {
+    x: -30, y: -110, width: 100, height: 80, right: 70, bottom: -30
+  });
+  assert.deepEqual(calculateI41DestinationRect(100, 80, 20, 30, 10, 2), {
+    x: -160, y: -140, width: 200, height: 160, right: 40, bottom: 20
+  });
+  assert.equal(calculateI41DestinationRect(0, 80, 20, 30, 0), null);
+});
+
+test("e6 timeline uses e6.o durations and e6.p frame order", () => {
+  const { GalaxyE6Timeline } = require("../public/world-engine.js");
+  const looping = new GalaxyE6Timeline({ e6R: 2, e6O: [100, 100, 100], e6P: [0, 1, 2] });
+  assert.equal(looping.start(0), 0);
+  assert.equal(looping.advance(100), 0);
+  assert.equal(looping.advance(101), 1);
+  assert.equal(looping.advance(202), 2);
+  assert.equal(looping.advance(303), 0);
+
+  const oneShot = new GalaxyE6Timeline({ e6R: 1, e6O: [100, 100, 100], e6P: [0, 1, 2] });
+  assert.equal(oneShot.start(0), 0);
+  assert.equal(oneShot.advance(101), 1);
+  assert.equal(oneShot.advance(202), -1);
+  assert.equal(oneShot.s, 2);
+});
+
 test("xw1 animation descriptor maps e6.o durations and e6.p frame order", () => {
   const { parseGalaxyVisualDescriptor } = require("../public/world-engine.js");
   const parsed = parseGalaxyVisualDescriptor(100, "2;7;1;hb/100408;1;2;33;100;0");
