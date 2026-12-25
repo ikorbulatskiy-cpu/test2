@@ -754,6 +754,76 @@
   }
 
   /*
+   * Port of the inspected e6 frame clock. e6.o is the duration array,
+   * e6.p is the frame-order array, e6.m is the timing index, and e6.n is
+   * the selected frame. Mode 1 stops at timing index 2; mode 2 continues.
+   */
+  class GalaxyE6Timeline {
+    constructor({ e6R, e6O, e6P }) {
+      this.r = Number(e6R);
+      this.o = Array.isArray(e6O) ? [...e6O] : null;
+      this.p = Array.isArray(e6P) ? [...e6P] : null;
+      this.m = 0;
+      this.n = -1;
+      this.q = 0;
+      this.s = 0;
+      this.started = false;
+    }
+    start(now = Date.now(), initialGz1State = null) {
+      if (initialGz1State && Number(initialGz1State.k) === 2) {
+        this.n = Number(initialGz1State.l);
+        this.s = 2;
+        this.started = true;
+        return this.n;
+      }
+      this.s = 1;
+      if (this.p === null && this.o !== null) {
+        this.p = this.o.map((_, index) => index);
+      }
+      if (!this.p || !this.o || this.p.length === 0 || this.o.length === 0) {
+        this.s = 2;
+        this.n = -1;
+        this.started = true;
+        return this.n;
+      }
+      if (this.p.length !== this.o.length) {
+        throw new RangeError("e6.o and e6.p lengths do not match");
+      }
+      this.m = 0;
+      this.n = this.p[0];
+      this.q = Number(now);
+      this.started = true;
+      return this.n;
+    }
+    advance(now = Date.now()) {
+      if (this.s !== 1) return this.n;
+      const timestamp = Number(now);
+      if (!Number.isFinite(timestamp) || !this.p || !this.o || this.p.length === 0) {
+        this.s = 2;
+        this.n = -1;
+        return this.n;
+      }
+      const duration = this.o[this.m];
+      if (!Number.isFinite(duration)) throw new RangeError("Invalid e6.o duration");
+      if (timestamp <= this.q + duration) return this.n;
+
+      this.m = (this.m + 1) % this.p.length;
+      if (this.m === 2 && this.r === 1) {
+        this.n = -1;
+        this.s = 2;
+        return this.n;
+      }
+      this.n = this.p[this.m];
+      if (this.o[this.m] <= 0) {
+        this.s = 2;
+        return this.n;
+      }
+      this.q = timestamp;
+      return this.n;
+    }
+  }
+
+  /*
    * Port of the descriptor branches in xw1.r(int, String).
    * Unknown resource paths remain opaque and are never fetched outside the
    * APK's inspected resource allow-list.
