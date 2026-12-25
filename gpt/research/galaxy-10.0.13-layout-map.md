@@ -3,7 +3,7 @@
 Source APK: `ru.mobstudio.andgalaxy`, version 10.0.13, versionCode 10001300.
 APK SHA-256: `53a80494b52103f4816059125955e372f145d19a0a467707e3803a92d3de92a1`.
 
-This document records only structures confirmed in the decoded APK resources and the existing reverse-engineering notes. It is not a claim that the browser implementation is already pixel-identical.
+This document records only structures confirmed in the decoded APK resources and reverse-engineering notes. It is not a claim that the browser implementation is already pixel-identical.
 
 ## Main planet screen: `res/layout/ac_galaxy_full.xml`
 
@@ -11,30 +11,33 @@ Root: `androidx.constraintlayout.widget.ConstraintLayout`.
 
 Confirmed hierarchy and resource IDs:
 - Top region: View `2131296280`.
-- Planet icon: ImageView `2131296270`.
-- Planet title: TextView `2131296278` (identified in toolbar layout as `ab_planet_name`).
-- Online count: TextView `2131296281` (identified as `ab_user_number_online`).
-- Online label: TextView `2131296282`.
-- Top-right controls: ImageViews `2131296279`, `2131296277`.
+- Left toolbar navigation: ImageView `2131296270`, drawable `ab_back`.
+- Planet title: TextView `2131296278` (`ab_planet_name`).
+- Online count: TextView `2131296281` (`ab_user_number`).
+- Online label: TextView `2131296282` (`ab_user_number_online`).
+- Top-right controls: ImageViews `2131296279` (`rocket`) and `2131296277` (`ab_menu_kebab`).
 - Main content container: FrameLayout `2131296890`.
 - Planet/chat coordinator: `androidx.coordinatorlayout.widget.CoordinatorLayout` ID `2131296893`.
 - Message composer: LinearLayout ID `2131296428`.
-- Composer contains ImageViews `2131296993`, `2131296936`, `2131296971`, `2131296323`, and the custom `ru.mobstudio.andgalaxy.views.GalaxyEditText` ID `2131296661`.
+- Composer order: `smile_button` `2131296993`, `reply_icon` `2131296936`, custom `GalaxyEditText` `2131296661`, `send_button` `2131296971`, `action_action` `2131296323`.
 - Additional in-room action controls and overlays are separate children of the root; preserve their original visibility states and IDs when implementing them. Do not replace them with guessed buttons.
 
-The companion `tb_galaxy_toolbar.xml` confirms the toolbar's planet icon, planet title, online count/label and two image controls.
+The companion `tb_galaxy_toolbar.xml` confirms the toolbar's planet title, online count/label and two image controls.
 
 ## Planet rendering
 
 - `fr_planet.xml` is the dedicated planet view fragment/container.
-- The APK research identifies the custom `PlanetView` renderer and `ChatView`; the web renderer must consume the decoded object/graphic data rather than invent room scenery.
+- The APK research identifies the custom `PlanetView` renderer and `ChatView`; the web renderer must consume decoded object/graphic data rather than invent room scenery.
 - Room contents are server-fed. An empty or unavailable scene must remain empty instead of receiving placeholder furniture or characters.
 
 ## Login and registration
 
-- `ac_galaxy_login.xml`: character/login selection screen.
-- `ac_galaxy_login2.xml`: alternate saved-character/recovery layout.
-- `ac_galaxy_register.xml`: registration WebView container.
+- `ac_galaxy_login.xml`: character/login selection screen with an empty-state group, saved-character list, and a recovery-code panel.
+- `ac_galaxy_login2.xml`: alternate saved-character screen with a RecyclerView, empty-state view, and a separate recovery-code input panel.
+- `login_user_item.xml`: saved-character row containing an avatar ImageView, nickname TextView and trailing ImageView.
+- `login_adduser_item.xml`: add-character row with the same avatar/text structure and a different trailing image.
+- `ac_galaxy_register.xml`: registration WebView container (`GalaxyWebView`) with loader and browser-tip views.
+- In `ac_galaxy_login.xml`, the recovery input has maxLength 10 and password input type; in `ac_galaxy_login2.xml`, the recovery EditText also has maxLength 10. This is the XML maximum length, not evidence of the full server-side code validation rules.
 - Exact registration fields and transitions must be taken from the registration WebView code and its server contract, not inferred from the container XML.
 
 ## Chat row templates
@@ -50,6 +53,8 @@ The companion `tb_galaxy_toolbar.xml` confirms the toolbar's planet icon, planet
 
 - `profile_layout.xml`: compact profile layout.
 - `ad_nav_item_profile.xml` and `nav_menu.xml`: expanded navigation/profile structure.
+- `ad_nav_item_common.xml`: common navigation row template. It contains a 32dp icon ImageView, a text label and a badge TextView.
+- `ad_nav_item_bottom.xml`: alternate bottom navigation row template containing a text label.
 - `emoticons_grid.xml`, `fr_emoticons.xml`: emoticon picker.
 - `theme_pick_bottom_sheet.xml`, `theme_pick_bottom_sheet2.xml`, `theme_pick_item.xml`, `theme_pick_auto_item.xml`: theme selection layouts.
 - `menu_item_chat.xml`: chat menu item.
@@ -62,7 +67,6 @@ The companion `tb_galaxy_toolbar.xml` confirms the toolbar's planet icon, planet
 4. Implement a behavior only when confirmed by decoded resources, code paths, or observed protocol.
 5. Keep the existing browser/server/database infrastructure; adapt its rendering and UI to this evidence rather than replacing backend/auth/storage.
 6. This map is a source-of-truth checklist, not a substitute for the remaining DEX and resource-ID analysis.
-
 
 ## Verified drawable and view-ID mapping
 
@@ -79,7 +83,7 @@ The resource table `resources.arsc` resolves the main-screen references as follo
 | `2131296971` (`send_button`) | `2131231083` | `mid_send` | Fourth composer control, send |
 | `2131296323` (`action_action`) | `2131231080` | `mid_action` | Fifth composer control, action |
 
-The six referenced vector drawables were decoded from the APK's binary XML. The repository SVGs for `ab_back`, `rocket`, `ab_menu_kebab`, `mid_action`, `mid_cancel_mention`, `mid_emo`, and `mid_send` were checked against their original vector path data; the icon geometry matches. The original rocket drawable uses `#202020`, unlike the white toolbar icons.
+The referenced vector drawables were decoded from the APK's binary XML. The rocket drawable uses `#202020`, unlike the white toolbar icons.
 
 The main layout encodes a 56dp top row and composer icon slots of 48dp wide by 56dp high. Composer order is emoticons, cancel-mention, text input, send, action. The browser CSS currently uses a 56px toolbar row and 48px composer controls; this is a density-independent browser approximation, not proof of device-density pixel equivalence.
 
@@ -91,17 +95,23 @@ The default APK string resources resolve:
 
 Do not infer click behavior from drawable names. The rocket control's event handler still needs to be traced through the DEX before implementing its action.
 
+## Bottom navigation: exact static structure
 
-## Remaining main-screen children confirmed in `ac_galaxy_full.xml`
+The `ac_galaxy_full.xml` root contains `bot_nav` (`2131296400`), a 68dp-high bottom container anchored to the bottom edge. It has five equal-width child slots:
+- `bot_nav_item1` through `bot_nav_item5`: IDs `2131296402`, `2131296407`, `2131296412`, `2131296417`, `2131296422`.
+- Each slot contains an ImageView of 24dp square and a TextView. The first pair is `2131296405` / `2131296406`; subsequent pairs are `2131296410` / `2131296411`, `2131296415` / `2131296416`, `2131296420` / `2131296421`, `2131296425` / `2131296426`.
+- Labels are empty in the layout XML and icons have no static drawable assigned there.
+- Each slot also has a badge panel and badge TextView. The sample text `99` is marked INVISIBLE by default and must not be shown as live data.
+- `ad_nav_item_common.xml` independently confirms the runtime row pattern: 32dp icon, label, badge. This is a separate navigation-menu row template, not proof of the five bottom-slot labels.
+- The actual five bottom-slot icon resources, labels, data source and click handlers remain unresolved. Do not fill the slots with guessed icons or labels.
 
-The main root also contains these elements, which are not represented in the current browser HTML yet:
+## Emoticon picker: exact static structure
 
-- `bot_nav` (`2131296400`): bottom navigation container, declared height 68dp.
-- `bot_nav_item1` through `bot_nav_item5` (`2131296402`, `2131296407`, `2131296412`, `2131296417`, `2131296422`): five equal navigation slots.
-- Their icon ImageViews are `2131296405`, `2131296410`, `2131296415`, `2131296420`, `2131296425`; each is declared 24dp square. Their TextViews are `2131296406`, `2131296411`, `2131296416`, `2131296421`, `2131296426`; the XML text values are empty.
-- Badge labels use IDs `2131296403`, `2131296408`, `2131296413`, `2131296418`, `2131296423`. Several default to `99`, but their visibility is INVISIBLE in the XML. Do not display those sample values.
-- The five navigation icons and labels are not assigned drawable/text values in this layout XML. Their runtime population and click behavior must be traced in DEX before adding content or actions.
-- `panel_smile` (`2131296894`) and `emoticons_grid` (`2131296582`) are present as a hidden picker container and grid. The picker should not be fabricated from a generic emoji list; inspect its adapter/data source first.
-- The layout also contains the planet action overlay (`action_home_left`, `action_home_right`, `action_info`, `action_left_element`, `action_right_element`), movement controls (`action_move`, `action_move_cancel`) and a move-info panel. Their initial visibility and data binding must be preserved; no click behavior is inferred from their labels alone.
+- `panel_smile` (`2131296894`) is a FrameLayout initially GONE.
+- Its child `emoticons_grid` (`2131296582`) is a six-column GridView with spacing and padding defined in XML.
+- `fr_emoticons.xml` also contains a six-column GridView; `emoticons_grid.xml` defines the item/grid container.
+- The picker must use the original adapter/data and original smile resources. A generic Unicode emoji picker is not equivalent.
 
-This section records a known gap in the current web screen. The missing navigation and picker are intentionally not populated with guessed labels, icons, or menu actions.
+## Known implementation gaps
+
+The current browser page does not yet reproduce the original five-slot bottom navigation, native login selection layouts, original navigation drawer rows, or the native emoticon picker. The static XML structure is now mapped, but runtime content and event behavior still need to be traced from the correct Galaxy 10.0.13 DEX. No labels, icons, tabs or actions have been invented to fill these gaps.
