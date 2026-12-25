@@ -55,8 +55,10 @@
         <strong id="ab_planet_name">Планета</strong>
         <span class="online-indicator"><i aria-hidden="true"></i><b id="ab_user_number_online">1</b><span>онлайн</span></span>
       </div>
-      <button id="ab_planet_menu" class="toolbar-button" type="button" aria-label="Меню планеты"><img src="/assets/galaxy/ab-menu-kebab.svg" alt=""></button>
-      <div id="planetMenu" class="planet-menu hidden"><button id="logout" type="button">Выход</button></div>
+      <div class="toolbar-actions">
+        <button id="ab_planet_rocket" class="toolbar-button" type="button" aria-label="Действие"><img src="/assets/galaxy/rocket.svg" alt=""></button>
+        <button id="ab_planet_menu" class="toolbar-button" type="button" aria-label="Меню"><img src="/assets/galaxy/ab-menu-kebab.svg" alt=""></button>
+      </div>
     </header>
 
     <section id="panel_chat" class="chat-panel" data-layout="fr_chat_list" aria-label="Чат планеты">
@@ -67,9 +69,11 @@
       <canvas id="world"></canvas>
     </section>
     <form id="bottom_line" class="chat-form" data-layout="chat_input" autocomplete="off">
-      <button id="smileButton" type="button" aria-label="Смайлы"><img src="/assets/galaxy/chat/smile@2x.png" alt=""></button>
+      <button id="mid_action" class="composer-icon" type="button" aria-label="Действие"><img src="/assets/galaxy/mid_action.svg" alt=""></button>
+      <button id="mid_cancel_mention" class="composer-icon" type="button" aria-label="Отменить упоминание"><img src="/assets/galaxy/mid_cancel_mention.svg" alt=""></button>
       <input id="chatInput" maxlength="300" placeholder="Текст сообщения" autocomplete="off" aria-label="Текст сообщения">
-      <button type="submit" aria-label="Отправить"><img src="/assets/galaxy/chat/send@2x.png" alt=""></button>
+      <button id="smileButton" class="composer-icon" type="button" aria-label="Эмоции"><img src="/assets/galaxy/mid_emo.svg" alt=""></button>
+      <button id="mid_send" class="composer-icon" type="submit" aria-label="Отправить"><img src="/assets/galaxy/mid_send.svg" alt=""></button>
     </form>
     <div id="reconnecting_panel" class="reconnecting-panel hidden" role="status">
       <span class="reconnecting-spinner" aria-hidden="true"></span>
