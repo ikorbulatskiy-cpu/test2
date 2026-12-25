@@ -10,8 +10,9 @@ const canvas = $("#world"), ctx = canvas.getContext("2d");
 const WORLD = { width: 1800, height: 1100 };
 const gameWorld = new GPTWorldEngine.WorldState();
 const galaxyCommands = new GPTWorldEngine.GalaxyCommandAdapter(gameWorld);
-const planetRenderer = new GPTWorldEngine.PlanetRenderer(ctx, (_context, player, _layers, phase) => {
-  if (phase === 0) drawPlayer(player, String(player.id) === String(character?.id));
+const planetRenderer = new GPTWorldEngine.PlanetRenderer(ctx, (_context, object, _layers, phase) => {
+  if (phase !== 0 || !gameWorld.characters.has(String(object.id))) return;
+  drawPlayer(object, String(object.id) === String(character?.id));
 });
 function addWorldCharacter(data) {
   const player = new GPTWorldEngine.WorldObject({ id: data.id, x: data.x, y: data.y, layers: [] });
