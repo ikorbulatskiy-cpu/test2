@@ -151,6 +151,16 @@ test("object states switch only when a state exists", () => {
   assert.deepEqual(object.getActiveLayers(), ["door-open"]);
 });
 
+test("OBJ_OWNER_SET updates the primary object's original owner field", () => {
+  const world = new WorldState();
+  const adapter = new GalaxyCommandAdapter(world);
+  world.setDefinition("object", "3", { id: "3" });
+  adapter.apply("OBJ_ADD", ["2", "3", "1", "5", "6"]);
+  assert.equal(adapter.apply("OBJ_OWNER_SET", ["2", "9"]).ok, true);
+  assert.equal(world.primaryObjects.get("2").ownerId, 9);
+  assert.equal(adapter.apply("OBJ_OWNER_SET", ["missing", "9"]).ok, false);
+});
+
 test("object movement and deletion update the world", () => {
   const world = new WorldState();
   const adapter = new GalaxyCommandAdapter(world);
