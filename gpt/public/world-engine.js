@@ -353,7 +353,8 @@
     try { characterId = parseGalaxyInteger(tokens[2], "character id"); } catch {}
     const headerValue = parseGalaxyInteger(tokens[3], "header value");
     const signedCount = parseGalaxyInteger(tokens[4], "graphic record count");
-    const magnitude = signedCount === -2147483648 ? -2147483648 : Math.abs(signedCount);\n    const recordCount = Math.max(0, magnitude);
+    const magnitude = signedCount === -2147483648 ? -2147483648 : Math.abs(signedCount);
+    const recordCount = Math.max(0, magnitude);
     const requiredLength = 5 + recordCount * 4;
     if (!Number.isSafeInteger(requiredLength) || tokens.length < requiredLength) {
       throw new RangeError("yw1 graphic block is truncated");
