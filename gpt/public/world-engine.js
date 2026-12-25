@@ -282,6 +282,99 @@
   }
 
   /*
+   * Strict partial decoder for the original yw1.g graphic-record block.
+   * The DEX confirms four tokens per record and the d/f helper ranges.
+   * Unknown record kinds remain opaque; the unparsed tail is retained.
+   */
+  function parseGalaxyInteger(value, field) {
+    const text = String(value ?? "");
+    if (!/^[+-]?\\d+$/.test(text)) throw new TypeError("Invalid Galaxy integer: " + field);
+    const parsed = Number(text);
+    if (!Number.isSafeInteger(parsed)) throw new RangeError("Galaxy integer out of range: " + field);
+    return parsed;
+  }
+
+  function decodeYw1GraphicRecord(typeCode, values, plusPrefix = false) {
+    const type = parseGalaxyInteger(typeCode, "record type");
+    if (!Array.isArray(values) || values.length !== 3) {
+      throw new TypeError("yw1 graphic record requires exactly three pl0 values");
+    }
+    const a = parseGalaxyInteger(values[0], "pl0.a");
+    const b = parseGalaxyInteger(values[1], "pl0.b");
+    const c = parseGalaxyInteger(values[2], "pl0.c");
+
+    if (type >= 2 && type <= 52) {
+      const resourceId = type - 2;
+      return {
+        sourceMethod: "yw1.d",
+        typeCode: type,
+        plusPrefix: Boolean(plusPrefix),
+        resourcePath: "hb/b" + resourceId + "_",
+        pl0: { path: "hb/b" + resourceId + "_", a, b, c },
+        rawValues: [...values]
+      };
+    }
+    if (type >= 54 && type <= 102) {
+      const resourceId = type - 53;
+      return {
+        sourceMethod: "yw1.f",
+        typeCode: type,
+        plusPrefix: Boolean(plusPrefix),
+        resourcePath: "hb/" + resourceId + "_",
+        pl0: { path: "hb/" + resourceId + "_", a, b: -b, c },
+        rawValues: [...values]
+      };
+    }
+    return {
+      sourceMethod: null,
+      typeCode: type,
+      plusPrefix: Boolean(plusPrefix),
+      resourcePath: null,
+      pl0: null,
+      rawValues: [...values],
+      opaque: true
+    };
+  }
+
+  function decodeYw1GraphicBlock(input) {
+    const tokens = Array.isArray(input)
+      ? input.map(value => String(value))
+      : String(input ?? "").trim().split(/\\s+/);
+    if (tokens.length < 5 || !tokens[0] || !tokens[1]) {
+      throw new TypeError("yw1 graphic block header is incomplete");
+    }
+
+    let characterId = -1;
+    try { characterId = parseGalaxyInteger(tokens[2], "character id"); } catch {}
+    const headerValue = parseGalaxyInteger(tokens[3], "header value");
+    const signedCount = parseGalaxyInteger(tokens[4], "graphic record count");
+    const recordCount = Math.abs(signedCount);
+    const requiredLength = 5 + recordCount * 4;
+    if (!Number.isSafeInteger(requiredLength) || tokens.length < requiredLength) {
+      throw new RangeError("yw1 graphic block is truncated");
+    }
+
+    const records = [];
+    let cursor = 5;
+    for (let index = 0; index < recordCount; index++) {
+      const rawType = tokens[cursor];
+      const plusPrefix = rawType.startsWith("+");
+      const typeToken = plusPrefix ? rawType.slice(1) : rawType;
+      const typeCode = parseGalaxyInteger(typeToken, "graphic record type");
+      records.push(decodeYw1GraphicRecord(typeCode, tokens.slice(cursor + 1, cursor + 4), plusPrefix));
+      cursor += 4;
+    }
+
+    return {
+      header: { h: tokens[0], name: tokens[1], characterId, value: headerValue, signedRecordCount: signedCount },
+      records,
+      tailTokens: tokens.slice(cursor),
+      tailParsed: false,
+      complete: false
+    };
+  }
+
+  /*
    * Browser asset loader for the normalized layer DTO used by this project.
    * It does not interpret the original pl0 numeric fields; an importer must
    * decode those into local x/y/width/height values before rendering.
@@ -435,5 +528,5 @@
     }
   }
 
-  return { AnimationTimeline, WorldObject, WorldDefinition, CharacterVisualState, ViewScriptStore, WorldState, GalaxyCommandAdapter, SpriteAssetRegistry, PlanetRenderer, GALAXY_ASSET_PATHS, auraPathForRating };
+  return { AnimationTimeline, WorldObject, WorldDefinition, CharacterVisualState, ViewScriptStore, WorldState, GalaxyCommandAdapter, SpriteAssetRegistry, PlanetRenderer, GALAXY_ASSET_PATHS, auraPathForRating, decodeYw1GraphicRecord, decodeYw1GraphicBlock };
 });
