@@ -12,7 +12,7 @@
   --galaxy-muted:#979aa0;
   --galaxy-accent:#ddee73;
   --galaxy-send:#58ba56;
-  --galaxy-separator:#1affffff;
+  --galaxy-separator:rgba(255,255,255,.10);
   font-family:Roboto,"Roboto-Regular",Arial,sans-serif;
   color:var(--galaxy-text);
   background:var(--galaxy-main);
@@ -61,7 +61,7 @@ label{display:block;color:var(--galaxy-text);font-size:14px}
 .logout-button{font-size:12px;color:#8affffff}
 .planet-name{min-width:0;display:flex;align-items:center;justify-content:center;gap:12px;font-size:16px}
 .planet-name strong{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:600;color:#fff}
-.online-indicator{display:inline-flex;align-items:center;gap:5px;color:#8affffff;font-size:12px;font-weight:400}
+.online-indicator{display:inline-flex;align-items:center;gap:5px;color:rgba(255,255,255,.54);font-size:12px;font-weight:400}
 .online-indicator i{width:6px;height:6px;border-radius:50%;background:var(--galaxy-send)}
 .online-indicator b{font-weight:400}
 .chat-panel{flex:0 0 34%;min-height:110px;max-height:42%;display:flex;flex-direction:column;overflow:hidden;background:var(--galaxy-main);border-bottom:1px solid var(--galaxy-separator)}
@@ -87,7 +87,7 @@ label{display:block;color:var(--galaxy-text);font-size:14px}
 dialog{width:min(calc(100% - 28px),360px);border:1px solid #ffffff35;border-radius:3px;background:var(--galaxy-body);color:#fff;padding:20px;box-shadow:0 12px 40px #0008}
 dialog::backdrop{background:#0009}
 dialog h2{margin:0 0 10px;font-size:20px}
-dialog p{color:#c4ffffff;line-height:1.45}
+dialog p{color:rgba(255,255,255,.77);line-height:1.45}
 dialog code{display:block;padding:13px;background:var(--galaxy-main);text-align:center;font-size:20px;letter-spacing:2px;overflow-wrap:anywhere}
 @media(min-width:760px){.chat-panel{flex-basis:32%;max-height:38%}.game-shell{height:100dvh}}
 @media(max-height:560px){.auth-shell{align-items:flex-start}.chat-panel{flex-basis:30%;min-height:90px}.topbar{height:48px;min-height:48px}}
