@@ -386,16 +386,23 @@
     return { sourceMethod: "yw1.e", resourcePath: path, pl0: { path, a: 0, b: firstOffset + secondOffset, c: 33 } };
   }
 
-  function decodeYw1SpecialState(first, second, third) {
-    let side = second;
-    let color;
+  function decodeYw1SpecialState(first, second, third, flag = false) {
     if (first === -1 && second === -1 && third === -1) {
-      color = 6447871;
-      side = color;
-    } else {
-      color = 16777215;
+      const leadingColor = flag ? 16711680 : 6447871;
+      const trailingColor = 16777215;
+      return {
+        sourceMethod: "yw1.j",
+        s: [leadingColor, trailingColor, trailingColor, leadingColor],
+        t: [2, 0, 2, 0],
+        v: 0
+      };
     }
-    return { sourceMethod: "yw1.j", s: [side, color, color, side], t: [0, 50, 0, 50], v: 0 };
+    return {
+      sourceMethod: "yw1.j",
+      s: [second, first, first, second],
+      t: [2, 0, 2, 0],
+      v: third
+    };
   }
 
   /*
