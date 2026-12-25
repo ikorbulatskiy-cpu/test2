@@ -20,6 +20,12 @@
 })(typeof globalThis !== "undefined" ? globalThis : this, function () {
   const finite = value => value !== null && value !== undefined && String(value).trim() !== "" && Number.isFinite(Number(value));
   const number = value => Number(value);
+  const integer = value => {
+    const text = String(value ?? "").trim();
+    if (!/^[+-]?\\d+$/.test(text)) return null;
+    const parsed = Number(text);
+    return Number.isInteger(parsed) && parsed >= -2147483648 && parsed <= 2147483647 ? parsed : null;
+  };
 
   class AnimationTimeline {
     constructor({ frames = [], durations = [], order = [], loop = true, finalFrame = null } = {}) {
