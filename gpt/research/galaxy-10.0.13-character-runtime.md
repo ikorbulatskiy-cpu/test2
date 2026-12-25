@@ -336,3 +336,16 @@ The original `le0.x(String)` dispatcher was traced through its command switch an
 - `OBJ_STATUS_SET <id> <count> <tokens...>`: integer ID and integer count; the original handler joins tokens from index 2 while the token index is less than `2*count`, then calls `le0.t0(id,status)`. The browser adapter now follows this token-count rule.
 
 The adapter and tests were updated to use these exact layouts. Untraced command layouts remain unsupported.
+
+
+### `OBJ_ADD` exact fields
+
+The original `le0.F(String,String)` method splits its first string on whitespace and reads five fields:
+
+1. object ID (integer), passed to `rf.<init>(int)`;
+2. object type ID (integer), stored in `l11.h`;
+3. owner ID (integer), stored in `l11.i`;
+4. x (float), passed to `rf.b(float)`, which multiplies by 2;
+5. y (float), negated and multiplied by 2 before storage in `rf.c`.
+
+The method's second string argument is stored in `l11.k`. The browser adapter now preserves the owner ID separately and accepts that second string as its optional trailing argument; it no longer treats field 3 as arbitrary text.
