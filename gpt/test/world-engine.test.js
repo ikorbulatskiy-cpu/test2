@@ -522,7 +522,7 @@ test("yw1.j special state builds the exact s/t arrays", () => {
 });
 
 test("yw1.g decodes c/e extras and the -2 k tail using DEX static tables", () => {
-  const decoded = decodeYw1GraphicBlock("header nickname 17 9 1 1 0 -2 end");
+  const decoded = decodeYw1GraphicBlock("header nickname 17 9 -1 54 4 5 6 reserved 0 -2 end");
   assert.deepEqual(decoded.extraGraphics, [
     { sourceMethod: "yw1.c", resourcePath: "hb/b1_", pl0: { path: "hb/b1_", a: 0, b: 0, c: 33 } },
     { sourceMethod: "yw1.e", resourcePath: "hb/1_", pl0: { path: "hb/1_", a: 0, b: 74, c: 33 } }
@@ -553,7 +553,7 @@ test("yw1.g records assemble into SparseArray-ordered gz1 groups", () => {
 
 test("xw1 builder refuses c/e extras until their SparseArray keys are reconstructed", () => {
   const { buildGalaxyCharacterVisual } = require("../public/world-engine.js");
-  const description = "header nickname 17 9 1 1 0 -2 end";
+  const description = "header nickname 17 9 -1 54 4 5 6 reserved 0 -2 end";
   assert.throws(
     () => buildGalaxyCharacterVisual(description, 0, ""),
     /Incomplete original yw1.g data: yw1.c\/yw1.e SparseArray group keys are unresolved/
@@ -564,7 +564,7 @@ test("xw1 builder refuses c/e extras until their SparseArray keys are reconstruc
 
 test("xw1 builder adds star and smile overlays only when original p/j/m flags request them", () => {
   const { buildGalaxyCharacterVisual } = require("../public/world-engine.js");
-  const description = "header nickname 17 9 1 1 0 -2 end";
+  const description = "header nickname 17 9 -1 54 4 5 6 reserved 0 -2 end";
   const visual = buildGalaxyCharacterVisual(description, 0, "", 1, { p: 80, j: 2, m: 1001 });
   assert.equal(visual.constructorString, "nickname");
   assert.deepEqual(visual.overlays.map(item => item.kind), ["role", "emotion"]);
@@ -579,9 +579,9 @@ test("xw1 builder adds star and smile overlays only when original p/j/m flags re
 
 test("xw1 uses the yw1 constructor marker unless le0.d1 overrides it", () => {
   const { buildGalaxyCharacterVisual } = require("../public/world-engine.js");
-  const star = buildGalaxyCharacterVisual("header +nickname 17 9 1 1 0 -2 end", 0, "", 1, { p: 16 });
-  const crown = buildGalaxyCharacterVisual("header @nickname 18 9 1 1 0 -2 end", 0, "", 1, { p: 16 });
-  const override = buildGalaxyCharacterVisual("header +nickname 17 9 1 1 0 -2 end", 0, "", 1, { p: 16, j: 1 });
+  const star = buildGalaxyCharacterVisual("header +nickname 17 9 -1 54 4 5 6 reserved 0 -2 end", 0, "", 1, { p: 16 });
+  const crown = buildGalaxyCharacterVisual("header @nickname 18 9 -1 54 4 5 6 reserved 0 -2 end", 0, "", 1, { p: 16 });
+  const override = buildGalaxyCharacterVisual("header +nickname 17 9 -1 54 4 5 6 reserved 0 -2 end", 0, "", 1, { p: 16, j: 1 });
   assert.equal(star.name, "nickname");
   assert.equal(star.nameMarker, 2);
   assert.equal(star.overlays[0].image.resourcePath, "file:///android_asset/default_star");
