@@ -167,8 +167,10 @@ function appendMessage(message) {
   if (messageId) row.dataset.messageId = messageId;
   const mine = String(message.character_id ?? "") === String(character?.id ?? "");
   row.className = "chat-line" + (mine ? " is-mine" : "");
+  row.dataset.layout = mine ? "chat_mymessageview" : "chat_messageview";
   const head = document.createElement("div");
   head.className = "chat-line-head";
+  head.dataset.layout = mine ? "chat_mymessageview_header" : "chat_messageview_header";
   const name = document.createElement("strong");
   name.className = "chat-line-name";
   name.textContent = message.nickname || "";
@@ -191,6 +193,7 @@ function appendMessage(message) {
   avatar.loading = "lazy";
   const bubble = document.createElement("div");
   bubble.className = "chat-line-bubble";
+  bubble.dataset.drawable = mine ? "chat_mine_bubble" : "chat_other_bubble";
   bubble.textContent = message.message || "";
   const content = document.createElement("div");
   content.className = "chat-content";
