@@ -15,7 +15,6 @@ const planetRenderer = new GPTWorldEngine.PlanetRenderer(ctx, (context, object, 
   if (gameWorld.characters.has(String(object.id))) {
     const characterLayers = visual?.baseLayers?.length ? visual.baseLayers : object.appearance?.renderLayers;
     if (Array.isArray(characterLayers) && characterLayers.length) spriteAssets.drawLayers(context, characterLayers, object, phase);
-    else if (phase === 0) drawPlayer(object, String(object.id) === String(character?.id));
     return;
   }
   spriteAssets.drawLayers(context, layers, object, phase);
@@ -30,7 +29,6 @@ function addWorldCharacter(data) {
   players.set(String(data.id), player);
   return player;
 }
-const COLORS = ["#f1c7a5","#d99b73","#a96845","#75452f"];
 
 function setTab(tab) {
   document.querySelectorAll(".tab").forEach(button => button.classList.toggle("active", button.dataset.tab === tab));
@@ -69,7 +67,7 @@ createForm.addEventListener("submit", async event => {
   try {
     const data = await api("/api/characters", {
       nickname:$("#nickname").value, gender,
-      appearance:{skin:COLORS[0],hair:$("#hair").value,hairColor:"#392b35",outfit:$("#outfit").value,headAsset:$("#headAsset").value,clothingAsset:$("#clothingAsset").value}
+      appearance:{skin:"#f1c7a5",hair:"short",hairColor:"#392b35",outfit:"#547bd8",headAsset:$("#headAsset").value,clothingAsset:$("#clothingAsset").value}
     });
     saveSession(data);
     $("#newRecoveryCode").textContent = data.recoveryCode;
@@ -176,31 +174,6 @@ function cameraPosition(viewW,viewH) {
     x:Math.max(0,Math.min(WORLD.width-viewW,centerX-viewW/2)),
     y:Math.max(0,Math.min(WORLD.height-viewH,centerY-viewH/2))
   };
-}
-function drawGround() {
-  ctx.fillStyle="#a6c8b7";ctx.fillRect(0,0,WORLD.width,WORLD.height);
-  ctx.fillStyle="#b9d1b7";
-  for(let y=0;y<WORLD.height;y+=120)for(let x=0;x<WORLD.width;x+=120){ctx.fillRect(x+8,y+8,104,104);}
-  ctx.fillStyle="#d8c99e";ctx.fillRect(0,490,WORLD.width,120);ctx.fillRect(840,0,120,WORLD.height);
-  ctx.fillStyle="#c6b789";ctx.fillRect(0,540,WORLD.width,20);ctx.fillRect(890,0,20,WORLD.height);
-  for(const [x,y] of [[250,230],[1480,260],[330,850],[1430,820],[1150,170],[610,930]]) {
-    ctx.fillStyle="#5c987b";ctx.beginPath();ctx.arc(x,y,34,0,Math.PI*2);ctx.fill();
-    ctx.fillStyle="#39785f";ctx.beginPath();ctx.arc(x-7,y-8,25,0,Math.PI*2);ctx.fill();
-    ctx.fillStyle="#755c42";ctx.fillRect(x-5,y+22,10,25);
-  }
-}
-function drawPlayer(p,isMe) {
-  ctx.save();ctx.translate(p.x,p.y);
-  ctx.fillStyle="#30435a55";ctx.beginPath();ctx.ellipse(0,22,17,7,0,0,Math.PI*2);ctx.fill();
-  ctx.fillStyle=p.appearance?.outfit||"#547bd8";ctx.beginPath();ctx.roundRect(-12,0,24,27,7);ctx.fill();
-  ctx.fillStyle=p.appearance?.skin||"#f1c7a5";ctx.beginPath();ctx.arc(0,-10,11,0,Math.PI*2);ctx.fill();
-  ctx.fillStyle=p.appearance?.hairColor||"#392b35";
-  if(p.appearance?.hair==="long"){ctx.beginPath();ctx.roundRect(-12,-22,24,36,9);ctx.fill();ctx.fillStyle=p.appearance?.skin||"#f1c7a5";ctx.beginPath();ctx.arc(0,-10,9,0,Math.PI*2);ctx.fill();}
-  else if(p.appearance?.hair==="bob"){ctx.beginPath();ctx.arc(0,-12,12,Math.PI,Math.PI*2);ctx.lineTo(12,-2);ctx.lineTo(-12,-2);ctx.fill();}
-  else {ctx.beginPath();ctx.arc(0,-15,11,Math.PI,Math.PI*2);ctx.fill();}
-  ctx.fillStyle="#263248";ctx.font="12px system-ui";ctx.textAlign="center";ctx.fillText(p.nickname,0,43);
-  if(isMe){ctx.strokeStyle="#fff";ctx.lineWidth=2;ctx.beginPath();ctx.arc(0,4,19,0,Math.PI*2);ctx.stroke();}
-  ctx.restore();
 }
 function frame(time) {
   if(!gameView.classList.contains("hidden")) requestAnimationFrame(frame);
