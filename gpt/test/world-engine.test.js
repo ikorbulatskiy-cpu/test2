@@ -156,6 +156,9 @@ test("object movement and deletion update the world", () => {
   adapter.apply("OBJ_ADD", ["2", "3", "0", "5", "6"]);
   assert.equal(adapter.apply("OBJ_MOVE", ["2", "50", "60", "0", "0"]).ok, true);
   assert.equal(world.primaryObjects.get("2").x, 50);
+  assert.equal(adapter.apply("OBJ_POS_SET", ["70", "80", "2"]).ok, true);
+  assert.equal(world.primaryObjects.get("2").x, 70);
+  assert.equal(world.primaryObjects.get("2").y, 80);
   assert.equal(adapter.apply("OBJ_DEL", ["2"]).ok, true);
   assert.equal(world.primaryObjects.size, 0);
 });
