@@ -1,7 +1,7 @@
 "use strict";
 const test = require("node:test");
 const assert = require("node:assert/strict");
-const { AnimationTimeline, WorldObject, WorldDefinition, CharacterVisualState, ViewScriptStore, WorldState, GalaxyCommandAdapter, SpriteAssetRegistry } = require("../public/world-engine.js");
+const { AnimationTimeline, WorldObject, WorldDefinition, CharacterVisualState, ViewScriptStore, WorldState, GalaxyCommandAdapter, SpriteAssetRegistry, decodeYw1GraphicRecord, decodeYw1GraphicBlock } = require("../public/world-engine.js");
 
 test("OBJ_ADD applies the researched coordinate transform and separates object collections", () => {
   const world = new WorldState();
@@ -272,4 +272,34 @@ test("Galaxy hb production proxy accepts only manifest paths and fetches the ori
   assert.ok(server.includes('if (!GALAXY_HB_ASSETS.has(localAssetPath)) return res.sendStatus(404)'));
   assert.ok(server.includes('https://galaxy.mobstudio.ru/server_pics/hb/'));
   assert.ok(server.includes('filename.endsWith(".png") ? filename.slice(0, -4) + ".webp" : filename'));
+});
+
+
+test("yw1.g graphic block decodes only DEX-confirmed d/f records and preserves unknown records", () => {
+  const decoded = decodeYw1GraphicBlock([
+    "header", "nickname", "17", "9", "3",
+    "+2", "10", "20", "30",
+    "54", "4", "5", "6",
+    "53", "opaque-a", "opaque-b", "opaque-c",
+    "tail"
+  ]);
+  assert.deepEqual(decoded.header, {
+    h: "header", name: "nickname", characterId: 17, value: 9, signedRecordCount: 3
+  });
+  assert.equal(decoded.records[0].sourceMethod, "yw1.d");
+  assert.equal(decoded.records[0].resourcePath, "hb/b0_");
+  assert.deepEqual(decoded.records[0].pl0, { path: "hb/b0_", a: 10, b: 20, c: 30 });
+  assert.equal(decoded.records[0].plusPrefix, true);
+  assert.equal(decoded.records[1].sourceMethod, "yw1.f");
+  assert.equal(decoded.records[1].resourcePath, "hb/1_");
+  assert.deepEqual(decoded.records[1].pl0, { path: "hb/1_", a: 4, b: -5, c: 6 });
+  assert.equal(decoded.records[2].opaque, true);
+  assert.equal(decoded.records[2].resourcePath, null);
+  assert.deepEqual(decoded.tailTokens, ["tail"]);
+  assert.equal(decoded.complete, false);
+});
+
+test("yw1 graphic decoder rejects truncated blocks and invalid pl0 integers", () => {
+  assert.throws(() => decodeYw1GraphicBlock("h n 1 0 1 2 3"), /truncated/);
+  assert.throws(() => decodeYw1GraphicRecord(2, ["1", "bad", "3"]), /Invalid Galaxy integer/);
 });
