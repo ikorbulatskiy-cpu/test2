@@ -59,17 +59,17 @@
       <div id="planetMenu" class="planet-menu hidden"><button id="logout" type="button">Выход</button></div>
     </header>
 
-    <section id="panel_chat" class="chat-panel" aria-label="Чат планеты">
+    <section id="panel_chat" class="chat-panel" data-layout="fr_chat_list" aria-label="Чат планеты">
       <div id="chatMessages" class="chat-messages" aria-live="polite"></div>
     </section>
 
-    <section id="panel_planet_parent" class="world-wrap" aria-label="Игровая планета">
+    <section id="panel_planet_parent" class="world-wrap" data-view="PlanetView" aria-label="Игровая планета">
       <canvas id="world"></canvas>
     </section>
-    <form id="bottom_line" class="chat-form" autocomplete="off">
-      <button id="smileButton" type="button" aria-label="Смайлы"><img src="/assets/galaxy/mid-emo.svg" alt=""></button>
+    <form id="bottom_line" class="chat-form" data-layout="chat_input" autocomplete="off">
+      <button id="smileButton" type="button" aria-label="Смайлы"><img src="/assets/galaxy/chat/smile@2x.png" alt=""></button>
       <input id="chatInput" maxlength="300" placeholder="Текст сообщения" autocomplete="off" aria-label="Текст сообщения">
-      <button type="submit" aria-label="Отправить"><img src="/assets/galaxy/mid-send.svg" alt=""></button>
+      <button type="submit" aria-label="Отправить"><img src="/assets/galaxy/chat/send@2x.png" alt=""></button>
     </form>
     <div id="reconnecting_panel" class="reconnecting-panel hidden" role="status">
       <span class="reconnecting-spinner" aria-hidden="true"></span>
