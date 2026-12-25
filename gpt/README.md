@@ -13,7 +13,7 @@ Separate game project inside `test2/gpt/`. Existing files in the repository root
 - Evidence-led world model in `public/world-engine.js`: characters, primary/auxiliary objects, group/object definitions, interior elements, object states and three rendering phases.
 - Animation timeline model with frames, durations, ordering, looping and fixed final frame.
 - Explicit adapters for the researched packet layouts of `OBJ_ADD`, `OBJ_DEL`, `OBJ_MOVE`, `OBJ_POS_SET` and `WEATHER`.
-- Authenticated server-side command gateway at `POST /api/internal/world-command` (requires the private `WORLD_ADMIN_TOKEN` environment variable); accepted commands are persisted and broadcast to online clients.
+- Authenticated server-side definition import at `POST /api/internal/world-definition` and command gateway at `POST /api/internal/world-command` (both require the private `WORLD_ADMIN_TOKEN` environment variable). Definition payloads are preserved as opaque JSON; accepted object commands are persisted and broadcast to online clients.
 - Unknown packet layouts are rejected, not guessed. In particular, exact wire fields for `OBJ_STATUS_SET`, `OBJ_DEL_BY_TYPE`, dynamic `VIEW_SCRIPT` JSON and several menu commands still need further source-level verification.
 - Asset metadata manifest: `public/assets/galaxy-10.0.13-manifest.json` (344 entries: 186 hb, 5 aura, 20 rating and 133 smiles).
 
