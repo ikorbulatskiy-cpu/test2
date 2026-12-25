@@ -144,7 +144,6 @@
       this.revision++;
     }
     loadSnapshot(snapshot = {}) {
-      this.characters.clear();
       this.primaryObjects.clear();
       this.auxiliaryObjects.clear();
       this.groupDefinitions.clear();
