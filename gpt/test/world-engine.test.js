@@ -390,6 +390,7 @@ test("xw1 animation descriptor maps e6.o durations and e6.p frame order", () => 
   assert.deepEqual(parsed.e6O, [100]);
   assert.deepEqual(parsed.e6P, [0]);
   assert.deepEqual(parsed.opaqueAnimationMetadata, ["opaque-a", "opaque-b", "opaque-c"]);
+  assert.deepEqual(parsed.opaqueAnimationMetadata, ["opaque-a", "opaque-b", "opaque-c"]);
   assert.deepEqual(parsed.durations, [100]);
   assert.deepEqual(parsed.frameOrder, [0]);
 
