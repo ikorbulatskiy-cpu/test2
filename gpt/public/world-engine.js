@@ -326,7 +326,7 @@
       const f = Array.isArray(fields) ? fields : [];
       switch (command) {
         case "OBJ_ADD": {
-          if (f.length !== 5 || !finite(f[0]) || !finite(f[1]) || !finite(f[3]) || !finite(f[4])) return { ok: false, reason: "invalid_fields" };
+          if (f.length !== 5 || integer(f[0]) === null || integer(f[1]) === null || !finite(f[3]) || !finite(f[4])) return { ok: false, reason: "invalid_fields" };
           const object = new WorldObject({
             id: f[0], typeId: f[1], definitionId: f[1],
             x: number(f[3]) * 2, y: -number(f[4]) * 2,
@@ -374,8 +374,8 @@
           return { ok: x !== null && y !== null && id !== null && this.world.setObjectPosition(x, y, id) };
         }
         case "WEATHER":
-          if (f.length !== 1 || !finite(f[0])) return { ok: false, reason: "invalid_fields" };
-          this.world.setWeather(number(f[0]));
+          if (f.length !== 1 || integer(f[0]) === null) return { ok: false, reason: "invalid_fields" };
+          this.world.setWeather(integer(f[0]));
           return { ok: true };
         default:
           return { ok: false, reason: "unsupported_or_unverified_command" };
