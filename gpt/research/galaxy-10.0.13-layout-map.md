@@ -62,3 +62,31 @@ The companion `tb_galaxy_toolbar.xml` confirms the toolbar's planet icon, planet
 4. Implement a behavior only when confirmed by decoded resources, code paths, or observed protocol.
 5. Keep the existing browser/server/database infrastructure; adapt its rendering and UI to this evidence rather than replacing backend/auth/storage.
 6. This map is a source-of-truth checklist, not a substitute for the remaining DEX and resource-ID analysis.
+
+
+## Verified drawable and view-ID mapping
+
+The resource table `resources.arsc` resolves the main-screen references as follows:
+
+| Android view ID | Resource ID | Resource name | Verified role |
+|---|---:|---|---|
+| `2131296270` (`ab_back_button`) | `2131230762` | `ab_back` | Left toolbar navigation |
+| `2131296279` (`ab_rocket`) | `2131231194` | `rocket` | First right-side toolbar control |
+| `2131296277` (`ab_planet_menu`) | `2131230765` | `ab_menu_kebab` | Rightmost toolbar menu |
+| `2131296993` | `2131231082` | `mid_action` | First composer icon |
+| `2131296936` | `2131231081` | `mid_cancel_mention` | Second composer icon |
+| `2131296661` | — | `GalaxyEditText` | Native chat text input |
+| `2131296971` (`smile_button`) | `2131231083` | `mid_emo` | Emoticon control |
+| `2131296323` (`send_button`) | `2131231080` | `mid_send` | Send control |
+
+The six referenced vector drawables were decoded from the APK's binary XML. The repository SVGs for `ab_back`, `rocket`, `ab_menu_kebab`, `mid_action`, `mid_cancel_mention`, `mid_emo`, and `mid_send` were checked against their original vector path data; the icon geometry matches. The original rocket drawable uses `#202020`, unlike the white toolbar icons.
+
+The main layout encodes a 56dp top row and composer icon slots of 48dp wide by 56dp high. The browser CSS currently uses a 56px toolbar row and 48px composer controls; this is a density-independent browser approximation, not proof of device-density pixel equivalence.
+
+The default APK string resources resolve:
+- `CLIENT_TEXT_549`: `online`
+- `CLIENT_TEXT_550`: `Message in chat`
+- `CLIENT_TEXT_551`: `Move your character on Planet`
+- `CLIENT_TEXT_526`: `Connecting...`
+
+Do not infer click behavior from drawable names. The rocket control's event handler still needs to be traced through the DEX before implementing its action.
