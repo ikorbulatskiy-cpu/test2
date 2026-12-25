@@ -19,6 +19,13 @@ test("unknown commands are rejected rather than guessed", () => {
   assert.equal(result.reason, "unsupported_or_unverified_command");
 });
 
+test("characters participate in the world render order", () => {
+  const world = new WorldState();
+  world.characters.set("player-1", new WorldObject({ id: "player-1", y: 120 }));
+  world.auxiliaryObjects.set("object-1", new WorldObject({ id: "object-1", y: 40 }));
+  assert.deepEqual(world.visibleObjects().map(item => item.id), ["object-1", "player-1"]);
+});
+
 test("object states switch only when a state exists", () => {
   const object = new WorldObject({ id: 1, layers: ["base"], states: { open: ["door-open"] } });
   assert.equal(object.setState("missing"), false);
