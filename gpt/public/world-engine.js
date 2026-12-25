@@ -282,6 +282,65 @@
   }
 
   /*
+   * Browser asset loader for the normalized layer DTO used by this project.
+   * It does not interpret the original pl0 numeric fields; an importer must
+   * decode those into local x/y/width/height values before rendering.
+   */
+  class SpriteAssetRegistry {
+    constructor({ baseUrl = "/assets/galaxy/hb/" } = {}) {
+      this.baseUrl = baseUrl.endsWith("/") ? baseUrl : baseUrl + "/";
+      this.cache = new Map();
+    }
+    assetUrl(assetId) {
+      const id = String(assetId ?? "");
+      if (!/^[a-zA-Z0-9_]+$/.test(id)) return null;
+      return this.baseUrl + encodeURIComponent(id) + ".webp";
+    }
+    load(assetId) {
+      const url = this.assetUrl(assetId);
+      if (!url || typeof Image === "undefined") return Promise.resolve(null);
+      const key = String(assetId);
+      const existing = this.cache.get(key);
+      if (existing) return existing.promise;
+      const image = new Image();
+      const entry = { image, promise: null, loaded: false, failed: false };
+      entry.promise = new Promise(resolve => {
+        image.onload = () => { entry.loaded = true; resolve(image); };
+        image.onerror = () => { entry.failed = true; resolve(null); };
+      });
+      this.cache.set(key, entry);
+      image.src = url;
+      return entry.promise;
+    }
+    drawLayers(context, layers, object, phase) {
+      if (!Array.isArray(layers)) return;
+      for (const layer of layers) {
+        if (!layer || (layer.phase !== undefined && Number(layer.phase) !== phase)) continue;
+        const assetId = layer.assetId;
+        const url = this.assetUrl(assetId);
+        if (!url) continue;
+        const entry = this.cache.get(String(assetId));
+        if (!entry) { this.load(assetId); continue; }
+        if (!entry.loaded || entry.failed) continue;
+        const x = number(object.x) + (number(layer.x) || 0);
+        const y = number(object.y) + (number(layer.y) || 0);
+        const width = finite(layer.width) && number(layer.width) > 0 ? number(layer.width) : entry.image.naturalWidth;
+        const height = finite(layer.height) && number(layer.height) > 0 ? number(layer.height) : entry.image.naturalHeight;
+        context.save();
+        context.globalAlpha = finite(layer.opacity) ? Math.max(0, Math.min(1, number(layer.opacity))) : 1;
+        if (finite(layer.rotation) && number(layer.rotation) !== 0) {
+          context.translate(x, y);
+          context.rotate(number(layer.rotation));
+          context.drawImage(entry.image, -width / 2, -height / 2, width, height);
+        } else {
+          context.drawImage(entry.image, x, y, width, height);
+        }
+        context.restore();
+      }
+    }
+  }
+
+  /*
    * PlanetView-inspired renderer contract: ordered objects are drawn in
    * three passes. The exact original pass semantics are not reconstructed;
    * renderLayer is supplied by the game and can consume its own asset format.
@@ -309,5 +368,5 @@
     }
   }
 
-  return { AnimationTimeline, WorldObject, WorldDefinition, CharacterVisualState, ViewScriptStore, WorldState, GalaxyCommandAdapter, PlanetRenderer };
+  return { AnimationTimeline, WorldObject, WorldDefinition, CharacterVisualState, ViewScriptStore, WorldState, GalaxyCommandAdapter, SpriteAssetRegistry, PlanetRenderer };
 });
