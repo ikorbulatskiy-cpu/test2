@@ -117,3 +117,10 @@ The `ac_galaxy_full.xml` root contains `bot_nav` (`2131296400`), a 68dp-high bot
 The browser page now contains the five-slot bottom-navigation DOM structure with the original view IDs. It remains hidden because the APK's runtime visibility, icon resources, labels, data source and click handlers have not yet been established. The page now contains the original emoticon picker container and six-column grid structure, initially hidden and empty. The actual adapter, item layout, data source, and click behavior remain unresolved, so no emoji have been inserted. The page still does not reproduce the native login selection layouts or original navigation drawer rows. These runtime details must be traced from the correct Galaxy 10.0.13 DEX. No labels, icons, tabs or actions have been invented to fill these gaps.
 
 The browser toolbar IDs were aligned with the decoded resource table: `ab_user_number` is the online count (`2131296281`), `ab_user_number_online` is its label (`2131296282`), and the rocket view is `ab_rocket` (`2131296279`). The online-count update handler now targets `#ab_user_number`.
+
+
+## Asset coverage audit
+
+The checked-in branch's asset inventory has been compared with the APK asset manifest. The manifest is metadata only; it does not include the 133 smile binaries. The repository audit does not establish that the full original smile set is present. See [the asset audit](galaxy-10.0.13-asset-audit.md). Do not fill the emoticon grid from guessed emoji or manifest classifications.
+
+The separate [toolbar and composer resource map](galaxy-10.0.13-toolbar-composer-resources.md) has been corrected to match the exact child order in `ac_galaxy_full.xml`.
