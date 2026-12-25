@@ -576,7 +576,7 @@
       header: {
         h: tokens[0],
         constructorString,
-        constructorInteger: characterId,
+        characterId,
         validatedInteger: headerValidationInteger,
         signedRecordCount: signedCount
       },
@@ -1227,7 +1227,7 @@
 
     return {
       kind: "character",
-      constructorInteger: decoded.header.constructorInteger,
+      characterId: decoded.header.characterId,
       constructorString: decoded.header.constructorString,
       name: constructorName,
       nameMarker: constructorNameMarker,
