@@ -145,6 +145,7 @@
       this.auxiliaryObjects = new Map();
       this.groupDefinitions = new Map();
       this.objectDefinitions = new Map();
+      this.pendingObjectDefinitions = new Map();
       this.interiorElements = [];
       this.weather = null;
       this.revision = 0;
@@ -167,6 +168,71 @@
       target.set(object.id, object);
       this.revision++;
       return object;
+    }
+
+    addGalaxyObject(object) {
+      const id = String(object.id);
+      const typeId = String(object.typeId);
+      this.primaryObjects.delete(id);
+      this.auxiliaryObjects.delete(id);
+      if (!this.objectDefinitions.has(typeId) && !this.pendingObjectDefinitions?.has(typeId)) {
+        this.pendingObjectDefinitions ||= new Map();
+        this.pendingObjectDefinitions.set(typeId, { id: typeId, pending: true });
+      }
+      const target = this.objectDefinitions.has(typeId) ? this.primaryObjects : this.auxiliaryObjects;
+      target.set(id, object);
+      this.revision++;
+      return object;
+    }
+
+    removeGalaxyObject(id) {
+      const key = String(id);
+      const object = this.primaryObjects.get(key);
+      if (!object) return false;
+      this.primaryObjects.delete(key);
+      const typeId = String(object.typeId);
+      if (![...this.primaryObjects.values()].some(item => String(item.typeId) === typeId)) {
+        this.objectDefinitions.delete(typeId);
+      }
+      this.revision++;
+      return true;
+    }
+
+    removeGalaxyObjectsByType(typeId) {
+      const type = String(typeId);
+      let count = 0;
+      for (const [id, object] of this.primaryObjects) {
+        if (String(object.typeId) === type) {
+          this.primaryObjects.delete(id);
+          count++;
+        }
+      }
+      const definitionRemoved = this.objectDefinitions.delete(type);
+      if (count || definitionRemoved) this.revision++;
+      return count;
+    }
+
+    beginObjectDefinition(id, payload) {
+      this.pendingObjectDefinitions ||= new Map();
+      this.pendingObjectDefinitions.set(String(id), payload);
+      this.revision++;
+      return true;
+    }
+
+    finalizeObjectDefinition(id, payload) {
+      const key = String(id);
+      const definition = payload ?? this.pendingObjectDefinitions?.get(key);
+      if (definition === undefined) return false;
+      this.objectDefinitions.set(key, definition);
+      this.pendingObjectDefinitions?.delete(key);
+      for (const [objectId, object] of this.auxiliaryObjects) {
+        if (String(object.typeId) === key) {
+          this.auxiliaryObjects.delete(objectId);
+          this.primaryObjects.set(objectId, object);
+        }
+      }
+      this.revision++;
+      return true;
     }
     removeObject(id) {
       const key = String(id);
@@ -216,6 +282,7 @@
       this.auxiliaryObjects.clear();
       this.groupDefinitions.clear();
       this.objectDefinitions.clear();
+      this.pendingObjectDefinitions.clear();
       this.interiorElements = [];
       this.weather = snapshot.weather ?? null;
       for (const definition of snapshot.definitions || []) {
@@ -259,14 +326,17 @@
             x: number(f[3]) * 2, y: -number(f[4]) * 2,
             raw: { extra: f[2] }
           });
-          this.world.addObject(object);
+          this.world.addGalaxyObject(object);
           return { ok: true, object };
         }
         case "OBJ_DEL":
-          return { ok: f.length === 1 && String(f[0]).trim() !== "" && this.world.removeObject(f[0]) };
-        // OBJ_DEL_BY_TYPE and OBJ_STATUS_SET are represented in WorldState,
-        // but their exact packet field layouts were not established in the
-        // available research notes, so the wire adapter deliberately rejects them.
+          return { ok: f.length === 1 && String(f[0]).trim() !== "" && this.world.removeGalaxyObject(f[0]) };
+        case "OBJ_DEL_BY_TYPE":
+          if (f.length !== 1 || !finite(f[0])) return { ok: false, reason: "invalid_fields" };
+          return { ok: true, removed: this.world.removeGalaxyObjectsByType(f[0]) };
+        case "OBJ_STATUS_SET":
+          if (f.length !== 2 || !finite(f[0]) || typeof f[1] !== "string") return { ok: false, reason: "invalid_fields" };
+          return { ok: this.world.setObjectStatus(f[0], f[1]) };
         case "OBJ_MOVE":
           return { ok: f.length === 5 && [1, 2, 3, 4].every(i => finite(f[i])) && this.world.moveObject(f[0], f[1], f[2], f[3], f[4]) };
         case "OBJ_POS_SET":
@@ -283,7 +353,7 @@
 
   /*
    * Strict partial decoder for the original yw1.g graphic-record block.
-   * The DEX confirms four tokens per record and the d/f helper ranges.
+   * The DEX confirms five tokens per record and the d/f helper ranges.
    * Unknown record kinds remain opaque; the unparsed tail is retained.
    */
   function parseGalaxyInteger(value, field) {
