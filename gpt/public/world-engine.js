@@ -332,7 +332,7 @@
         context.save();
         context.globalAlpha = finite(layer.opacity) ? Math.max(0, Math.min(1, number(layer.opacity))) : 1;
         if (finite(layer.rotation) && number(layer.rotation) !== 0) {
-          context.translate(x, y);
+          context.translate(x + width / 2, y + height / 2);
           context.rotate(number(layer.rotation));
           context.drawImage(entry.image, -width / 2, -height / 2, width, height);
         } else {
