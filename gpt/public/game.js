@@ -19,9 +19,18 @@ const planetRenderer = new GPTWorldEngine.PlanetRenderer(ctx, (context, object, 
 function addWorldCharacter(data) {
   const player = new GPTWorldEngine.WorldObject({ id: data.id, x: data.x, y: data.y, layers: [] });
   player.nickname = data.nickname;
-  player.galaxyVisual = data.galaxyVisual && typeof data.galaxyVisual.kind === "string"
+  let galaxyVisual = data.galaxyVisual && typeof data.galaxyVisual.kind === "string"
     ? data.galaxyVisual
     : null;
+  const original = data.appearance && typeof data.appearance === "object" ? data.appearance : data;
+  if (!galaxyVisual && typeof original.yw1 === "string" && Number.isInteger(original.i) && typeof original.l === "string") {
+    try {
+      galaxyVisual = GPTWorldEngine.buildGalaxyCharacterVisual(original.yw1, original.i, original.l);
+    } catch (error) {
+      console.warn("Original Galaxy character data was not renderable:", error.message);
+    }
+  }
+  player.galaxyVisual = galaxyVisual;
   player.targetX = data.x;
   player.targetY = data.y;
   gameWorld.characters.set(String(data.id), player);
