@@ -9,6 +9,7 @@ let target = null, keys = new Set(), lastFrame = 0, lastMoveSentAt = 0;
 const canvas = $("#world"), ctx = canvas.getContext("2d");
 const WORLD = { width: 1800, height: 1100 };
 const gameWorld = new GPTWorldEngine.WorldState();
+const galaxyCommands = new GPTWorldEngine.GalaxyCommandAdapter(gameWorld);
 const planetRenderer = new GPTWorldEngine.PlanetRenderer(ctx, (_context, player, _layers, phase) => {
   if (phase === 0) drawPlayer(player, String(player.id) === String(character?.id));
 });
@@ -94,6 +95,11 @@ function connectWorld() {
     gameWorld.characters.delete(String(p.id));
   });
   socket.on("player:moved", p => { const player=players.get(String(p.id)); if(player){player.targetX=p.x;player.targetY=p.y;} });
+  socket.on("world:command", packet => {
+    if (packet && typeof packet.command === "string" && Array.isArray(packet.fields)) {
+      galaxyCommands.apply(packet.command, packet.fields);
+    }
+  });
   socket.on("world:online", count => $("#onlineCount").textContent = count);
   socket.on("chat:message", appendMessage);
 }
