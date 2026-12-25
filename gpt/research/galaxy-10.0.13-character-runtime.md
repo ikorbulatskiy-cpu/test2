@@ -59,3 +59,8 @@ The browser engine still accepts its existing normalized `renderLayers` DTO for 
 4. Only then implement a parser and replace the temporary registration endpoint.
 
 No guessed character schema, field meaning, registration URL, or shop category is introduced by this change.
+
+
+## Rendering guard
+
+The browser client no longer feeds its project-specific `appearance.renderLayers` DTO into the renderer. The original `yw1` parser and `pl0/gz1` layer semantics have not been reconstructed, so treating the web DTO fields as Galaxy wire fields would be an unsupported assumption. Character and object graphics remain intentionally unrendered until the original parser/renderer contract is recovered. The i41 path resolver remains isolated and tested; it does not by itself establish sprite placement or composition.
