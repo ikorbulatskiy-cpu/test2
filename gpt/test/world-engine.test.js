@@ -40,6 +40,13 @@ test("sprite asset registry resolves only safe hb asset ids", () => {
   assert.equal(assets.assetUrl(""), null);
 });
 
+test("sprite layers default to the middle render pass", () => {
+  const assets = new SpriteAssetRegistry();
+  assert.equal(assets.matchesPhase({ assetId: "100408_" }, -1), false);
+  assert.equal(assets.matchesPhase({ assetId: "100408_" }, 0), true);
+  assert.equal(assets.matchesPhase({ assetId: "100408_", phase: 1 }, 1), true);
+});
+
 test("unknown commands are rejected rather than guessed", () => {
   const result = new GalaxyCommandAdapter(new WorldState()).apply("MAGIC_GIFT", []);
   assert.equal(result.ok, false);
