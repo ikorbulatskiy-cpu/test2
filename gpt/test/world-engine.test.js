@@ -306,3 +306,23 @@ test("yw1 graphic decoder rejects truncated blocks and invalid pl0 integers", ()
   assert.throws(() => decodeYw1GraphicBlock("h n 1 0 1 2 3"), /truncated/);
   assert.throws(() => decodeYw1GraphicRecord(2, ["1", "bad", "3"]), /Invalid Galaxy integer/);
 });
+
+
+test("xw1 descriptor parser rejects incomplete original descriptor records", () => {
+  const { parseGalaxyVisualDescriptor } = require("../public/world-engine.js");
+  assert.deepEqual(parseGalaxyVisualDescriptor(99, "1"), { kind: "none", rating: 99, images: [] });
+  assert.throws(() => parseGalaxyVisualDescriptor(100, "1"), /Incomplete xw1 image descriptor/);
+  assert.throws(() => parseGalaxyVisualDescriptor(100, "2;1;0"), /Missing xw1 animation arrays/);
+});
+
+test("xw1 descriptor parser resolves only inspected aura paths", () => {
+  const { parseGalaxyVisualDescriptor } = require("../public/world-engine.js");
+  assert.deepEqual(parseGalaxyVisualDescriptor(100, ""), {
+    kind: "aura", rating: 100,
+    image: { assetPath: "aura/0_1_.webp", x: 0, y: 0, flags: 33 }
+  });
+  assert.deepEqual(parseGalaxyVisualDescriptor(10000, "unknown"), {
+    kind: "aura", rating: 10000,
+    image: { assetPath: "aura/0_5_.webp", x: 0, y: 0, flags: 33 }
+  });
+});
