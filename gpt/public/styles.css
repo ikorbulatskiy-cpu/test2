@@ -75,7 +75,7 @@ label{display:block;color:var(--galaxy-text);font-size:14px}
 .chat-line.is-mine .chat-line-bubble{background:var(--galaxy-mine);color:#fff;border-radius:12px 4px 12px 12px}.chat-line.is-mine .chat-line-head{text-align:right}
 .chat-line.is-service{align-items:center;max-width:100%;margin:7px auto;color:var(--galaxy-muted)}
 .chat-line.is-service .chat-line-bubble{background:transparent;color:var(--galaxy-muted);font-size:12px}
-.world-wrap{position:relative;flex:1 1 0;min-height:120px;overflow:hidden;background-color:var(--galaxy-main);background-image:url('/assets/galaxy/planet_stars.webp');background-repeat:repeat}
+.world-wrap{position:relative;flex:1 1 0;min-height:120px;overflow:hidden;background-color:var(--galaxy-main)}
 .world-wrap canvas{display:block;width:100%;height:100%;touch-action:none}
 .chat-form{height:calc(56px + env(safe-area-inset-bottom));min-height:calc(56px + env(safe-area-inset-bottom));display:flex;align-items:center;gap:2px;padding:0 6px env(safe-area-inset-bottom);background:var(--galaxy-body);border-top:1px solid var(--galaxy-separator)}
 .chat-form input{flex:1;min-width:0;height:44px;padding:4px 8px;border:0;border-bottom:1px solid #5e6370;border-radius:0;background:transparent;color:#fff;font-size:16px;outline:0}
