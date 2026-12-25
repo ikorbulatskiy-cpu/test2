@@ -1060,7 +1060,7 @@
       });
     }
     const emotionCode = Number.isInteger(characterState.m) ? characterState.m : 0;
-    if (emotionCode !== 0 && (viewFlags & 64) !== 0 && characterState.x !== true) {
+    if (emotionCode !== 0 && (viewFlags & 64) !== 0 && characterState.xw1X !== true) {
       const smileIndex = emotionCode - 1000;
       const smilePath = "smiles/smile_" + String(smileIndex).padStart(2, "0") + ".webp";
       if (GALAXY_ASSET_PATHS.includes(smilePath)) {
