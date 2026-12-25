@@ -514,6 +514,30 @@
       result.tailError = error.message;
     }
 
+    const sparseGroups = new Map();
+    const defaultGroup = pl0 => {
+      const key = sparseGroups.size;
+      const group = { key, c: 1, d: true, e: 0, f: 0, g: 0, i: null, j: null, m: 0, n: 0, a: [], b: [] };
+      group.a.unshift(pl0);
+      sparseGroups.set(key, group);
+    };
+    for (const record of records) {
+      if (!record.pl0 || record.opaque) continue;
+      if (record.sourceMethod === "yw1.d" || record.sourceMethod === "yw1.f") {
+        defaultGroup(record.pl0);
+      } else if (record.sourceMethod === "rf.a") {
+        const args = record.rfAGroupArguments;
+        let group = sparseGroups.get(args.id);
+        if (!group) {
+          group = { key: args.id, c: args.order, d: true, e: args.id, f: args.state, g: 0, i: null, j: null, m: 0, n: 0, a: [], b: [] };
+          sparseGroups.set(args.id, group);
+        }
+        group.a.unshift(record.pl0);
+      }
+    }
+    for (const extra of result.extraGraphics) defaultGroup(extra.pl0);
+    result.gz1Groups = [...sparseGroups.values()].sort((left, right) => left.key - right.key);
+    result.complete = result.tailParsed && records.every(record => !record.opaque);
     return result;
   }
 
@@ -925,6 +949,73 @@
    * three passes. The exact original pass semantics are not reconstructed;
    * renderLayer is supplied by the game and can consume its own asset format.
    */
+
+  function galaxyAssetPathForResource(resourcePath) {
+    let path = String(resourcePath ?? "");
+    if (path.startsWith("file:///android_asset/")) path = path.slice("file:///android_asset/".length);
+    if (!path.endsWith(".webp")) path += ".webp";
+    return GALAXY_ASSET_PATHS.includes(path) ? path : null;
+  }
+
+  /*
+   * Recreates the q41.f0 assembly order: xw1.r descriptor group first,
+   * followed by the SparseArray.valueAt() order of yw1.e gz1 groups.
+   */
+  function buildGalaxyCharacterVisual(baseDescription, rating, visualDescriptor, scale = 1) {
+    const decoded = decodeYw1GraphicBlock(baseDescription);
+    if (!decoded.complete) {
+      throw new Error("Incomplete original yw1.g data: " + (decoded.tailError || "opaque record"));
+    }
+    const descriptor = parseGalaxyVisualDescriptor(rating, visualDescriptor);
+    const groups = [];
+    const makeImages = values => (values || []).map(pl0 => ({
+      resourcePath: pl0.path,
+      assetPath: galaxyAssetPathForResource(pl0.path),
+      x: pl0.a,
+      y: pl0.b,
+      flags: pl0.c
+    }));
+
+    if (descriptor.kind === "component-group") {
+      groups.push({ kind: "j41", groupId: 0, offsetX: 0, offsetY: 0, images: descriptor.images, auxiliaryImages: [] });
+    } else if (descriptor.kind === "aura") {
+      groups.push({ kind: "j41", groupId: 0, offsetX: 0, offsetY: 0, images: [descriptor.image], auxiliaryImages: [] });
+    } else if (descriptor.kind === "animation") {
+      groups.push({
+        kind: "e6", groupId: 0, offsetX: 0, offsetY: 0,
+        images: descriptor.frames,
+        auxiliaryImages: descriptor.auxiliaryImages,
+        timeline: new GalaxyE6Timeline({ e6R: descriptor.e6R, e6O: descriptor.e6O, e6P: descriptor.e6P })
+      });
+    }
+
+    for (const group of decoded.gz1Groups) {
+      const kind = group.c === 1 ? "e6" : group.c === 2 ? "j41" : "unknown";
+      groups.push({
+        kind,
+        groupId: group.e,
+        visible: group.d,
+        offsetX: group.m,
+        offsetY: group.n,
+        images: makeImages(group.a),
+        auxiliaryImages: makeImages(group.b),
+        timeline: Array.isArray(group.i) && Array.isArray(group.j)
+          ? new GalaxyE6Timeline({ e6R: group.g, e6O: group.i, e6P: group.j })
+          : null,
+        frameIndex: 0
+      });
+    }
+
+    return {
+      kind: "character",
+      characterId: decoded.header.characterId,
+      rating: Number(rating),
+      scale: finite(scale) && number(scale) > 0 ? number(scale) : 1,
+      groups,
+      decoded
+    };
+  }
+
   class PlanetRenderer {
     constructor(context, renderLayer) {
       this.context = context;
@@ -948,5 +1039,5 @@
     }
   }
 
-  return { AnimationTimeline, WorldObject, WorldDefinition, CharacterVisualState, ViewScriptStore, WorldState, GalaxyCommandAdapter, SpriteAssetRegistry, PlanetRenderer, GALAXY_ASSET_PATHS, auraPathForRating, parseGalaxyVisualDescriptor, GalaxyE6Timeline, calculateI41DestinationRect, decodeYw1GraphicRecord, decodeYw1GraphicBlock };
+  return { AnimationTimeline, WorldObject, WorldDefinition, CharacterVisualState, ViewScriptStore, WorldState, GalaxyCommandAdapter, SpriteAssetRegistry, PlanetRenderer, GALAXY_ASSET_PATHS, auraPathForRating, parseGalaxyVisualDescriptor, GalaxyE6Timeline, calculateI41DestinationRect, decodeYw1GraphicRecord, decodeYw1GraphicBlock, galaxyAssetPathForResource, buildGalaxyCharacterVisual };
 });
