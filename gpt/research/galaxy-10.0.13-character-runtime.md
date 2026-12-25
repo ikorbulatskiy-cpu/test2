@@ -213,7 +213,7 @@ The aura thresholds are initialized in the APK as `[100, 500, 1000, 5000, 10000]
 
 The `i41(String, int, int, int)` constructor stores the supplied resource path, two signed placement values, and a flags integer. Its bitmap layout method `b()` uses the decoded bitmap's source rectangle, optional explicit width/height fields, the two placement values, a scale factor, and bit flags in `o` to compute destination rectangles. `a(Canvas, Paint)` draws the bitmap using source and destination rectangles.
 
-The exact bit-flag geometry is not yet ported to the browser renderer. The native method includes half-size and full-size branches, plus additional sizing modes; treating the three integers as generic CSS width/height/rotation would be incorrect.
+The browser renderer ports the confirmed center/right and center/bottom alignment flags. The native method also has additional size modes that remain unported; treating the three integers as generic CSS width/height/rotation would be incorrect.
 
 ### Current implementation boundary
 
@@ -277,7 +277,7 @@ The browser-side decoder now goes beyond the initial record loop:
 
 The original `le0.x` update sets `yw1.i` (rating) and calls `yw1.i(String)` to set `yw1.l` (visual descriptor). This is separate from the `yw1.g` description string. The browser now uses the three original values only when present in stored character appearance data: `yw1`, `i`, and `l`. It does not derive rating from the character ID or token 3.
 
-Other xw1 inputs are updated separately by the original dispatcher: `le0.d1` updates `yw1.j/k` (star/crown selection and optional resource name), `le0.L` updates `yw1.m` (emotion code), and `le0.Q` updates `yw1.o/p/q/r` (view-state values). These are not inferred from the base description. Their rendering gates and resource availability remain to be connected.
+Other xw1 inputs are updated separately by the original dispatcher: `le0.d1` updates `yw1.j/k` (star/crown selection and optional resource name), and `le0.Q` updates `yw1.o/p/q/r` (view-state values). The update source for `yw1.m` (consumed by `xw1.s`) has not yet been established. These values are not inferred from the base description.
 
 ### Remaining exact-data gaps
 
@@ -306,8 +306,8 @@ The browser decoder now reports the raw constructor fields as `constructorString
 
 The character builder now also consumes the separate state fields when they are present in the stored original character record:
 
-- `yw1.j` and `yw1.k` from `le0.d1`: role marker and optional crown/star resource name. `xw1.t(j,k)` uses `default_crown` for marker 1 and `default_star` for marker 2 when no custom path is supplied; its image uses i41 flags 33 and a vertical offset of negative half the character bounds height.
-- `yw1.m` from `le0.L`: emotion code. `xw1.s(m)` subtracts 1000, resolves `smiles/smile_XX`, and creates a 24×24 image at (20,120) with flags 0.
+- `yw1.j` and `yw1.k` from `le0.d1`: role marker and optional crown/star resource name. `xw1.t(j,k)` uses `default_crown` for marker 1 and `default_star` for marker 2 when no custom path is supplied; its image uses i41 flags 33 and an offset of negative full character-bounds height.
+- `yw1.m`: emotion code consumed by `xw1.s`; its update source remains unresolved. `xw1.s(m)` subtracts 1000, resolves `smiles/smile_XX`, and creates a 24×24 image at (20,120) with flags 0.
 - `yw1.p` from `le0.Q`: xw1 drawing flags. The browser only draws the role overlay when bit 16 is set and bit 32 is clear; it only draws the emotion overlay when bit 64 is set and xw1's local toggle is false.
 - The raw constructor string is preserved. The DEX constructor itself strips a leading `+` or `@` and initializes `yw1.j` to 2 or 1 respectively. This is a constructor behavior, not a rating inference. A later `le0.d1` update can override `j/k`.
 
