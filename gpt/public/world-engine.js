@@ -290,7 +290,7 @@
     const text = String(value ?? "");
     if (!/^[+-]?[0-9]+$/.test(text)) throw new TypeError("Invalid Galaxy integer: " + field);
     const parsed = Number(text);
-    if (!Number.isSafeInteger(parsed)) throw new RangeError("Galaxy integer out of range: " + field);
+    if (!Number.isInteger(parsed) || parsed < -2147483648 || parsed > 2147483647) throw new RangeError("Galaxy integer out of range: " + field);
     return parsed;
   }
 
@@ -353,7 +353,7 @@
     try { characterId = parseGalaxyInteger(tokens[2], "character id"); } catch {}
     const headerValue = parseGalaxyInteger(tokens[3], "header value");
     const signedCount = parseGalaxyInteger(tokens[4], "graphic record count");
-    const recordCount = Math.abs(signedCount);
+    const magnitude = signedCount === -2147483648 ? -2147483648 : Math.abs(signedCount);\n    const recordCount = Math.max(0, magnitude);
     const requiredLength = 5 + recordCount * 4;
     if (!Number.isSafeInteger(requiredLength) || tokens.length < requiredLength) {
       throw new RangeError("yw1 graphic block is truncated");
@@ -511,7 +511,7 @@
       throw new TypeError("Invalid Galaxy integer in " + fieldName);
     }
     const parsed = Number(value);
-    if (!Number.isSafeInteger(parsed)) throw new RangeError("Galaxy integer out of range in " + fieldName);
+    if (!Number.isInteger(parsed) || parsed < -2147483648 || parsed > 2147483647) throw new RangeError("Galaxy integer out of range: " + field);
     return parsed;
   }
 
