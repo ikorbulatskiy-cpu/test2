@@ -553,17 +553,18 @@ test("xw1 builder adds star and smile overlays only when original p/j/m flags re
 });
 
 
-test("xw1 role overlay uses le0.d1 fields, not constructor-string prefixes", () => {
+test("xw1 uses the yw1 constructor marker unless le0.d1 overrides it", () => {
   const { buildGalaxyCharacterVisual } = require("../public/world-engine.js");
-  const description = "header +nickname 17 9 1 1 0 -2 end";
-  const noRole = buildGalaxyCharacterVisual(description, 0, "", 1, { p: 16 });
-  assert.equal(noRole.constructorString, "+nickname");
-  assert.deepEqual(noRole.overlays, []);
-
-  const star = buildGalaxyCharacterVisual(description, 0, "", 1, { p: 16, j: 2 });
-  const crown = buildGalaxyCharacterVisual(description, 0, "", 1, { p: 16, j: 1 });
+  const star = buildGalaxyCharacterVisual("header +nickname 17 9 1 1 0 -2 end", 0, "", 1, { p: 16 });
+  const crown = buildGalaxyCharacterVisual("header @nickname 18 9 1 1 0 -2 end", 0, "", 1, { p: 16 });
+  const override = buildGalaxyCharacterVisual("header +nickname 17 9 1 1 0 -2 end", 0, "", 1, { p: 16, j: 1 });
+  assert.equal(star.name, "nickname");
+  assert.equal(star.nameMarker, 2);
   assert.equal(star.overlays[0].image.resourcePath, "file:///android_asset/default_star");
+  assert.equal(crown.name, "nickname");
+  assert.equal(crown.nameMarker, 1);
   assert.equal(crown.overlays[0].image.resourcePath, "file:///android_asset/default_crown");
+  assert.equal(override.overlays[0].image.resourcePath, "file:///android_asset/default_crown");
 });
 
 test("OBJ_STATUS_SET updates either collection and OBJ_DEL_BY_TYPE removes only finalized primary objects", () => {
