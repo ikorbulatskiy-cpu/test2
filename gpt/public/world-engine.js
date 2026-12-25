@@ -18,7 +18,7 @@
   if (typeof module === "object" && module.exports) module.exports = api;
   if (root) root.GPTWorldEngine = api;
 })(typeof globalThis !== "undefined" ? globalThis : this, function () {
-  const finite = value => Number.isFinite(Number(value));
+  const finite = value => value !== null && value !== undefined && String(value).trim() !== "" && Number.isFinite(Number(value));
   const number = value => Number(value);
 
   class AnimationTimeline {
@@ -203,6 +203,7 @@
       this.groupDefinitions.clear();
       this.objectDefinitions.clear();
       this.interiorElements = [];
+      this.weather = snapshot.weather ?? null;
       for (const definition of snapshot.definitions || []) {
         const map = definition.definition_kind === "group" ? this.groupDefinitions : this.objectDefinitions;
         map.set(String(definition.id), definition.payload);
@@ -249,14 +250,14 @@
           return { ok: true, object };
         }
         case "OBJ_DEL":
-          return { ok: this.world.removeObject(f[0]) };
+          return { ok: f.length === 1 && String(f[0]).trim() !== "" && this.world.removeObject(f[0]) };
         // OBJ_DEL_BY_TYPE and OBJ_STATUS_SET are represented in WorldState,
         // but their exact packet field layouts were not established in the
         // available research notes, so the wire adapter deliberately rejects them.
         case "OBJ_MOVE":
-          return { ok: f.length === 5 && this.world.moveObject(f[0], f[1], f[2], f[3], f[4]) };
+          return { ok: f.length === 5 && [1, 2, 3, 4].every(i => finite(f[i])) && this.world.moveObject(f[0], f[1], f[2], f[3], f[4]) };
         case "OBJ_POS_SET":
-          return { ok: f.length === 3 && this.world.setObjectPosition(f[0], f[1], f[2]) };
+          return { ok: f.length === 3 && finite(f[0]) && finite(f[1]) && this.world.setObjectPosition(f[0], f[1], f[2]) };
         case "WEATHER":
           if (f.length !== 1 || !finite(f[0])) return { ok: false, reason: "invalid_fields" };
           this.world.setWeather(number(f[0]));
