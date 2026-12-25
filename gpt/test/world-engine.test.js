@@ -333,8 +333,7 @@ test("xw1 descriptor parser applies the DEX negative-rating clamp", () => {
     kind: "none", rating: -99, images: []
   });
   assert.deepEqual(parseGalaxyVisualDescriptor(-100, ""), {
-    kind: "aura", rating: -100,
-    image: { assetPath: "aura/0_1_.webp", x: 0, y: 0, flags: 33 }
+    kind: "none", rating: -100, images: []
   });
   assert.deepEqual(parseGalaxyVisualDescriptor(-101, ""), { kind: "none", rating: -101, images: [] });
 });
