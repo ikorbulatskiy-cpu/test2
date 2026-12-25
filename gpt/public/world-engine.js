@@ -290,7 +290,7 @@
     const text = String(value ?? "");
     if (!/^[+-]?[0-9]+$/.test(text)) throw new TypeError("Invalid Galaxy integer: " + field);
     const parsed = Number(text);
-    if (!Number.isInteger(parsed) || parsed < -2147483648 || parsed > 2147483647) throw new RangeError("Galaxy integer out of range: " + field);
+    if (!Number.isInteger(parsed) || parsed < -2147483648 || parsed > 2147483647) throw new RangeError("Galaxy integer out of range in " + fieldName);
     return parsed;
   }
 
@@ -519,7 +519,7 @@
   function galaxyResourcePath(value, allowAuxiliary = false) {
     let path = String(value);
     if (!path.endsWith("_")) path += "_";
-    const auxiliary = path.startsWith("-");
+    const auxiliary = allowAuxiliary && path.startsWith("-");
     if (auxiliary) path = path.slice(1);
     const localPath = path.startsWith("file:///android_asset/")
       ? path.slice("file:///android_asset/".length) + ".webp"
@@ -557,7 +557,7 @@
       const images = [];
       for (let index = 1; index < parts.length; index += 4) {
         if (index + 3 >= parts.length) throw new RangeError("Incomplete xw1 image descriptor");
-        const resource = galaxyResourcePath(parts[index], true);
+        const resource = galaxyResourcePath(parts[index]);
         images.push({
           ...resource,
           x: galaxyInteger(parts[index + 1], "image x") * 2,
@@ -580,7 +580,7 @@
       const auxiliaryImages = [];
       for (let frame = 0; frame < frameCount; frame += 1) {
         const index = 3 + frame * 4;
-        const resource = galaxyResourcePath(parts[index]);
+        const resource = galaxyResourcePath(parts[index], true);
         const item = {
           ...resource,
           x: galaxyInteger(parts[index + 1], "frame x") * 2,
