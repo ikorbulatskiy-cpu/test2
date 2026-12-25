@@ -241,3 +241,12 @@ test("browser client does not draw guessed renderLayers as original Galaxy chara
   assert.doesNotMatch(client, /spriteAssets\.drawLayers/);
   assert.match(client, /Do not render the project's normalized renderLayers DTO/);
 });
+
+
+test("recovery input follows the inspected Galaxy login XML constraints", () => {
+  const fs = require("node:fs");
+  const path = require("node:path");
+  const html = fs.readFileSync(path.join(__dirname, "../public/index.html"), "utf8");
+  assert.match(html, /id="recoveryCode" type="password" minlength="8" maxlength="10"/);
+  assert.doesNotMatch(html, /id="recoveryCode"[^>]*maxlength="11"/);
+});
