@@ -316,6 +316,21 @@ test("xw1 descriptor parser rejects incomplete original descriptor records", () 
   assert.throws(() => parseGalaxyVisualDescriptor(100, "2;1;0"), /Missing xw1 animation arrays/);
 });
 
+test("xw1 descriptor parser applies the DEX negative-rating clamp", () => {
+  const { parseGalaxyVisualDescriptor } = require("../public/world-engine.js");
+  assert.deepEqual(parseGalaxyVisualDescriptor(-99, ""), {
+    kind: "none", rating: -99, images: []
+  });
+  assert.deepEqual(parseGalaxyVisualDescriptor(-100, ""), {
+    kind: "aura", rating: -100,
+    image: { assetPath: "aura/0_1_.webp", x: 0, y: 0, flags: 33 }
+  });
+  assert.deepEqual(parseGalaxyVisualDescriptor(-101, ""), {
+    kind: "aura", rating: -101,
+    image: { assetPath: "aura/0_1_.webp", x: 0, y: 0, flags: 33 }
+  });
+});
+
 test("xw1 descriptor parser resolves only inspected aura paths", () => {
   const { parseGalaxyVisualDescriptor } = require("../public/world-engine.js");
   assert.deepEqual(parseGalaxyVisualDescriptor(100, ""), {
