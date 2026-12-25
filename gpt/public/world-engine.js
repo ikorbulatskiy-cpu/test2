@@ -492,12 +492,14 @@
   function auraPathForRating(rating) {
     if (!finite(rating)) return null;
     const value = number(rating);
-    if (value < 100) return null;
-    if (value < 500) return "aura/0_1_.webp";
-    if (value < 1000) return "aura/0_2_.webp";
-    if (value < 5000) return "aura/0_3_.webp";
-    if (value < 10000) return "aura/0_4_.webp";
-    return "aura/0_5_.webp";
+    if (value < 0) return null;
+    const effectiveValue = Math.max(100, Math.abs(value));
+    const thresholds = [100, 500, 1000, 5000, 10000];
+    let selected = -1;
+    for (let index = 0; index < thresholds.length; index += 1) {
+      if (effectiveValue >= thresholds[index]) selected = index;
+    }
+    return selected < 0 ? null : "aura/0_" + (selected + 1) + "_.webp";
   }
 
   /*
