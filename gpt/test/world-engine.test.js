@@ -349,7 +349,7 @@ test("yw1.g graphic block follows signed count and five-token stride from DEX", 
     "tail"
   ]);
   assert.deepEqual(decoded.header, {
-    h: "header", constructorString: "nickname", constructorInteger: 17,
+    h: "header", constructorString: "nickname", characterId: 17,
     validatedInteger: 9, signedRecordCount: -3
   });
   assert.equal(decoded.records[0].sourceMethod, "yw1.d");
@@ -531,7 +531,7 @@ test("xw1 builder requires a complete yw1.g block and assembles original c/e gro
   const description = "header nickname 17 9 1 1 0 -2 end";
   const visual = buildGalaxyCharacterVisual(description, 0, "");
   assert.equal(visual.kind, "character");
-  assert.equal(visual.constructorInteger, 17);
+  assert.equal(visual.characterId, 17);
   assert.equal(visual.xw1Value, 0);
   assert.deepEqual(visual.groups.map(group => group.kind), ["e6", "e6"]);
   assert.throws(() => buildGalaxyCharacterVisual("header nickname 17 9 -1 @ a b c extra tail", 0, ""), /Incomplete original yw1.g data/);
