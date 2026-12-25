@@ -21,6 +21,7 @@ test("unknown commands are rejected rather than guessed", () => {
 
 test("world snapshot hydration restores definitions and typed object collections", () => {
   const world = new WorldState();
+  world.characters.set("online-player", new WorldObject({ id: "online-player", x: 2, y: 3 }));
   world.loadSnapshot({
     definitions: [
       { id: "group-1", definition_kind: "group", payload: { opaque: true } },
@@ -32,6 +33,7 @@ test("world snapshot hydration restores definitions and typed object collections
       { object_id: "c", collection_kind: "interior", type_id: null, x: 0, y: 0, payload: {} }
     ]
   });
+  assert.equal(world.characters.has("online-player"), true);
   assert.equal(world.groupDefinitions.get("group-1").opaque, true);
   assert.equal(world.objectDefinitions.get("object-1").raw.length, 2);
   assert.equal(world.primaryObjects.has("a"), true);
