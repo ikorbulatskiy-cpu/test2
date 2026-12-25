@@ -286,3 +286,17 @@ Other xw1 inputs are updated separately by the original dispatcher: `le0.d1` upd
 3. The star/crown and emotion fields `j/k/m`, plus view flags `p`, are separate server updates. They are not yet fully integrated into the browser renderer.
 4. The full room still requires the remaining world object, menu, weather, and state update paths. Character-layer assembly alone is not the complete Galaxy world.
 5. The supplied APK asset archive contains additional root images (including `default_star.webp` and `default_crown.webp`), but those binary files have not been shipped in Production. The 186 `hb` resource paths are known; this does not mean every local APK asset is deployed.
+
+
+## Field-provenance correction from direct constructor and command-handler inspection
+
+Some earlier notes assigned meanings to the first `yw1.g` tokens that the bytecode does not prove. The implementation and tests now preserve the exact fields without guessing:
+
+- Token 0 is assigned to `yw1.h`.
+- Token 1 is passed unchanged to `yw1(int, String)` and stored in `yw1.k`. It is preserved as `constructorString`; it is not stripped or relabelled as a nickname by the parser.
+- Token 2 is passed as the integer constructor argument and initially stored in `yw1.i`. It is preserved as `constructorInteger`; it must not be treated as the final rating value.
+- The separate `le0.x(String)` command handler later updates `yw1.i` and invokes `yw1.i(String)` to update `yw1.l`. The `xw1` constructor passes the current `yw1.i` and `yw1.l` to `xw1.r(int,String)`. Therefore the xw1 descriptor/rating inputs are separate character-update data, not safely inferable from token 2 alone.
+- The `+` prefix handling in `yw1.g` applies to the current graphic-record type token inside the signed record loop. It changes the `rf.a` group constructor arguments. It is not a name prefix and does not establish `yw1.j`.
+- The `le0.d1` update handler sets `yw1.j` and `yw1.k`, which are passed to `xw1.t(int,String)` for the crown/star overlay. The `yw1.m` value is passed to `xw1.s(int)`; its update source is not assigned here without further call-site evidence.
+
+The browser decoder now reports the raw constructor fields as `constructorString` and `constructorInteger`. The visual builder uses the separately supplied `yw1.i` and `yw1.l` update values when present; it does not guess them from the initial constructor integer.
