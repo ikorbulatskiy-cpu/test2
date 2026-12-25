@@ -342,7 +342,7 @@
    */
   class GalaxyCommandAdapter {
     constructor(world) { this.world = world; }
-    apply(command, fields) {
+    apply(command, fields, trailing = "") {
       const f = Array.isArray(fields) ? fields : [];
       switch (command) {
         case "OBJ_ADD": {
