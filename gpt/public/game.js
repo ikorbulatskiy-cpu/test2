@@ -23,9 +23,13 @@ function addWorldCharacter(data) {
     ? data.galaxyVisual
     : null;
   const original = data.appearance && typeof data.appearance === "object" ? data.appearance : data;
-  if (!galaxyVisual && typeof original.yw1 === "string" && Number.isInteger(original.i) && typeof original.l === "string") {
+  if (!galaxyVisual && typeof original.yw1 === "string") {
     try {
-      galaxyVisual = GPTWorldEngine.buildGalaxyCharacterVisual(original.yw1, original.i, original.l);
+      galaxyVisual = GPTWorldEngine.buildGalaxyCharacterVisual(
+        original.yw1,
+        Number.isInteger(original.i) ? original.i : undefined,
+        typeof original.l === "string" ? original.l : ""
+      );
     } catch (error) {
       console.warn("Original Galaxy character data was not renderable:", error.message);
     }
