@@ -6,7 +6,7 @@ const express = require("express");
 const http = require("node:http");
 const { Pool } = require("pg");
 const { Server } = require("socket.io");
-const { WorldState, WorldObject, GalaxyCommandAdapter } = require("./public/world-engine");
+const { WorldState, WorldObject, GalaxyCommandAdapter, GALAXY_ASSET_PATHS } = require("./public/world-engine");
 
 const PORT = Number(process.env.PORT || 3000);
 const DATABASE_URL = process.env.DATABASE_URL;
@@ -28,6 +28,36 @@ const io = new Server(server, { cors: { origin: process.env.CORS_ORIGIN?.split("
 app.disable("x-powered-by");
 app.use(express.json({ limit: "32kb" }));
 app.use(express.static(path.join(__dirname, "public")));
+
+const GALAXY_HB_ASSETS = new Set(GALAXY_ASSET_PATHS.filter(assetPath => assetPath.startsWith("hb/")));
+const galaxyAssetCache = new Map();
+
+app.get("/api/assets/galaxy/hb/:filename", async (req, res) => {
+  const filename = req.params.filename;
+  const localAssetPath = "hb/" + filename.replace(/\\.png$/i, ".webp");
+  if (!GALAXY_HB_ASSETS.has(localAssetPath)) return res.sendStatus(404);
+
+  if (galaxyAssetCache.has(localAssetPath)) {
+    const cached = galaxyAssetCache.get(localAssetPath);
+    res.type(cached.contentType).set("Cache-Control", "public, max-age=86400, stale-while-revalidate=604800").send(cached.body);
+    return;
+  }
+
+  try {
+    const upstreamUrl = "https://galaxy.mobstudio.ru/server_pics/hb/" + encodeURIComponent(filename);
+    const upstream = await fetch(upstreamUrl, { signal: AbortSignal.timeout(12000) });
+    if (!upstream.ok) return res.sendStatus(upstream.status);
+    const contentType = upstream.headers.get("content-type") || "image/png";
+    if (!contentType.startsWith("image/")) return res.sendStatus(502);
+    const body = Buffer.from(await upstream.arrayBuffer());
+    if (!body.length) return res.sendStatus(502);
+    galaxyAssetCache.set(localAssetPath, { contentType, body });
+    res.type(contentType).set("Cache-Control", "public, max-age=86400, stale-while-revalidate=604800").send(body);
+  } catch (error) {
+    console.error("galaxy_asset_proxy_failed", localAssetPath, error.message);
+    res.sendStatus(502);
+  }
+});
 
 const SCHEMA = "gpt_game";
 const ROOM_ID = "starter";
