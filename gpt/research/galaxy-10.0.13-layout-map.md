@@ -141,3 +141,8 @@ Unverified head/clothing selectors and fabricated appearance defaults have been 
 ## Character runtime reconstruction
 
 The i41 asset resolver and verified xw1 aura-rating thresholds are implemented in `public/world-engine.js`. The exact yw1 character-description grammar and pl0/gz1 layer-field semantics remain unresolved, so no guessed parser is connected. The temporary registration flow also remains distinct from the original remote WebView contract. Details and required source evidence: [character runtime research](galaxy-10.0.13-character-runtime.md).
+
+
+## Recovery input parity correction
+
+The browser recovery field now follows the inspected native login XML: password input, maximum length 10, with the native handler's minimum length of 8. The previous browser-only maximum of 11 was not supported by the inspected layout and has been removed. This does not claim that the server accepts every 8–10 character value; server-side validation remains authoritative.
