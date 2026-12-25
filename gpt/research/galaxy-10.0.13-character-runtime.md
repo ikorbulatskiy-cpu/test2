@@ -160,3 +160,12 @@ The string-pool entry and action names do not reveal the original HTML form, inp
 3. The full original renderer must reproduce the component ordering and coordinate transforms using those decoded fields; a generic `renderLayers` DTO is not equivalent.
 4. The 191-path allow-list is in the code, but the complete 186-file `hb` binary set and other local assets are not in the GitHub production tree. The runtime can attempt the APK's remote `server_pics` paths, but that is not the same as shipping the complete asset pack locally.
 5. The original registration page contract must be captured from the actual WebView/runtime or a reachable original registration response before its form can be reproduced.
+
+
+## Follow-up loader correction
+
+The path registry now includes the 133 supplied local smile images `smiles/smile_00.webp` through `smiles/smile_132.webp`, in addition to the 186 `hb` and five aura paths (324 allow-listed paths total). `SpriteAssetRegistry.loadSmile(code)` follows the inspected `xw1.s(int)` transform: subtract 1000, format with a minimum width of two digits, and resolve the corresponding local smile path.
+
+The remote fallback was corrected to match `i41`: only `hb` resources are sent to `server_pics`, and the remote URL uses `.png` where the packaged local inventory uses `.webp`. Aura and smile paths remain local APK-resource paths and are not incorrectly requested from `server_pics`.
+
+This is a path-resolution correction, not a transfer of the binary resources. The GitHub production tree still needs the actual asset files.
