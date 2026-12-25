@@ -479,7 +479,7 @@
       const b = parseGalaxyInteger(values[1], "pl0.b");
       const c = parseGalaxyInteger(values[2], "pl0.c");
       const path = "hb/" + (type - 53) + "_";
-      return { sourceMethod: "yw1.f", typeCode: type, plusPrefix: Boolean(plusPrefix), resourcePath: path, pl0: { path, a, b: -b, c }, rawValues: [...values] };
+      return { sourceMethod: "yw1.f", typeCode: type, plusPrefix: Boolean(plusPrefix), resourcePath: path, pl0: { path, a: -a, b, c }, rawValues: [...values] };
     }
 
     const a = parseGalaxyInteger(values[0], "pl0.a");
@@ -495,7 +495,7 @@
       groupId,
       groupState,
       resourcePath: path,
-      pl0: { path, a, b: -b, c },
+      pl0: { path, a, b, c },
       rfAGroupArguments: { id: groupId, order: 1, state: groupState },
       rawValues: [...values]
     };
