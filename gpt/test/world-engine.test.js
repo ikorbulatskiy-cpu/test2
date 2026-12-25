@@ -19,6 +19,26 @@ test("unknown commands are rejected rather than guessed", () => {
   assert.equal(result.reason, "unsupported_or_unverified_command");
 });
 
+test("world snapshot hydration restores definitions and typed object collections", () => {
+  const world = new WorldState();
+  world.loadSnapshot({
+    definitions: [
+      { id: "group-1", definition_kind: "group", payload: { opaque: true } },
+      { id: "object-1", definition_kind: "object", payload: { raw: [1, 2] } }
+    ],
+    objects: [
+      { object_id: "a", collection_kind: "primary", type_id: "group-1", x: 10, y: 20, payload: {} },
+      { object_id: "b", collection_kind: "auxiliary", type_id: "object-1", x: 30, y: 40, payload: {} },
+      { object_id: "c", collection_kind: "interior", type_id: null, x: 0, y: 0, payload: {} }
+    ]
+  });
+  assert.equal(world.groupDefinitions.get("group-1").opaque, true);
+  assert.equal(world.objectDefinitions.get("object-1").raw.length, 2);
+  assert.equal(world.primaryObjects.has("a"), true);
+  assert.equal(world.auxiliaryObjects.has("b"), true);
+  assert.equal(world.interiorElements[0].id, "c");
+});
+
 test("characters participate in the world render order", () => {
   const world = new WorldState();
   world.characters.set("player-1", new WorldObject({ id: "player-1", y: 120 }));
