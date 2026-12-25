@@ -349,3 +349,8 @@ The original `le0.F(String,String)` method splits its first string on whitespace
 5. y (float), negated and multiplied by 2 before storage in `rf.c`.
 
 The method's second string argument is stored in `l11.k`. The browser adapter now preserves the owner ID separately and accepts that second string as its optional trailing argument; it no longer treats field 3 as arbitrary text.
+
+
+- `OBJ_OWNER_SET <id> <ownerId>`: two integer fields; dispatches to `le0.r0(id,ownerId)`, which updates `l11.i` on the primary-object map.
+- `OBJ_MOVE`, `OBJ_POS_SET`, and `OBJ_OWNER_SET` resolve objects through `m41.e(id)`, which reads the primary-object SparseArray. They do not operate on auxiliary objects. The browser adapter now preserves this distinction.
+- `OBJ_MOVE` and `OBJ_POS_SET` pass coordinates through `float-to-int`, then `rf.b(x)` doubles x and the y path negates and doubles y. `OBJ_ADD` uses floating-point coordinates directly before the same x/y scale and sign transform.
