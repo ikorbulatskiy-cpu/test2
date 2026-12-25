@@ -713,7 +713,7 @@
             for (const item of group.auxiliaryImages || []) drawItem(item);
             let frameIndex = Number.isInteger(group.frameIndex) ? group.frameIndex : 0;
             if (group.timeline && typeof group.timeline.advance === "function") {
-              if (group.timeline.s === 0) group.timeline.start(now);
+              if (group.timeline.s === 0) group.timeline.start(now, group.gz1State);
               frameIndex = group.timeline.advance(now);
             }
             if (frameIndex >= 0 && group.images?.[frameIndex]) drawItem(group.images[frameIndex]);
@@ -1016,6 +1016,9 @@
       groups.push({
         kind,
         groupId: group.e,
+        c20A: group.e,
+        c20B: group.f,
+        gz1State: { k: group.k ?? 0, l: group.l ?? 0 },
         visible: group.d,
         offsetX: group.m,
         offsetY: group.n,
