@@ -744,21 +744,12 @@
     urlForPath(path, remote = false) {
       if (!this.isKnownPath(path)) return null;
       if (remote) {
-        // i41's relative server resources use .png by default. Local smile
-        // and aura resources are APK assets, not server_pics resources.
-        if (path.startsWith("hb/")) {
-          const file = path.slice("hb/".length);
-          return "/api/assets/galaxy/hb/" + encodeURIComponent(file.endsWith(".webp") ? file.slice(0, -5) + ".png" : file);
-        }
-        if (path.startsWith("aura/")) {
-          const file = path.slice("aura/".length);
-          return "/api/assets/galaxy/aura/" + encodeURIComponent(file.endsWith(".webp") ? file.slice(0, -5) + ".png" : file);
-        }
-        if (path.startsWith("rating/")) {
-          const file = path.slice("rating/".length);
-          return "/api/assets/galaxy/rating/" + encodeURIComponent(file.endsWith(".webp") ? file.slice(0, -5) + ".png" : file);
-        }
-        return null;
+        // i41 uses server_pics for relative hb resources. APK-local aura,
+        // rating, smile and root assets stay local file:///android_asset paths.
+        if (!path.startsWith("hb/")) return null;
+        const file = path.slice("hb/".length);
+        const remoteFile = file.endsWith(".webp") ? file.slice(0, -5) + ".png" : file;
+        return "/api/assets/galaxy/hb/" + encodeURIComponent(remoteFile);
       }
       return this.baseUrl + path.split("/").map(encodeURIComponent).join("/");
     }
