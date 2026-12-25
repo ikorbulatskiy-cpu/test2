@@ -33,9 +33,11 @@ function setTab(tab) {
   authError.textContent = "";
 }
 document.querySelectorAll(".tab").forEach(button => button.addEventListener("click", () => setTab(button.dataset.tab)));
-function showGame() {
+async function showGame() {
   authView.classList.add("hidden"); gameView.classList.remove("hidden");
-  resizeCanvas(); connectWorld(); loadWorldSnapshot(); loadChat(); requestAnimationFrame(frame);
+  resizeCanvas();
+  await loadWorldSnapshot();
+  connectWorld(); loadChat(); requestAnimationFrame(frame);
 }
 function showAuth() {
   if (socket) socket.disconnect();
