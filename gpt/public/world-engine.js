@@ -299,29 +299,34 @@
     if (!Array.isArray(values) || values.length !== 3) {
       throw new TypeError("yw1 graphic record requires exactly three pl0 values");
     }
-    const a = parseGalaxyInteger(values[0], "pl0.a");
-    const b = parseGalaxyInteger(values[1], "pl0.b");
-    const c = parseGalaxyInteger(values[2], "pl0.c");
 
     if (type >= 2 && type <= 52) {
+      const a = parseGalaxyInteger(values[0], "pl0.a");
+      const b = parseGalaxyInteger(values[1], "pl0.b");
+      const c = parseGalaxyInteger(values[2], "pl0.c");
       const resourceId = type - 2;
+      const path = "hb/b" + resourceId + "_";
       return {
         sourceMethod: "yw1.d",
         typeCode: type,
         plusPrefix: Boolean(plusPrefix),
-        resourcePath: "hb/b" + resourceId + "_",
-        pl0: { path: "hb/b" + resourceId + "_", a, b, c },
+        resourcePath: path,
+        pl0: { path, a, b, c },
         rawValues: [...values]
       };
     }
     if (type >= 54 && type <= 102) {
+      const a = parseGalaxyInteger(values[0], "pl0.a");
+      const b = parseGalaxyInteger(values[1], "pl0.b");
+      const c = parseGalaxyInteger(values[2], "pl0.c");
       const resourceId = type - 53;
+      const path = "hb/" + resourceId + "_";
       return {
         sourceMethod: "yw1.f",
         typeCode: type,
         plusPrefix: Boolean(plusPrefix),
-        resourcePath: "hb/" + resourceId + "_",
-        pl0: { path: "hb/" + resourceId + "_", a, b: -b, c },
+        resourcePath: path,
+        pl0: { path, a, b: -b, c },
         rawValues: [...values]
       };
     }
