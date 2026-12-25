@@ -1,23 +1,32 @@
-name: GPT game tests
+name: GPT game checks
 
 on:
   push:
-    branches: [gpt-game-foundation]
+    branches:
+      - gpt-game-foundation
     paths:
       - "gpt/**"
+      - ".github/workflows/gpt-game-tests.yml"
   pull_request:
+    branches:
+      - gpt-game-foundation
     paths:
       - "gpt/**"
+      - ".github/workflows/gpt-game-tests.yml"
 
 jobs:
   test:
     runs-on: ubuntu-latest
-    defaults:
-      run:
-        working-directory: gpt
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with:
-          node-version: 20
-      - run: npm test
+          node-version: 22
+          cache: npm
+          cache-dependency-path: gpt/package-lock.json
+      - name: Install dependencies
+        working-directory: gpt
+        run: npm ci
+      - name: Run syntax checks and tests
+        working-directory: gpt
+        run: npm test
