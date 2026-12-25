@@ -68,12 +68,18 @@
     <section id="panel_planet_parent" class="world-wrap" aria-label="Игровая планета">
       <canvas id="world"></canvas>
     </section>
+    <div id="chat_planet_divider" aria-hidden="true"></div>
 
     <form id="bottom_line" class="chat-form" autocomplete="off">
-      <button id="smileButton" type="button" aria-label="Смайлы"><img src="/assets/galaxy/chat/smile@2x.png" alt=""></button>
+      <button id="smileButton" type="button" aria-label="Смайлы"><img src="/assets/galaxy/mid-emo.svg" alt=""></button>
       <input id="chatInput" maxlength="300" placeholder="Текст сообщения" autocomplete="off" aria-label="Текст сообщения">
-      <button type="submit" aria-label="Отправить"><img src="/assets/galaxy/chat/send@2x.png" alt=""></button>
+      <button type="submit" aria-label="Отправить"><img src="/assets/galaxy/mid-send.svg" alt=""></button>
     </form>
+    <div id="reconnecting_panel" class="reconnecting-panel hidden" role="status">
+      <span class="reconnecting-spinner" aria-hidden="true"></span>
+      <span id="reconnecting_text">Подключение...</span>
+      <button id="reconnecting_exit" type="button">Выход</button>
+    </div>
   </main>
 
   <dialog id="recoveryDialog">
