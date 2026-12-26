@@ -1,4 +1,4 @@
-name: GPT game checks
+name: GPT game checks (source reconstruction)
 
 on:
   push:
