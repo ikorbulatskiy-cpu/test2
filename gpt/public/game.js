@@ -176,7 +176,9 @@ async function drawCharacterAvatar(canvas, appearance) {
 }
 function fillProfile() {
   if (!character) return;
-  $("#menuCharacterName").textContent = character.nickname || "";\n  drawCharacterAvatar($("#menuCharacterAvatar"), character.appearance);\n  drawCharacterAvatar($("#profileCharacterAvatar"), character.appearance);
+  $("#menuCharacterName").textContent = character.nickname || "";
+  drawCharacterAvatar($("#menuCharacterAvatar"), character.appearance);
+  drawCharacterAvatar($("#profileCharacterAvatar"), character.appearance);
   $("#profileCharacterName").textContent = character.nickname || "";
   const gender = character.gender === "female" ? "Девушка" : character.gender === "male" ? "Парень" : "";
   $("#profileCharacterGender").textContent = gender;
