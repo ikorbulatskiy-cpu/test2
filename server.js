@@ -16,8 +16,20 @@ let saveQueue = Promise.resolve();
 function persist() { saveQueue = saveQueue.then(() => writeFile(dataFile, JSON.stringify(characters, null, 2))); return saveQueue; }
 const app = express();
 const httpServer = createServer(app);
-const io = new Server(httpServer, { cors: { origin: false } });
+const allowedOrigins = ["https://ikorbulatskiy-cpu.github.io", "https://galaxy-web-production-c1446ff2.up.railway.app"];
+const io = new Server(httpServer, { cors: { origin: allowedOrigins, methods: ["GET", "POST"] } });
 app.disable("x-powered-by");
+app.use((req, res, next) => {
+  const origin = req.headers.origin;
+  if (allowedOrigins.includes(origin)) {
+    res.setHeader("Access-Control-Allow-Origin", origin);
+    res.setHeader("Vary", "Origin");
+    res.setHeader("Access-Control-Allow-Methods", "GET, POST, OPTIONS");
+    res.setHeader("Access-Control-Allow-Headers", "Content-Type");
+  }
+  if (req.method === "OPTIONS") return res.sendStatus(204);
+  next();
+});
 app.use(express.json({ limit: "10kb" }));
 app.use(express.static(path.join(root, "public")));
 app.get("/health", (_req, res) => res.json({ ok: true, app: "Galaxy Web", stage: "standalone-client" }));
