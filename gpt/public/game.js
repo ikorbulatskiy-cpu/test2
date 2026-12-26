@@ -215,6 +215,35 @@ function appendMessage(message) {
   } else list.append(row);
   list.scrollTop = list.scrollHeight;
 }
+
+// Galaxy 10.0.13 emoticon picker: exact shortcode registry and original panel order.
+const smilePanel = $("#panel_smile");
+const smileButton = $("#smile_button");
+const smileGrid = $("#emoticons_grid");
+const chatInput = $("#chatInput");
+if (window.GalaxySmiles) {
+  window.GalaxySmiles.mount(smileGrid, chatInput);
+}
+function setSmilePanel(open) {
+  const visible = typeof open === "boolean" ? open : smilePanel.classList.contains("hidden");
+  smilePanel.classList.toggle("hidden", !visible);
+  smilePanel.setAttribute("aria-hidden", String(!visible));
+  smileButton.setAttribute("aria-expanded", String(visible));
+}
+smileButton.setAttribute("aria-expanded", "false");
+smileButton.addEventListener("click", () => setSmilePanel());
+document.addEventListener("keydown", event => {
+  if (event.key === "Escape" && !smilePanel.classList.contains("hidden")) {
+    setSmilePanel(false);
+    smileButton.focus();
+  }
+});
+document.addEventListener("pointerdown", event => {
+  if (!smilePanel.classList.contains("hidden") &&
+      !smilePanel.contains(event.target) &&
+      !smileButton.contains(event.target)) setSmilePanel(false);
+});
+
 $("#bottom_line").addEventListener("submit",event=>{
   event.preventDefault(); const input=$("#chatInput"); const message=input.value.trim();
   if(message && socket?.connected) socket.emit("chat:send",{message});
