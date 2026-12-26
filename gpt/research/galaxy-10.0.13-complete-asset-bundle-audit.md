@@ -86,3 +86,68 @@ References:
 ## Important distinction for "authority" and "aura"
 
 The public product description confirms Authority as a progression system with stars/gems and unlockable benefits. The APK-derived runtime research confirms only the five aura image paths and the rating-to-aura threshold mapping. It does not establish that Authority rank, rating score, aura, and visual authority badge are the same data field. They must remain separate until the DEX model bindings and server responses prove their relationship.
+
+
+## Official FAQ and news: Authority, moderation and world systems
+
+Primary official sources reviewed on 2026-12-26:
+- FAQ: https://www.in-galaxy.com/faq
+- Product news: https://in-galaxy.com/news
+- Official web entry: https://galaxy.mobstudio.ru/web/
+
+### Authority facts confirmed by the official FAQ
+
+- Authority is a user status score measured in votes.
+- Accumulating votes unlocks titles and additional capabilities.
+- Titles can have visual effects ranging from a halo above the character to an aura around it.
+- The FAQ lists buying Authority stars, winning games, completing quests and inviting users through a referral link as ways to increase Authority.
+- Authority can govern the maximum duration for which a user can send another user to Prison.
+- Prison is a separate planet; a jailed character cannot leave until the sentence ends.
+- The FAQ warns that unjustified imprisonment can be reported to moderators and can itself be punished.
+- The FAQ describes moderators as regular community members granted additional powers after extended participation and a selection process. They review reports and are accountable for decisions.
+
+### Officially published Authority thresholds and benefits
+
+The May 19, 2026 news post documents these thresholds for specific new privileges:
+
+| Title shown by official news | Authority votes |
+|---|---:|
+| Всемогущий | 5,000+ |
+| Мистер / Мисс Вселенная | 10,000+ |
+| Легенда | 50,000+ |
+| Премьер | 100,000+ |
+| Страж | 500,000+ |
+| Император / Императрица | 1,000,000+ |
+| Повелитель / Повелительница | 5,000,000+ |
+| Хранитель / Хранительница | 10,000,000+ |
+| Бессмертный / Бессмертная | 50,000,000+ |
+| Великий / Великая | 100,000,000+ (published in the Nov 6, 2025 feature update) |
+
+These are thresholds attached to the named benefits in those dated news posts. They are not a complete rank ladder and must not be used to invent the missing lower titles, exact progression formula, or all privileges.
+
+### Specific benefits documented by the official news
+
+- 5,000+: up to 100 favorite planets.
+- 10,000+: improved Lucky Stars lottery prizes, including chances for new auras and Authority rubies/diamonds.
+- 50,000+: up to five favorite-gift and collection pages in Info.
+- 100,000+: better Daily Tasks rewards.
+- 500,000+: additional daily seasonal currency for VIP-card holders during events.
+- 1,000,000+: improved lockpick chest odds.
+- 5,000,000+: special comment effect.
+- 10,000,000+: title badges next to the nickname; the news says 15 badge variants with eligibility conditions.
+- 50,000,000+: ability to hide online and last-active status; additional privacy controls and improved prizes on selected game planets are described in the Nov 2025 update.
+- 100,000,000+: ability to imprison a user with any Authority in the Cell feature, according to the Nov 2025 update.
+
+### Official world and social-system scope
+
+The FAQ confirms:
+- Planets are chat rooms with up to 50 simultaneous users; users can create their own planets.
+- Characters can be customized and upgraded.
+- Pets can be accompanied on planets and require feeding/care; the FAQ states the catalog has grown beyond 500 pets.
+- Clans have their own journal/blog; a user can join one clan and follow multiple clans.
+- Games include Cannons & Barrels and event quests; games can award Authority.
+- The product includes a built-in currency, gifts, and paid content.
+- Recovery codes consist of Latin letters and digits; the FAQ says accounts inactive for 60 days may be reset, and never-funded characters may be deleted after 45 days.
+- The FAQ describes the moderator/report system and the rules against abuse, threats, prohibited content and fraud.
+
+This is product behavior documented by Mobstudio's own FAQ/news, not a recovered implementation. It must guide the parity checklist, while exact API fields, server formulas, permissions and DEX method wiring still require technical evidence.
