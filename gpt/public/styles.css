@@ -97,3 +97,61 @@ dialog code{display:block;padding:13px;background:var(--galaxy-main);text-align:
 .emoticon-panel{display:none;overflow:auto}
 .emoticon-panel:not(.hidden){display:block}
 .emoticons-grid{display:grid;grid-template-columns:repeat(6,minmax(0,1fr))}
+
+
+/* Galaxy 10.0.13 emoticon panel: six-column grid, matching the original GridView. */
+.emoticon-panel{
+  position:absolute;
+  z-index:25;
+  left:0;
+  right:0;
+  bottom:calc(56px + env(safe-area-inset-bottom));
+  max-height:42dvh;
+  padding:8px;
+  background:var(--galaxy-body);
+  border-top:1px solid var(--galaxy-separator);
+  box-shadow:0 -8px 24px rgba(0,0,0,.28);
+  overscroll-behavior:contain;
+}
+.emoticons-grid{
+  display:grid;
+  grid-template-columns:repeat(6,minmax(0,1fr));
+  gap:5px;
+}
+.galaxy-smile-choice{
+  min-width:0;
+  min-height:42px;
+  padding:4px 2px;
+  border:1px solid var(--galaxy-separator);
+  border-radius:4px;
+  background:var(--galaxy-second);
+  color:var(--galaxy-text);
+  font-size:11px;
+  line-height:1.15;
+  overflow-wrap:anywhere;
+}
+.galaxy-smile-choice:active{background:var(--galaxy-other)}
+.galaxy-smile-choice:focus-visible{outline:2px solid var(--galaxy-accent);outline-offset:1px}
+
+
+/* Galaxy 10.0.13 smile images: 20px inline chat sprites and native picker thumbnails. */
+.galaxy-smile-inline {
+  display:inline-block;
+  width:20px;
+  height:20px;
+  margin:0 1px;
+  object-fit:contain;
+  vertical-align:-5px;
+}
+.galaxy-smile-picker-image {
+  display:block;
+  width:28px;
+  height:28px;
+  margin:0 auto;
+  object-fit:contain;
+}
+.galaxy-smile-choice {
+  display:grid;
+  place-items:center;
+  min-height:42px;
+}
