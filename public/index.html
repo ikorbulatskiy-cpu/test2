@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#303645">
+  <title>Galaxy</title>
+  <link rel="stylesheet" href="/galaxy-assets/browser_new.css">
+  <link rel="stylesheet" href="/app.css">
+</head>
+<body class="web">
+  <main class="browser app-shell">
+    <section class="connection" aria-live="polite">
+      <span class="connection__dot"></span>
+      <span id="connection-status">Подключение…</span>
+    </section>
+    <section class="entry" aria-labelledby="entry-title">
+      <img class="entry__logo" src="/galaxy-assets/galaxy2@2x.png" alt="">
+      <h1 id="entry-title">Galaxy</h1>
+      <p class="entry__caption">Веб-версия на основе клиента Android 10.0.13</p>
+      <div class="entry__actions">
+        <button id="create-character" type="button">Создать персонажа</button>
+        <button id="restore-character" type="button">Уже есть персонаж</button>
+      </div>
+      <p class="entry__note">Экран входа и восстановления будет перенесён по исходной Android-разметке.</p>
+    </section>
+    <section class="room" aria-label="Структура игрового экрана">
+      <header class="room__header">
+        <span id="planet-name">Планета</span>
+        <span id="online-count">0</span>
+      </header>
+      <div class="room__chat" id="chat" aria-live="polite"></div>
+      <div class="room__world" id="planet-view" aria-label="Область PlanetView"></div>
+      <form class="room__composer" id="message-form">
+        <input id="message-input" type="text" autocomplete="off" placeholder="Сообщение" disabled>
+        <button type="submit" disabled aria-label="Отправить">➤</button>
+      </form>
+    </section>
+  </main>
+  <script src="/socket.io/socket.io.js"></script>
+  <script type="module" src="/app.js"></script>
+</body>
+</html>

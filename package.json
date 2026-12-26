@@ -1,0 +1,16 @@
+{
+  "name": "galaxy-web",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "assets:extract": "node scripts/extract-apk-assets.mjs",
+    "start": "node server.js",
+    "dev": "node --watch server.js",
+    "build": "npm run assets:extract"
+  },
+  "dependencies": {
+    "express": "^5.1.0",
+    "socket.io": "^4.8.1"
+  }
+}
