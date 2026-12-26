@@ -149,3 +149,12 @@ The profile header and chat rows now attempt to render the original layered char
 ## Other-character profile entry
 
 Chat message rows now expose a profile action through the nickname and avatar. The profile uses only data already present in the authenticated character payload or chat record: character ID, nickname, gender, and the original appearance descriptor. Historical chat loading selects the existing character gender and appearance alongside the message; live chat emits the same fields. The self-only logout action is hidden for other characters. No friend, gift, block, or other server action has been added because the APK layouts alone do not establish the corresponding backend behavior or permissions.
+
+
+## Current browser room adaptation (project layout, not native APK weights)
+
+- The browser room keeps the native screen roles distinct: toolbar, chat list, native `PlanetView` surface, composer, and six-column smile panel.
+- Incoming/outgoing chat rows retain the APK layout identities `chat_messageview` and `chat_mymessageview`. The avatar is nested inside a 52dp-class frame and rendered at 40dp-class size, based on the decoded XML map.
+- Default dark-theme color tokens are copied from `assets/themes.json` (themeId 1, `darkColors`).
+- The 64% chat / 36% world split is a GPT Game composition requested for this browser adaptation. It is not represented as a recovered Android `fr_planet.xml` weight or an original Galaxy measurement.
+- The source XML establishes that the planet surface is a custom native `PlanetView` and the chat list is a custom native `ChatView`; their complete internal rendering logic is not in the layout XML. The browser canvas therefore remains a port of the available world model, not an exact reproduction of the native renderer.
