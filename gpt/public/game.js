@@ -13,6 +13,9 @@ const gameWorld = new GPTWorldEngine.WorldState();
 const galaxyCommands = new GPTWorldEngine.GalaxyCommandAdapter(gameWorld);
 const spriteAssets = new GPTWorldEngine.SpriteAssetRegistry();
 const planetRenderer = new GPTWorldEngine.PlanetRenderer(ctx, (context, object, layers, phase, visual) => {
+  // Render explicitly stored GPT Game layers through the APK asset registry.
+  // Layer records are project-owned render data, not inferred Mobstudio fields.
+  spriteAssets.drawLayers(context, layers, object, phase);
   const galaxyVisual = object.galaxyVisual || visual?.galaxyVisual || null;
   if (galaxyVisual) spriteAssets.drawGalaxyVisual(context, object, galaxyVisual, phase);
 });
@@ -283,12 +286,16 @@ function appendMessage(message) {
   }
   head.append(name);
   if (time.textContent) head.append(time);
+  const avatarFrame = document.createElement("div");
+  avatarFrame.className = "chat-avatar-frame";
+  avatarFrame.dataset.sourceLayout = "chat_messageview_avatar_frame";
   const avatar = document.createElement("canvas");
   avatar.className = "chat-avatar";
   avatar.width = 80; avatar.height = 80;
   avatar.dataset.sourceViewId = "2131296761";
   avatar.setAttribute("aria-hidden", "true");
   drawCharacterAvatar(avatar, message.appearance);
+  avatarFrame.append(avatar);
   const bubble = document.createElement("div");
   bubble.className = "chat-line-bubble";
   bubble.dataset.drawable = mine ? "chat_mine_bubble" : "chat_other_bubble";
@@ -297,7 +304,7 @@ function appendMessage(message) {
   const content = document.createElement("div");
   content.className = "chat-content";
   content.append(head,bubble);
-  row.append(avatar,content);
+  row.append(avatarFrame,content);
   const list = $("#chatMessages");
   if (messageId) {
     const next = [...list.children].find(node => node.dataset.messageId && BigInt(node.dataset.messageId) > BigInt(messageId));

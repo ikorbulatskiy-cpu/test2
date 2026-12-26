@@ -330,12 +330,12 @@ test("Galaxy aura thresholds match the inspected xw1 rating mapping", () => {
 });
 
 
-test("browser client does not draw guessed renderLayers as original Galaxy character graphics", () => {
+test("browser client keeps project-owned object layers separate from original Galaxy character graphics", () => {
   const fs = require("node:fs");
   const path = require("node:path");
   const client = fs.readFileSync(path.join(__dirname, "../public/game.js"), "utf8");
   assert.doesNotMatch(client, /object\.appearance\?\.renderLayers/);
-  assert.doesNotMatch(client, /spriteAssets\.drawLayers/);
+  assert.match(client, /spriteAssets\.drawLayers\(context, layers, object, phase\)/);
   assert.match(client, /spriteAssets\.drawGalaxyVisual/);
   assert.match(client, /object\.galaxyVisual/);
   assert.match(client, /original\.yw1/);
@@ -698,4 +698,25 @@ test("chat rows preserve source appearance data without inventing profile action
   assert.doesNotMatch(game, /profileLogout/, "unverified profile/logout action must stay out");
   assert.match(server, /c\.gender,c\.appearance FROM \$\{SCHEMA\}\.chat_messages/);
   assert.match(server, /character_id: character\.id, nickname: character\.nickname, message, gender: character\.gender, appearance: character\.appearance/);
+});
+
+test("stored world render layers draw from the original Galaxy asset registry", () => {
+  const assets = new SpriteAssetRegistry();
+  const image = { naturalWidth: 32, naturalHeight: 48 };
+  assets.cache.set("hb/10_.webp", { image, loaded: true, failed: false });
+  const calls = [];
+  const context = {
+    save() { calls.push(["save"]); },
+    restore() { calls.push(["restore"]); },
+    drawImage(...args) { calls.push(["drawImage", ...args]); },
+    translate(...args) { calls.push(["translate", ...args]); },
+    rotate(...args) { calls.push(["rotate", ...args]); },
+    set globalAlpha(value) { calls.push(["alpha", value]); }
+  };
+  assets.drawLayers(context, [{ assetId: "10_", x: 12, y: 18, phase: 0 }], { x: 100, y: 200 }, 0);
+  const draw = calls.find(call => call[0] === "drawImage");
+  assert.ok(draw, "known stored asset layer should be drawn");
+  assert.equal(draw[1], image);
+  assert.deepEqual(draw.slice(2), [112, 218, 32, 48]);
+  assert.equal(calls.filter(call => call[0] === "drawImage").length, 1);
 });
