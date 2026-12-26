@@ -24,9 +24,13 @@ jobs:
         uses: actions/setup-node@v4
         with:
           node-version: 22
+      - name: Install APK decoder
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y apktool
       - name: Install dependencies
         run: npm install
-      - name: Extract original APK browser assets
+      - name: Extract APK assets and verify Android layouts
         run: npm run build
       - name: Configure Pages
         uses: actions/configure-pages@v5
