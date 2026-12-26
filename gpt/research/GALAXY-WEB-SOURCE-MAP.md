@@ -144,3 +144,8 @@ The profile cover now uses the original APK resource `nav_item_profile_bg0.jpg` 
 ## Original character avatar rendering
 
 The profile header and chat rows now attempt to render the original layered character appearance from the public appearance payload (yw1, i, l, and decoded state fields). The browser uses the existing Galaxy 10.0.13 graphic-block decoder, original hb/ image assets, and the same I41 placement calculation and layered sprite renderer used by the world. The avatar crop is calculated from loaded source-image bounds rather than hard-coded character dimensions. If appearance data is absent, incomplete, or references unavailable resources, the original APK default user-picture remains the fallback. No appearance values or body parts are fabricated.
+
+
+## Other-character profile entry
+
+Chat message rows now expose a profile action through the nickname and avatar. The profile uses only data already present in the authenticated character payload or chat record: character ID, nickname, gender, and the original appearance descriptor. Historical chat loading selects the existing character gender and appearance alongside the message; live chat emits the same fields. The self-only logout action is hidden for other characters. No friend, gift, block, or other server action has been added because the APK layouts alone do not establish the corresponding backend behavior or permissions.
