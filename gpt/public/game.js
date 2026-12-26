@@ -168,6 +168,24 @@ async function loadChat() {
     data.messages.forEach(appendMessage);
   } catch {}
 }
+const smilePanel = $("#panel_smile");
+const smileGrid = $("#emoticons_grid");
+const chatInput = $("#chatInput");
+if (window.GalaxySmiles) GalaxySmiles.mount(smileGrid, chatInput);
+$("#smile_button").addEventListener("click", () => {
+  const opening = smilePanel.classList.contains("hidden");
+  smilePanel.classList.toggle("hidden", !opening);
+  smilePanel.setAttribute("aria-hidden", String(!opening));
+  $("#smile_button").setAttribute("aria-expanded", String(opening));
+});
+document.addEventListener("pointerdown", event => {
+  if (smilePanel.classList.contains("hidden")) return;
+  if (smilePanel.contains(event.target) || $("#smile_button").contains(event.target)) return;
+  smilePanel.classList.add("hidden");
+  smilePanel.setAttribute("aria-hidden", "true");
+  $("#smile_button").setAttribute("aria-expanded", "false");
+});
+
 function appendMessage(message) {
   const messageId = message.id === undefined || message.id === null ? null : String(message.id);
   if (messageId && renderedChatIds.has(messageId)) return;
@@ -203,7 +221,8 @@ function appendMessage(message) {
   const bubble = document.createElement("div");
   bubble.className = "chat-line-bubble";
   bubble.dataset.drawable = mine ? "chat_mine_bubble" : "chat_other_bubble";
-  bubble.textContent = message.message || "";
+  if (window.GalaxySmiles) GalaxySmiles.render(bubble, message.message || "");
+  else bubble.textContent = message.message || "";
   const content = document.createElement("div");
   content.className = "chat-content";
   content.append(head,bubble);
@@ -219,6 +238,9 @@ $("#bottom_line").addEventListener("submit",event=>{
   event.preventDefault(); const input=$("#chatInput"); const message=input.value.trim();
   if(message && socket?.connected) socket.emit("chat:send",{message});
   input.value=""; input.blur();
+  $("#panel_smile").classList.add("hidden");
+  $("#panel_smile").setAttribute("aria-hidden", "true");
+  $("#smile_button").setAttribute("aria-expanded", "false");
 });
 function resizeCanvas() {
   const rect=canvas.getBoundingClientRect(), dpr=Math.min(window.devicePixelRatio||1,2);
