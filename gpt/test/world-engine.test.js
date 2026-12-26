@@ -699,3 +699,24 @@ test("chat profile entry uses source appearance and public fields without adding
   assert.match(server, /c\.gender,c\.appearance FROM \$\{SCHEMA\}\.chat_messages/);
   assert.match(server, /character_id: character\.id, nickname: character\.nickname, message, gender: character\.gender, appearance: character\.appearance/);
 });
+
+test("stored world render layers draw from the original Galaxy asset registry", () => {
+  const assets = new SpriteAssetRegistry();
+  const image = { naturalWidth: 32, naturalHeight: 48 };
+  assets.cache.set("hb/b0_.webp", { image, loaded: true, failed: false });
+  const calls = [];
+  const context = {
+    save() { calls.push(["save"]); },
+    restore() { calls.push(["restore"]); },
+    drawImage(...args) { calls.push(["drawImage", ...args]); },
+    translate(...args) { calls.push(["translate", ...args]); },
+    rotate(...args) { calls.push(["rotate", ...args]); },
+    set globalAlpha(value) { calls.push(["alpha", value]); }
+  };
+  assets.drawLayers(context, [{ assetId: "b0_", x: 12, y: 18, phase: 0 }], { x: 100, y: 200 }, 0);
+  const draw = calls.find(call => call[0] === "drawImage");
+  assert.ok(draw, "known stored asset layer should be drawn");
+  assert.equal(draw[1], image);
+  assert.deepEqual(draw.slice(2), [112, 218, 32, 48]);
+  assert.equal(calls.filter(call => call[0] === "drawImage").length, 1);
+});
