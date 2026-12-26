@@ -315,7 +315,7 @@ function appendMessage(message) {
   const head = document.createElement("div");
   head.className = "chat-line-head";
   head.dataset.layout = mine ? "chat_mymessageview_header" : "chat_messageview_header";
-  const name = document.createElement("strong");
+  const name = document.createElement("button");
   name.className = "chat-line-name";
   name.type = "button";
   name.textContent = message.nickname || "";
