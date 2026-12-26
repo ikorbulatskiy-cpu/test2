@@ -1,26 +1,23 @@
-const status = document.querySelector("#connection-status");
-const statusBar = document.querySelector(".connection");
-const socket = typeof window.io === "function" ? window.io() : null;
+const codeInput = document.querySelector("#recovery-code");
+const submitButton = document.querySelector("#recovery-submit");
+const notice = document.querySelector("#entry-notice");
 
-if (socket) {
-  socket.on("connect", () => {
-    status.textContent = "Соединение установлено";
-    statusBar.classList.add("is-connected");
-  });
-  socket.on("disconnect", () => {
-    status.textContent = "Нет соединения";
-    statusBar.classList.remove("is-connected");
-  });
-  socket.on("system:status", (payload) => {
-    if (payload?.message) status.textContent = payload.message;
-  });
-} else {
-  status.textContent = "Статический просмотр. Онлайн-сервер ещё не подключён.";
-}
+codeInput.addEventListener("input", () => {
+  codeInput.value = codeInput.value.replace(/\s/g, "").slice(0, 10);
+  submitButton.disabled = codeInput.value.length !== 10;
+  notice.textContent = "";
+});
+
+document.querySelector("#recovery-form").addEventListener("submit", (event) => {
+  event.preventDefault();
+  if (codeInput.value.length !== 10) return;
+  notice.textContent = "В APK нет серверного API авторизации. Вход не отправлен.";
+});
 
 document.querySelector("#create-character").addEventListener("click", () => {
-  status.textContent = "Экран регистрации ещё не перенесён из исходного WebView.";
+  notice.textContent = "Форма создания персонажа загружается в оригинальном приложении через удалённый WebView. Её HTML в APK отсутствует.";
 });
-document.querySelector("#restore-character").addEventListener("click", () => {
-  status.textContent = "Экран восстановления будет перенесён по исходной разметке.";
+
+document.querySelector("#forgot-recovery").addEventListener("click", () => {
+  notice.textContent = "Восстановление кода требует оригинального серверного сервиса.";
 });
