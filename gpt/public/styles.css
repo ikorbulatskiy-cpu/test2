@@ -238,3 +238,10 @@ dialog code{display:block;padding:13px;background:var(--galaxy-main);text-align:
 .galaxy-profile-facts dd{margin:0;text-align:right}
 .galaxy-profile-dialog>.galaxy-menu-item{width:calc(100% - 32px);margin:0 16px;background:#4b566b;text-align:center}
 
+
+
+/* Source-backed character sprite previews reuse original layered assets. */
+.galaxy-menu-avatar,.galaxy-profile-avatar,.chat-avatar{display:block;object-fit:contain;background-color:#303746;background-image:url("/assets/galaxy-res/drawable-xhdpi-v4/default_userpic.png");background-position:center;background-repeat:no-repeat;background-size:contain}
+.galaxy-menu-avatar{width:56px;height:56px;flex:0 0 56px}
+.galaxy-profile-avatar{width:72px;height:72px}
+.chat-avatar{width:40px;height:40px;flex:0 0 40px;border-radius:50%}
