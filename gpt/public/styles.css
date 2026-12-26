@@ -205,8 +205,9 @@ dialog code{display:block;padding:13px;background:var(--galaxy-main);text-align:
 /* Message rows follow the decoded Galaxy chat_messageview / chat_mymessageview hierarchy. */
 .chat-line{display:flex;align-items:flex-start;gap:6px;max-width:100%;padding:2px 0}
 .chat-line.is-mine{flex-direction:row-reverse}
-.chat-avatar{width:40px;height:40px;flex:0 0 40px;object-fit:cover;border:0;border-radius:50%;background:transparent}
-.chat-content{min-width:0;max-width:calc(100% - 46px)}
+.chat-avatar-frame{width:52px;height:52px;flex:0 0 52px;display:grid;place-items:center;overflow:hidden}
+.chat-avatar{display:block;width:40px;height:40px;flex:0 0 40px;object-fit:contain}
+.chat-content{min-width:0;max-width:calc(100% - 58px)}
 .chat-line-head{min-height:17px;gap:7px;padding:0 8px 2px}
 .chat-line-name{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .chat-line-time{flex:0 0 auto;font-weight:300;color:var(--galaxy-muted);font-size:11px}
