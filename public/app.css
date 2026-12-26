@@ -1,28 +1,32 @@
 :root {
   color-scheme: dark;
-  font-family: Roboto, Arial, sans-serif;
   background: #303645;
-  color: #fff;
 }
 * { box-sizing: border-box; }
-html, body { width: 100%; height: 100%; margin: 0; overflow: hidden; }
-.client-bar {
-  position: relative;
-  z-index: 2;
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 12px;
-  min-height: 38px;
-  padding: 6px max(12px, env(safe-area-inset-right)) 6px max(12px, env(safe-area-inset-left));
-  background: #1d2331;
-  border-bottom: 1px solid rgba(255,255,255,.12);
-  font-size: 12px;
+html, body {
+  width: 100%;
+  height: 100%;
+  min-height: 100%;
+  margin: 0;
+  overflow: hidden;
+  background: #303645;
 }
-.client-bar__label { color: rgba(255,255,255,.72); }
-.client-bar__link { color: #ddee73; text-decoration: none; white-space: nowrap; }
-.client { width: 100%; height: calc(100dvh - 38px); background: #303645; }
-.client iframe { display: block; width: 100%; height: 100%; border: 0; background: #303645; }
-@supports (height: 100svh) {
-  .client { height: calc(100svh - 38px); }
+.client {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  height: 100dvh;
+  padding: 0;
+  margin: 0;
+  background: #303645;
+}
+.client iframe {
+  display: block;
+  width: 100%;
+  height: 100%;
+  border: 0;
+  margin: 0;
+  padding: 0;
+  background: #303645;
 }
