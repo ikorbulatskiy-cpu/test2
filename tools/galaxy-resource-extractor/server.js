@@ -98,7 +98,9 @@ async function downloadAsset(url) {
   const buffer = Buffer.from(await response.arrayBuffer());
   if (buffer.length > MAX_BYTES) throw new Error("File exceeds configured size limit");
   if (/text\/html/i.test(type)) throw new Error("HTML page is not treated as an asset");
-  const pathname = new URL(finalUrl).pathname.replace(/^\\/web\\//, "").replace(/^\\/+/, "");
+  let pathname = new URL(finalUrl).pathname;
+  if (pathname.startsWith("/web/")) pathname = pathname.slice(5);
+  pathname = pathname.split("/").filter(Boolean).join("/");
   const name = pathname.split("/").map(part => part.replace(/[^a-zA-Z0-9._-]/g, "_")).filter(Boolean).join("/") || "resource.bin";
   return { url, name, type, buffer };
 }
