@@ -201,14 +201,15 @@ test("non-looping animation holds the configured final frame", () => {
 });
 
 
-test("Galaxy room composer and toolbar bindings match the restored screen markup", () => {
+test("Galaxy room composer and source-backed toolbar bindings match the screen markup", () => {
   const fs = require("node:fs");
   const path = require("node:path");
   const html = fs.readFileSync(path.join(__dirname, "../public/index.html"), "utf8");
   const client = fs.readFileSync(path.join(__dirname, "../public/game.js"), "utf8");
-  for (const id of ["ab_back_button", "ab_planet_name", "ab_user_number_online", "ab_planet_menu", "panel_chat", "panel_planet_parent", "bottom_line", "chatInput"]) {
+  for (const id of ["ab_back_button", "ab_planet_name", "ab_user_number_online", "panel_chat", "panel_planet_parent", "bottom_line", "chatInput"]) {
     assert.match(html, new RegExp('id="' + id + '"'), "missing Galaxy view id: " + id);
   }
+  assert.doesNotMatch(html, /id="ab_planet_menu"/, "unverified menu must stay out of the source-backed room");
   assert.match(client, /\$\("#bottom_line"\)\.addEventListener\("submit"/, "composer submit must bind to bottom_line");
   assert.doesNotMatch(client, /\$\("#chatForm"\)/, "stale invented chatForm selector must not return");
 });
@@ -687,15 +688,14 @@ test("server exposes an exact local Galaxy asset inventory without claiming miss
 });
 
 
-test("chat profile entry uses source appearance and public fields without adding privileged actions", () => {
+test("chat rows preserve source appearance data without inventing profile actions", () => {
   const fs = require("node:fs");
   const path = require("node:path");
   const game = fs.readFileSync(path.join(__dirname, "../public/game.js"), "utf8");
   const server = fs.readFileSync(path.join(__dirname, "../server.js"), "utf8");
-  assert.match(game, /name\.type = "button"/);
-  assert.match(game, /openCharacterProfile\(\{/);
   assert.match(game, /drawCharacterAvatar\(avatar, message\.appearance\)/);
-  assert.match(game, /profileLogout"\)\.hidden = !isSelf/);
+  assert.doesNotMatch(game, /openCharacterProfile\(/, "unverified profile action must stay out");
+  assert.doesNotMatch(game, /profileLogout/, "unverified profile/logout action must stay out");
   assert.match(server, /c\.gender,c\.appearance FROM \$\{SCHEMA\}\.chat_messages/);
   assert.match(server, /character_id: character\.id, nickname: character\.nickname, message, gender: character\.gender, appearance: character\.appearance/);
 });
