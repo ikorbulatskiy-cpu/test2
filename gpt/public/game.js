@@ -195,6 +195,8 @@ function appendMessage(message) {
   const mine = String(message.character_id ?? "") === String(character?.id ?? "");
   row.className = "chat-line" + (mine ? " is-mine" : "");
   row.dataset.layout = mine ? "chat_mymessageview" : "chat_messageview";
+  row.dataset.sourceLayout = mine ? "chat_mymessageview" : "chat_messageview";
+  if (message.appearance && typeof message.appearance === "object") row.dataset.appearance = JSON.stringify(message.appearance);
   const head = document.createElement("div");
   head.className = "chat-line-head";
   head.dataset.layout = mine ? "chat_mymessageview_header" : "chat_messageview_header";
@@ -215,7 +217,8 @@ function appendMessage(message) {
   if (time.textContent) head.append(time);
   const avatar = document.createElement("img");
   avatar.className = "chat-avatar";
-  avatar.src = "/assets/galaxy/default_userpic.png";
+  avatar.src = message.avatarUrl || "/assets/galaxy/default_userpic.png";
+  avatar.dataset.sourceViewId = "2131296761";
   avatar.alt = "";
   avatar.loading = "lazy";
   const bubble = document.createElement("div");
