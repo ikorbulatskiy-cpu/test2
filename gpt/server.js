@@ -468,7 +468,7 @@ app.get("/api/chat/:planet", async (req, res) => {
   if (planet !== ROOM_ID) return res.status(404).json({ error: "Планета не найдена." });
   try {
     const result = await pool.query(
-      `SELECT m.id,m.character_id,m.nickname,m.message,m.created_at,c.appearance FROM ${SCHEMA}.chat_messages m JOIN ${SCHEMA}.characters c ON c.id=m.character_id WHERE m.planet=$1 ORDER BY m.id DESC LIMIT 50`,
+      `SELECT m.id,m.character_id,m.nickname,m.message,m.created_at,c.gender,c.appearance FROM ${SCHEMA}.chat_messages m JOIN ${SCHEMA}.characters c ON c.id=m.character_id WHERE m.planet=$1 ORDER BY m.id DESC LIMIT 50`,
       [planet]
     );
     res.json({ messages: result.rows.reverse() });
@@ -528,7 +528,7 @@ io.on("connection", async socket => {
           [character.id, character.nickname, ROOM_ID, message]
         );
         io.to(ROOM_ID).emit("chat:message", {
-          id: saved.rows[0].id, character_id: character.id, nickname: character.nickname, message, appearance: character.appearance,
+          id: saved.rows[0].id, character_id: character.id, nickname: character.nickname, gender: character.gender, message, appearance: character.appearance,
           createdAt: saved.rows[0].created_at
         });
       } catch (error) { socket.emit("chat:error", { message: "Сообщение не отправлено." }); }
