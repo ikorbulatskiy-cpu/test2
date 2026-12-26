@@ -227,7 +227,7 @@ dialog code{display:block;padding:13px;background:var(--galaxy-main);text-align:
 .galaxy-menu-close{text-align:center;color:#a8dca5;border-bottom:0}
 .galaxy-profile-dialog{padding:0 0 12px}
 .galaxy-profile-card{position:relative;min-height:190px;padding:0 16px 14px;background:#303746}
-.galaxy-profile-cover{height:92px;margin:0 -16px;background:linear-gradient(135deg,#59667b,#303746 75%)}
+.galaxy-profile-cover{height:92px;margin:0 -16px;background-image:linear-gradient(rgba(20,25,36,.18),rgba(20,25,36,.55)),url('/assets/galaxy-res/drawable-nodpi-v4/nav_item_profile_bg0.jpg');background-size:cover;background-position:center}
 .galaxy-profile-close{position:absolute;right:10px;top:8px;width:36px;height:36px;border:0;border-radius:50%;background:rgba(0,0,0,.25);color:#fff;font-size:25px}
 .galaxy-profile-avatar{display:block;width:72px;height:72px;margin-top:-38px;border:3px solid #414859;border-radius:50%;object-fit:cover;background:#303746}
 .galaxy-profile-name{margin-top:8px;font-size:18px;font-weight:600;overflow-wrap:anywhere}
