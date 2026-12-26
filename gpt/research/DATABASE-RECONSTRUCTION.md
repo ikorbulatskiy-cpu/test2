@@ -38,6 +38,8 @@ Fields such as `recovery_hash`, `nickname_key`, `planet`, `collection_kind`, and
 
 ## Migration decision
 
+No SQL migration file is created by this reconstruction branch. The current schema remains exactly as it is until a server-side source establishes a concrete additive change.
+
 No migration is added to imitate an unknown Mobstudio schema. No existing table, account, or row is renamed, dropped, rewritten, or copied.
 
 The current JSONB payload columns remain the loss-preserving boundary for decoded client data whose server-side meaning is not yet known. Once authoritative server evidence is available, changes must be delivered as additive migrations, with a before/after schema diff and tests against a disposable database first.
