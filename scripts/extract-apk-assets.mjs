@@ -33,6 +33,33 @@ try {
     }
   }
 
+  const sourceLayoutsOut = path.join(root, "public", "web", "original-source", "layout");
+  await mkdir(sourceLayoutsOut, { recursive: true });
+  for (const name of ["ac_galaxy_login.xml", "ac_galaxy_register.xml", "ac_galaxy_full.xml", "fr_planet.xml"]) {
+    const source = path.join(sourceLayouts, name);
+    try { await cp(source, path.join(sourceLayoutsOut, name)); } catch (error) {
+      if (error.code !== "ENOENT") throw error;
+    }
+  }
+
+  const sourceValues = path.join(decoded, "res", "values");
+  const valuesOut = path.join(root, "public", "web", "original-source", "values");
+  await mkdir(valuesOut, { recursive: true });
+  for (const name of ["strings.xml", "colors.xml", "dimens.xml"]) {
+    const source = path.join(sourceValues, name);
+    try { await cp(source, path.join(valuesOut, name)); } catch (error) {
+      if (error.code !== "ENOENT") throw error;
+    }
+  }
+
+  const originalResources = path.join(root, "public", "web", "original-resources");
+  await rm(originalResources, { recursive: true, force: true });
+  await mkdir(originalResources, { recursive: true });
+  for (const directory of await readdir(path.join(decoded, "res"), { withFileTypes: true })) {
+    if (!directory.isDirectory() || !/^(drawable|mipmap)/.test(directory.name)) continue;
+    await cp(path.join(decoded, "res", directory.name), path.join(originalResources, directory.name), { recursive: true });
+  }
+
   const sourceAssets = path.join(decoded, "assets");
   await readdir(sourceAssets);
   await rm(output, { recursive: true, force: true });
