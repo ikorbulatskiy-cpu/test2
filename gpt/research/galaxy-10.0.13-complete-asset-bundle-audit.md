@@ -60,3 +60,29 @@ This is a feature inventory, not evidence of private server implementation or ex
 5. Capture or recover server-fed examples before implementing opaque character payloads, action payloads, or ranking/authority rules.
 
 No missing asset, API response, server-side rule, label, or click action is synthesized in this audit.
+
+
+## Additional public-source findings (2026-12-26)
+
+The Google Play listing for package `ru.mobstudio.andgalaxy` describes the following currently advertised feature families:
+
+- Planets and public/private chat.
+- Character appearance, costumes, clothing, hairstyles, Shop and Wish List.
+- Authority progression, Authority stars/gems, Lucky Stars and Achievements.
+- Strategy and intellectual games, including special Game Planets and Cannons & Barrels.
+- Seasonal events and event currency/quest games.
+- Pets, gangs, Find a Match, Gifts, Ask Me and WatsUp.
+
+The 10.0.13 release notes reproduced by APKFab state: new navigation, chat composer moved below the planet, full-screen main menu, night mode for the chat window, color themes, a new Main section, and new smiles/emotions. This gives a concrete 10.0.13 parity checklist; it does not provide implementation source or backend contracts.
+
+Public version indexes identify package `ru.mobstudio.andgalaxy`, version `10.0.13`, versionCode `10001300`, with the XAPK/APKS release distributed around September 2026. Third-party APK mirrors are discovery references only; before treating a downloaded package as authoritative, compare its package ID, versionCode, signing certificate and file digest against a trusted store build.
+
+References:
+- Official Google Play listing: https://play.google.com/store/apps/details?id=ru.mobstudio.andgalaxy
+- Official Galaxy web client: https://galaxy.mobstudio.ru/web/
+- APKFab version 10.0.13 release notes and package metadata: https://apkfab.com/ru/anonymous-chat-rooms-galaxy/ru.mobstudio.andgalaxy
+- APKCombo version history: https://apkcombo.com/galaxy/ru.mobstudio.andgalaxy/old-versions/
+
+## Important distinction for "authority" and "aura"
+
+The public product description confirms Authority as a progression system with stars/gems and unlockable benefits. The APK-derived runtime research confirms only the five aura image paths and the rating-to-aura threshold mapping. It does not establish that Authority rank, rating score, aura, and visual authority badge are the same data field. They must remain separate until the DEX model bindings and server responses prove their relationship.
