@@ -56,3 +56,32 @@ This makes the original 10.0.13 image/font/script resources available to the web
 ## Rebuild rule
 
 Do not replace unresolved text, registration screens, backgrounds, menus, or interaction sequences with invented equivalents. Decode or locate the original source first, then port the verified behavior to the browser.
+
+## Exact account-entry screen resources
+
+The APK's `ac_galaxy_login2.xml` is the account-entry layout with:
+
+- `logo_title` image at the top, with a 72dp source height.
+- A `My characters` title and the saved-character RecyclerView.
+- A 52dp `Create character` button.
+- A separate `I have an account` action beneath it.
+- The empty-character panel is present in the layout but marked `GONE` in the decoded XML.
+- The create button drawable is `bu_start_register.xml`: solid `#58BA56`, 52dp high, 20dp corner radius.
+- The secondary action uses `login_user_item_bg.xml`: `#414859` with 20dp corners.
+- The empty-state icon is the APK vector `login_empty_icon.xml` (72dp square).
+
+The resource table maps these original English labels:
+- `CLIENT_TEXT_444`: “My characters”.
+- `CLIENT_TEXT_273`: “Create character”.
+- `CLIENT_TEXT_445`: “I have an account”.
+- `CLIENT_TEXT_485`: “Create a new character or enter your recovery code”.
+- `CLIENT_TEXT_283`: “Add another character”.
+- `CLIENT_TEXT_275`: “Recovery code”.
+- `CLIENT_TEXT_467`: “Forgot recovery code”.
+- `CLIENT_TEXT_84`: “Continue”.
+
+The browser APK's DEX contains the registration service action `a=user_reg`, and the registration activity layout itself contains a full-screen `GalaxyWebView`. Therefore the registration form's HTML/CSS and its full field sequence are server-delivered, not bundled in the APK. The browser bridge exposes `sendRegister`, `recoveryCode`, and `getRegInf`. The actual production page source was not included in the archive.
+
+## Web-port boundary
+
+The browser main-account screen now uses the original `logo_title.png`, the original `ac_galaxy_login2` content order, and the original source labels translated to Russian. The existing GPT Game account API remains the backend for its characters. The account creation form in GPT Game is still an adaptation of that backend, not a claim that the remote Mobstudio registration HTML has been recovered.
