@@ -9,7 +9,7 @@ const archive = path.join(root, "Galaxy 2.zip");
 const output = path.join(root, "public", "web", "assets");
 const temp = await mkdtemp(path.join(tmpdir(), "galaxy-web-"));
 try {
-  const entries = execFileSync("unzip", ["-Z1", archive], { encoding: "utf8" }).split(/\\r?\\n/).filter(Boolean);
+  const entries = execFileSync("unzip", ["-Z1", archive], { encoding: "utf8" }).split(/\r?\n/).filter(Boolean);
   const apkEntry = entries.find((entry) => path.posix.basename(entry) === "Galaxy-10.0.13.apk");
   if (!apkEntry) throw new Error("Galaxy-10.0.13.apk was not found inside Galaxy 2.zip.");
   const apkPath = path.join(temp, "Galaxy-10.0.13.apk");
