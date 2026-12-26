@@ -85,3 +85,19 @@ The browser APK's DEX contains the registration service action `a=user_reg`, and
 ## Web-port boundary
 
 The browser main-account screen now uses the original `logo_title.png`, the original `ac_galaxy_login2` content order, and the original source labels translated to Russian. The existing GPT Game account API remains the backend for its characters. The account creation form in GPT Game is still an adaptation of that backend, not a claim that the remote Mobstudio registration HTML has been recovered.
+
+
+## Imported original APK assets
+
+The original files from `Galaxy-10.0.13/assets/` are now committed under `gpt/public/assets/galaxy/`. The import reused the original Git blob objects from the extracted APK tree; it did not redraw, recompress, rename, or synthesize the files.
+
+Verified import inventory:
+- 438 source asset files present in the browser public directory.
+- 186 files in `hb/`.
+- 5 files in `aura/`.
+- 20 files in `rating/`.
+- 133 individual files in `smiles/`.
+- Remaining root-level images, stylesheets, scripts, and supporting assets are preserved at their original relative paths.
+- The two `assets/dexopt/` profiling files were not copied because they are runtime profiling metadata, not browser assets.
+
+The existing `express.static(public)` middleware serves these committed files at `/assets/galaxy/*`. The original APK source and resource fallback routes remain available. No database, authentication, Socket.IO, or world-server code was changed by this asset import.
