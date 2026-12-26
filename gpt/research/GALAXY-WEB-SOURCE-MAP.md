@@ -114,3 +114,23 @@ The existing source-verified shortcode registry and 90-ID picker sequence from t
 - The source CSS confirms the original inline smile display size is 20 × 20 CSS pixels. The picker uses the original six-column structure; exact native Android cell metrics are not inferred for the browser.
 
 The GitHub Actions run for commit `930d0dfcf057ab053ae409f1ce0f265989f785d4` completed the syntax checks and test step successfully.
+
+
+## Original chat and profile-related Android layouts
+
+Decoded binary XML from the Galaxy 10.0.13 APK confirms these structures:
+
+- `chat_messageview.xml`: incoming message row uses a ConstraintLayout, a 40dp-class avatar ImageView in a 52dp-class frame, a message container with minimum/maximum width constraints, a bold single-line nickname, message text, a light-weight timestamp, and an overlay ImageView.
+- `chat_messageview2.xml`: alternate compact incoming row uses the same avatar/frame and message content hierarchy in LinearLayouts.
+- `chat_mymessageview.xml` and `chat_mymessageview2.xml`: outgoing messages use a right-aligned layout, message text and timestamp, and the same avatar/frame family. The compact layout also includes a delivery/status image.
+- `chat_join_part_view.xml`: system join/leave text is centered in a ConstraintLayout using the original NonClippableTextView.
+- `ad_nav_item_profile.xml`: navigation profile header uses a 300dp × 156dp-class card, a cover image, a dark overlay, a 80dp avatar frame, a name, a three-line description, and a bottom currency/balance row.
+- `nav_menu.xml`: profile navigation is a collapsing app-bar with cover art, toolbar, nickname, two-line description, currency row, and a list below.
+- `profile_layout.xml`: compact profile/balance widget contains an avatar, a bottom currency strip, balance text, and a trailing icon.
+- `fr_action_menu.xml`: action menu is a centered vertical card with a header (avatar, title, description), optional four-column action strip, list area, and bottom action.
+- `fr_tabbed_menu.xml`: tabbed menu is a centered vertical card with two equal-width tabs, a list area, and bottom action.
+- `fr_input_text.xml`: text-entry dialog uses a centered CardView, optional title row, EditText, and two uppercase text actions.
+
+The browser chat rows now carry the decoded source-layout identity and preserve the public character appearance object in the real-time event, matching the appearance already returned by chat history. The visual row structure and source-derived spacing are updated without fabricating profile fields or avatar art. The original default user-picture resource remains the fallback when the backend has no avatar URL.
+
+The profile/menu layouts above are structural evidence only. The APK layout XML does not establish all menu labels, profile data fields, actions, or server responses; those are not fabricated in the browser client.
