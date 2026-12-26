@@ -101,3 +101,16 @@ Verified import inventory:
 - The two `assets/dexopt/` profiling files were not copied because they are runtime profiling metadata, not browser assets.
 
 The existing `express.static(public)` middleware serves these committed files at `/assets/galaxy/*`. The original APK source and resource fallback routes remain available. No database, authentication, Socket.IO, or world-server code was changed by this asset import.
+
+
+## Original smile picker in the browser client
+
+The existing source-verified shortcode registry and 90-ID picker sequence from the Galaxy 10.0.13 client are now loaded by the GPT Game browser client from `gpt/public/galaxy-smiles.js`.
+
+- The registry retains the source aliases and numeric IDs; the picker sequence is the original ordered list, not a newly arranged selection.
+- Picker images load from the imported original files at `/assets/galaxy/smiles/smile_00.webp` through `smile_132.webp`.
+- The composer smile button opens the six-column picker. Selecting a smile inserts its original shortcode into the message input.
+- Incoming chat text is rendered as text nodes plus the corresponding original image, not injected as HTML.
+- The source CSS confirms the original inline smile display size is 20 × 20 CSS pixels. The picker uses the original six-column structure; exact native Android cell metrics are not inferred for the browser.
+
+The GitHub Actions run for commit `930d0dfcf057ab053ae409f1ce0f265989f785d4` completed the syntax checks and test step successfully.
