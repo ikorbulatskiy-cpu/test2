@@ -188,3 +188,14 @@ dialog code{display:block;padding:13px;background:var(--galaxy-main);text-align:
 @media(min-width:760px){
   .auth-content{width:100%;max-width:none;padding-left:20px;padding-right:20px}
 }
+
+
+/* Original Galaxy 10.0.13 six-column emoticon picker. */
+.game-shell{position:relative}
+.emoticon-panel:not(.hidden){position:absolute;z-index:20;left:0;right:0;bottom:calc(56px + env(safe-area-inset-bottom));height:min(34dvh,260px);min-height:160px;padding:6px 4px;overflow-y:auto;overscroll-behavior:contain;background:#252525;border-top:1px solid rgba(255,255,255,.12)}
+.emoticons-grid{grid-template-columns:repeat(6,minmax(0,1fr));gap:2px}
+.galaxy-smile-choice{display:grid;place-items:center;min-width:0;aspect-ratio:1;padding:2px;border:0;border-radius:3px;background:transparent}
+.galaxy-smile-choice:active{background:rgba(255,255,255,.15)}
+.galaxy-smile-picker-image{display:block;width:40px;height:40px;max-width:100%;object-fit:contain}
+.galaxy-smile-inline{display:inline-block;width:20px;height:20px;vertical-align:-5px;object-fit:contain}
+@media(min-width:760px){.emoticon-panel:not(.hidden){left:auto;right:8px;width:min(420px,60vw);height:260px;bottom:calc(56px + env(safe-area-inset-bottom));border:1px solid rgba(255,255,255,.12)}}
