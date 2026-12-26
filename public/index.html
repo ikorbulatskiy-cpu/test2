@@ -9,103 +9,52 @@
 </head>
 <body>
   <main id="app">
-    <section id="home" class="screen">
-      <div class="panel">
-        <img class="logo" src="./web/assets/galaxy2@2x.png" alt="Galaxy">
-        <h1>Создайте нового персонажа или введите код восстановления</h1>
-        <div id="saved-characters" class="saved-characters">
-          <div class="empty-state">
-            <div class="empty-icon">✦</div>
-            <div class="empty-title">Нет персонажей</div>
+    <section id="auth" class="auth-screen">
+      <div class="auth-card">
+        <img class="logo" src="./web/assets/galaxy2@2x.png" alt="Galaxy" onerror="this.hidden=true">
+        <p class="eyebrow">GALAXY · ВЕБ-КЛИЕНТ</p>
+        <h1 id="auth-title">Создать персонажа</h1>
+        <form id="register-form">
+          <label>Имя персонажа<input id="nickname" maxlength="20" minlength="2" autocomplete="nickname" required placeholder="Введите никнейм"></label>
+          <div class="two-fields">
+            <label>Пол<select id="gender"><option value="male">Мужской</option><option value="female">Женский</option></select></label>
+            <label>Внешность<select id="look"><option value="1">Вариант 1</option><option value="2">Вариант 2</option><option value="3">Вариант 3</option></select></label>
           </div>
-        </div>
-        <button id="create-open" class="action action-primary" type="button">Создать персонажа</button>
-        <button id="recovery-open" class="action action-secondary" type="button">Ввести код восстановления</button>
-        <button id="forgot-open" class="link-action" type="button">Забыли код восстановления?</button>
-      </div>
-    </section>
-
-    <section id="create" class="screen" hidden>
-      <div class="panel creator-panel">
-        <button class="back" data-back="home" type="button" aria-label="Назад">‹</button>
-        <div class="step-label">1 / 2</div>
-        <h1>Создание персонажа</h1>
-        <div class="field-label">Выберите персонажа</div>
-        <div class="gender-grid">
-          <button class="choice selected" data-gender="male" type="button">
-            <img src="./web/assets/male1@2x.png" alt="">
-            <span>Мужской</span>
-          </button>
-          <button class="choice" data-gender="female" type="button">
-            <img src="./web/assets/female1@2x.png" alt="">
-            <span>Женский</span>
-          </button>
-        </div>
-        <div class="field-label">Вариант внешности</div>
-        <div class="look-grid">
-          <button class="look-choice selected" data-look="1" type="button"><img src="./web/assets/body1@2x.png" alt="Вариант 1"></button>
-          <button class="look-choice" data-look="2" type="button"><img src="./web/assets/body2@2x.png" alt="Вариант 2"></button>
-        </div>
-        <button id="creator-next" class="action action-primary" type="button">Продолжить</button>
-      </div>
-    </section>
-
-    <section id="nickname" class="screen" hidden>
-      <div class="panel creator-panel">
-        <button class="back" data-back="create" type="button" aria-label="Назад">‹</button>
-        <div class="step-label">2 / 2</div>
-        <h1>Имя персонажа</h1>
-        <form id="create-form">
-          <label class="field-label" for="nickname-input">Никнейм</label>
-          <input id="nickname-input" name="nickname" maxlength="20" autocomplete="nickname" required>
-          <button class="action action-primary" type="submit">Создать персонажа</button>
+          <button class="primary" type="submit">Создать персонажа</button>
         </form>
-        <p id="create-message" class="message" role="status"></p>
-      </div>
-    </section>
-
-    <section id="recovery" class="screen" hidden>
-      <div class="panel">
-        <button class="back" data-back="home" type="button" aria-label="Назад">‹</button>
-        <h1>Введите код восстановления</h1>
-        <form id="recovery-form">
-          <label class="field-label" for="recovery-code">Код восстановления (10 символов)</label>
-          <input id="recovery-code" name="recoveryCode" minlength="10" maxlength="10" autocomplete="off" autocapitalize="characters" spellcheck="false" required>
-          <button class="action action-primary" type="submit">Продолжить</button>
+        <form id="login-form" hidden>
+          <label>Код восстановления<input id="recovery" minlength="10" maxlength="10" autocomplete="off" autocapitalize="characters" placeholder="10 символов" required></label>
+          <button class="primary" type="submit">Войти в игру</button>
         </form>
-        <p id="recovery-message" class="message" role="status"></p>
+        <button id="switch-auth" class="text-button" type="button">Уже есть персонаж? Войти</button>
+        <p id="auth-message" class="message" role="status"></p>
+        <p class="fineprint">Это самостоятельный веб-клиент. Аккаунты создаются на сервере этого сайта.</p>
       </div>
     </section>
 
-    <section id="forgot" class="screen" hidden>
-      <div class="panel">
-        <button class="back" data-back="home" type="button" aria-label="Назад">‹</button>
-        <h1>Забыли код восстановления?</h1>
-        <p class="help-text">Код восстановления показывается при создании персонажа. Если вы сохранили персонажа на устройстве, проверьте список персонажей на главном экране. Для восстановления кода по нику требуется серверная функция оригинальной Galaxy, которой нет в локальных материалах APK.</p>
-        <button class="action action-secondary" data-back="home" type="button">Назад</button>
+    <section id="world" class="game-screen" hidden>
+      <header class="topbar">
+        <button id="leave" class="back-button" aria-label="Выйти">‹</button>
+        <div class="planet-title"><strong>Планета</strong><span id="online-count">1 онлайн</span></div>
+        <span id="clock" class="clock">--:--</span>
+      </header>
+      <div class="world-wrap">
+        <div id="world-scene" class="world-scene" aria-label="Игровой мир">
+          <div class="planet-glow"></div><div class="cloud cloud-a"></div><div class="cloud cloud-b"></div>
+          <div class="ground"></div>
+          <div id="players" class="players"></div>
+          <div class="world-hint">Нажми на место, чтобы переместить персонажа</div>
+          <div class="mobile-pad"><button data-move="left">←</button><button data-move="up">↑</button><button data-move="down">↓</button><button data-move="right">→</button></div>
+        </div>
       </div>
-    </section>
-
-    <section id="created" class="screen" hidden>
-      <div class="panel">
-        <img class="logo small-logo" src="./web/assets/galaxy2@2x.png" alt="Galaxy">
-        <h1>Персонаж создан</h1>
-        <p class="help-text">Сохраните код восстановления. Он потребуется для входа на другом устройстве.</p>
-        <div id="new-code" class="recovery-code"></div>
-        <button id="copy-code" class="action action-primary" type="button">Скопировать код</button>
-        <button id="finish-create" class="action action-secondary" type="button">Продолжить</button>
-      </div>
-    </section>
-
-    <section id="character" class="screen" hidden>
-      <div class="panel">
-        <img class="logo small-logo" src="./web/assets/galaxy2@2x.png" alt="Galaxy">
-        <h1 id="character-name"></h1>
-        <p class="help-text">Персонаж сохранён на сервере веб-версии.</p>
-        <button id="logout" class="action action-secondary" type="button">Выход</button>
-      </div>
+      <section class="chat-panel">
+        <div class="chat-heading"><span>Чат комнаты</span><span id="connection">Подключение…</span></div>
+        <div id="messages" class="messages" aria-live="polite"></div>
+        <form id="chat-form" class="chat-form"><input id="chat-input" maxlength="300" autocomplete="off" placeholder="Написать сообщение…"><button type="submit" aria-label="Отправить">➤</button></form>
+      </section>
     </section>
   </main>
+  <script src="https://galaxy-web-production-c1446ff2.up.railway.app/socket.io/socket.io.js"></script>
   <script src="./app.js"></script>
 </body>
 </html>
