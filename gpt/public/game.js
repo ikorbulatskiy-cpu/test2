@@ -203,7 +203,8 @@ function appendMessage(message) {
   const bubble = document.createElement("div");
   bubble.className = "chat-line-bubble";
   bubble.dataset.drawable = mine ? "chat_mine_bubble" : "chat_other_bubble";
-  bubble.textContent = message.message || "";
+  if (window.GalaxySmiles) window.GalaxySmiles.render(bubble, message.message || "");
+  else bubble.textContent = message.message || "";
   const content = document.createElement("div");
   content.className = "chat-content";
   content.append(head,bubble);
