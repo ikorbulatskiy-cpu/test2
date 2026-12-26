@@ -10,11 +10,17 @@
 <body class="galaxy-client">
   <main id="auth" class="auth-shell">
     <section class="auth-content" aria-label="Вход в Galaxy">
-      <section id="loginEmpty" class="login-empty">
-        <div id="login_user_list" class="saved-character-list" aria-label="Сохранённые персонажи"></div>
+      <section id="loginEmpty" class="login-empty" data-source-layout="ac_galaxy_login2">
+        <div class="login-logo-wrap">
+          <img class="login-logo" src="/assets/galaxy-res/drawable-xhdpi-v4/logo_title.png" alt="Galaxy">
+        </div>
+        <section class="login-character-panel">
+          <h1 class="login-heading">Мои персонажи</h1>
+          <div id="login_user_list" class="saved-character-list" aria-label="Сохранённые персонажи"></div>
+        </section>
         <div class="auth-actions" role="group" aria-label="Действия с персонажем">
           <button class="tab active" data-tab="create" type="button">Создать персонажа</button>
-          <button class="tab" data-tab="recover" type="button">Восстановить по коду</button>
+          <button class="tab" data-tab="recover" type="button">У меня есть аккаунт</button>
         </div>
       </section>
       <section id="authFormPanel" class="auth-form-panel hidden">
@@ -43,10 +49,6 @@
       <div class="planet-name">
         <strong id="ab_planet_name" data-android-view-id="2131296278"></strong>
         <span class="online-indicator"><i aria-hidden="true"></i><b id="ab_user_number" data-android-view-id="2131296281"></b><span id="ab_user_number_online" data-android-view-id="2131296282">online</span></span>
-      </div>
-      <div class="toolbar-actions">
-        <button id="ab_rocket" class="toolbar-button" type="button" aria-label="Действие" data-android-view-id="2131296279" data-android-drawable-id="2131231194"><img src="/assets/galaxy/rocket.svg" alt=""></button>
-        <button id="ab_planet_menu" class="toolbar-button" type="button" aria-label="Меню" data-android-view-id="2131296277" data-android-drawable-id="2131230765"><img src="/assets/galaxy/ab-menu-kebab.svg" alt=""></button>
       </div>
     </header>
 
@@ -90,6 +92,7 @@
   </dialog>
   <script src="/socket.io/socket.io.js"></script>
   <script src="/world-engine.js"></script>
+  <script src="/galaxy-smiles.js"></script>
   <script src="/game.js"></script>
 </body>
 </html>

@@ -1,0 +1,181 @@
+.smile-big { background-image:url('smiles@2x.png');-webkit-background-size:80px 680px;background-size:80px 680px;
+width:20px; height:20px; display:inline-block; position:relative; top:2px; margin-left:1px; margin-right:1px; vertical-align:0px;}
+
+.smile-big.s3 {
+	vertical-align:-2px !important;
+}
+
+.smile-big.s1 { background-position:0 0px; }
+.smile-big.s2 { background-position:-20px 0; }
+.smile-big.s3 { background-position:-40px 0; }
+.smile-big.s4 { background-position:-60px 0; }
+
+.smile-big.s5 { background-position:0 -20px; }
+.smile-big.s6 { background-position:-20px -20px; }
+.smile-big.s7 { background-position:-40px -20px; }
+.smile-big.s8 { background-position:-60px -20px; }
+
+.smile-big.s9 { background-position:0 -40px; }
+.smile-big.s10 { background-position:-20px -40px; }
+.smile-big.s11 { background-position:-40px -40px; }
+.smile-big.s12 { background-position:-60px -40px; }
+
+.smile-big.s13 { background-position:0 -60px; }
+.smile-big.s14 { background-position:-20px -60px; }
+.smile-big.s15 { background-position:-40px -60px; }
+.smile-big.s16 { background-position:-60px -60px; }
+
+.smile-big.s17 { background-position:0 -80px; }
+.smile-big.s18 { background-position:-20px -80px; }
+.smile-big.s19 { background-position:-40px -80px; }
+.smile-big.s20 { background-position:-60px -80px; }
+
+.smile-big.s21 { background-position:0 -100px; }
+.smile-big.s22 { background-position:-20px -100px; }
+.smile-big.s23 { background-position:-40px -100px; }
+.smile-big.s24 { background-position:-60px -100px; }
+
+.smile-big.s25 { background-position:0 -120px; }
+.smile-big.s26 { background-position:-20px -120px; }
+.smile-big.s27 { background-position:-40px -120px; }
+.smile-big.s28 { background-position:-60px -120px; }
+
+.smile-big.s29 { background-position:0 -140px; }
+.smile-big.s30 { background-position:-20px -140px; }
+.smile-big.s31 { background-position:-40px -140px; }
+.smile-big.s32 { background-position:-60px -140px; }
+
+.smile-big.s33 { background-position:0 -160px; }
+.smile-big.s34 { background-position:-20px -160px; }
+.smile-big.s35 { background-position:-40px -160px; }
+.smile-big.s36 { background-position:-60px -160px; }
+
+.smile-big.s37 { background-position:0 -180px; }
+.smile-big.s38 { background-position:-20px -180px; }
+.smile-big.s39 { background-position:-40px -180px; }
+.smile-big.s40 { background-position:-60px -180px; }
+
+.smile-big.s41 { background-position:0 -200px; }
+.smile-big.s42 { background-position:-20px -200px; }
+.smile-big.s43 { background-position:-40px -200px; }
+.smile-big.s44 { background-position:-60px -200px; }
+
+.smile-big.s45 { background-position:0 -220px; }
+.smile-big.s46 { background-position:-20px -220px; }
+.smile-big.s47 { background-position:-40px -220px; }
+.smile-big.s48 { background-position:-60px -220px; }
+
+.smile-big.s49 { background-position:0 -240px; }
+.smile-big.s50 { background-position:-20px -240px; }
+.smile-big.s51 { background-position:-40px -240px; }
+.smile-big.s52 { background-position:-60px -240px; }
+
+.smile-big.s53 { background-position:0 -260px; }
+.smile-big.s54 { background-position:-20px -260px; }
+.smile-big.s55 { background-position:-40px -260px; }
+.smile-big.s56 { background-position:-60px -260px; }
+
+.smile-big.s57 { background-position:0 -280px; }
+.smile-big.s58 { background-position:-20px -280px; }
+.smile-big.s59 { background-position:-40px -280px; }
+.smile-big.s60 { background-position:-60px -280px; }
+
+.smile-big.s61 { background-position:0 -300px; }
+.smile-big.s62 { background-position:-20px -300px; }
+.smile-big.s63 { background-position:-40px -300px; }
+.smile-big.s64 { background-position:-60px -300px; }
+
+.smile-big.s65 { background-position:0 -320px; }
+.smile-big.s66 { background-position:-20px -320px; }
+
+.smile-big.s67 { background-position:-40px -320px; }
+.smile-big.s68 { background-position:-60px -320px; }
+.smile-big.s69 { background-position:0 -340px; }
+.smile-big.s70 { background-position:-20px -340px; }
+.smile-big.s71 { background-position:-40px -340px; }
+.smile-big.s72 { background-position:-60px -340px; }
+
+.smile-big.s73 { background-position:0 -360px; }
+.smile-big.s74 { background-position:-20px -360px; }
+.smile-big.s75 { background-position:-40px -360px; }
+.smile-big.s76 { background-position:-60px -360px; }
+
+/* 9.1 */
+
+.smile-big.s77 { background-position:0 -380px; }
+.smile-big.s78 { background-position:-20px -380px; }
+.smile-big.s79 { background-position:-40px -380px; }
+.smile-big.s80 { background-position:-60px -380px; }
+
+.smile-big.s81 { background-position:0 -400px; }
+.smile-big.s82 { background-position:-20px -400px; }
+.smile-big.s83 { background-position:-40px -400px; }
+.smile-big.s84 { background-position:-60px -400px; }
+
+.smile-big.s85 { background-position:0 -420px; }
+.smile-big.s86 { background-position:-20px -420px; }
+.smile-big.s87 { background-position:-40px -420px; }
+.smile-big.s88 { background-position:-60px -420px; }
+
+.smile-big.s89 { background-position:0 -440px; }
+.smile-big.s90 { background-position:-20px -440px; }
+.smile-big.s91 { background-position:-40px -440px; }
+.smile-big.s92 { background-position:-60px -440px; }
+
+.smile-big.s93 { background-position:0 -460px; }
+.smile-big.s94 { background-position:-20px -460px; }
+
+/* 9.4 */
+
+.smile-big.s95 { background-position:-40px -460px; }
+.smile-big.s96 { background-position:-60px -460px; }
+
+.smile-big.s97 { background-position:0 -480px; }
+.smile-big.s98 { background-position:-20px -480px; }
+.smile-big.s99 { background-position:-40px -480px; }
+.smile-big.s100 { background-position:-60px -480px; }
+
+.smile-big.s101 { background-position:0 -500px; }
+.smile-big.s102 { background-position:-20px -500px; }
+.smile-big.s103 { background-position:-40px -500px; }
+.smile-big.s104 { background-position:-60px -500px; }
+
+.smile-big.s105 { background-position:0 -520px; }
+.smile-big.s106 { background-position:-20px -520px; }
+.smile-big.s107 { background-position:-40px -520px; }
+.smile-big.s108 { background-position:-60px -520px; }
+
+.smile-big.s109 { background-position:0 -540px; }
+.smile-big.s110 { background-position:-20px -540px; }
+
+/* 9.5 */
+
+.smile-big.s111 { background-position:-40px -540px; }
+.smile-big.s112 { background-position:-60px -540px; }
+
+.smile-big.s113 { background-position:0 -560px; }
+.smile-big.s114 { background-position:-20px -560px; }
+.smile-big.s115 { background-position:-40px -560px; }
+.smile-big.s116 { background-position:-60px -560px; }
+
+.smile-big.s117 { background-position:0 -580px; }
+.smile-big.s118 { background-position:-20px -580px; }
+.smile-big.s119 { background-position:-40px -580px; }
+.smile-big.s120 { background-position:-60px -580px; }
+
+.smile-big.s121 { background-position:0 -600px; }
+.smile-big.s122 { background-position:-20px -600px; }
+.smile-big.s123 { background-position:-40px -600px; }
+.smile-big.s124 { background-position:-60px -600px; }
+
+.smile-big.s125 { background-position:0 -620px; }
+.smile-big.s126 { background-position:-20px -620px; }
+.smile-big.s127 { background-position:-40px -620px; }
+.smile-big.s128 { background-position:-60px -620px; }
+
+.smile-big.s129 { background-position:0 -640px; }
+.smile-big.s130 { background-position:-20px -640px; }
+.smile-big.s131 { background-position:-40px -640px; }
+.smile-big.s132 { background-position:-60px -640px; }
+
+.smile-big.s133 { background-position:0 -660px; }

@@ -1,15 +1,17 @@
-name: GPT game checks
+name: GPT game checks (source reconstruction)
 
 on:
   push:
     branches:
       - gpt-game-foundation
+      - feature/rebuild-gpt-game-browser-client
     paths:
       - "gpt/**"
       - ".github/workflows/gpt-game-tests.yml"
   pull_request:
     branches:
       - gpt-game-foundation
+      - feature/rebuild-gpt-game-browser-client
     paths:
       - "gpt/**"
       - ".github/workflows/gpt-game-tests.yml"

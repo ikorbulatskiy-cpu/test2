@@ -110,6 +110,71 @@ $("#ab_back_button").addEventListener("click", showAuth);
 
 
 
+
+async function drawCharacterAvatar(canvas, appearance) {
+  if (!canvas) return;
+  const context = canvas.getContext("2d");
+  const size = canvas.width;
+  context.clearRect(0, 0, size, size);
+  const fallback = () => {
+    const image = new Image();
+    image.onload = () => {
+      context.clearRect(0, 0, size, size);
+      const scale = Math.min(size / image.naturalWidth, size / image.naturalHeight);
+      const width = image.naturalWidth * scale, height = image.naturalHeight * scale;
+      context.drawImage(image, (size - width) / 2, (size - height) / 2, width, height);
+    };
+    image.src = AVATAR_FALLBACK_URL;
+  };
+  if (!appearance || typeof appearance.yw1 !== "string" || !appearance.yw1) { fallback(); return; }
+  let visual;
+  try {
+    visual = GPTWorldEngine.buildGalaxyCharacterVisual(appearance.yw1, Number.isInteger(appearance.i) ? appearance.i : undefined, typeof appearance.l === "string" ? appearance.l : "", 1, appearance);
+  } catch (error) {
+    console.warn("Galaxy avatar data is incomplete:", error.message);
+    fallback();
+    return;
+  }
+  const key = JSON.stringify(appearance);
+  const cached = avatarRenderCache.get(key);
+  if (cached) { context.drawImage(cached, 0, 0, size, size); return; }
+  const items = [];
+  for (const group of visual.groups || []) {
+    if (group.visible === false || (group.kind !== "e6" && group.kind !== "j41")) continue;
+    for (const item of [...(group.auxiliaryImages || []), ...(group.images || [])]) {
+      if (item?.assetPath) items.push({item, group});
+    }
+  }
+  const paths = [...new Set(items.map(({item}) => item.assetPath))];
+  await Promise.all(paths.map(path => spriteAssets.loadPath(path)));
+  const bounds = [];
+  for (const {item, group} of items) {
+    const entry = spriteAssets.cache.get(item.assetPath);
+    if (!entry?.loaded || entry.failed) continue;
+    const rect = GPTWorldEngine.calculateI41DestinationRect(item.width || entry.image.naturalWidth, item.height || entry.image.naturalHeight, item.x, item.y, item.flags, visual.scale);
+    if (!rect) continue;
+    const x = rect.x + Number(group.offsetX || 0) * visual.scale;
+    const y = rect.y + Number(group.offsetY || 0) * visual.scale;
+    bounds.push({left:x, top:y, right:x+rect.width, bottom:y+rect.height});
+  }
+  if (!bounds.length) { fallback(); return; }
+  const left = Math.min(...bounds.map(rect => rect.left));
+  const top = Math.min(...bounds.map(rect => rect.top));
+  const right = Math.max(...bounds.map(rect => rect.right));
+  const bottom = Math.max(...bounds.map(rect => rect.bottom));
+  const width = Math.max(1, right-left), height = Math.max(1, bottom-top);
+  const fit = Math.min(size * 0.84 / width, size * 0.9 / height);
+  const drawCanvas = document.createElement("canvas");
+  drawCanvas.width = size; drawCanvas.height = size;
+  const drawContext = drawCanvas.getContext("2d");
+  drawContext.translate((size - width * fit) / (2 * fit) - left, (size - height * fit) / (2 * fit) - top);
+  drawContext.scale(fit, fit);
+  spriteAssets.drawGalaxyVisual(drawContext, {x:0, y:0}, visual, 0);
+  avatarRenderCache.set(key, drawCanvas);
+  context.clearRect(0, 0, size, size);
+  context.drawImage(drawCanvas, 0, 0, size, size);
+}
+
 function connectWorld() {
   socket = io({auth:{token}});
   socket.on("connect", () => $("#reconnecting_panel").classList.add("hidden"));
@@ -168,6 +233,24 @@ async function loadChat() {
     data.messages.forEach(appendMessage);
   } catch {}
 }
+const smilePanel = $("#panel_smile");
+const smileGrid = $("#emoticons_grid");
+const chatInput = $("#chatInput");
+if (window.GalaxySmiles) GalaxySmiles.mount(smileGrid, chatInput);
+$("#smile_button").addEventListener("click", () => {
+  const opening = smilePanel.classList.contains("hidden");
+  smilePanel.classList.toggle("hidden", !opening);
+  smilePanel.setAttribute("aria-hidden", String(!opening));
+  $("#smile_button").setAttribute("aria-expanded", String(opening));
+});
+document.addEventListener("pointerdown", event => {
+  if (smilePanel.classList.contains("hidden")) return;
+  if (smilePanel.contains(event.target) || $("#smile_button").contains(event.target)) return;
+  smilePanel.classList.add("hidden");
+  smilePanel.setAttribute("aria-hidden", "true");
+  $("#smile_button").setAttribute("aria-expanded", "false");
+});
+
 function appendMessage(message) {
   const messageId = message.id === undefined || message.id === null ? null : String(message.id);
   if (messageId && renderedChatIds.has(messageId)) return;
@@ -177,10 +260,15 @@ function appendMessage(message) {
   const mine = String(message.character_id ?? "") === String(character?.id ?? "");
   row.className = "chat-line" + (mine ? " is-mine" : "");
   row.dataset.layout = mine ? "chat_mymessageview" : "chat_messageview";
+  row.dataset.sourceLayout = mine ? "chat_mymessageview" : "chat_messageview";
+  row.dataset.characterId = String(message.character_id ?? "");
+  row.dataset.nickname = message.nickname || "";
+  row.dataset.gender = message.gender || "";
+  if (message.appearance && typeof message.appearance === "object") row.dataset.appearance = JSON.stringify(message.appearance);
   const head = document.createElement("div");
   head.className = "chat-line-head";
   head.dataset.layout = mine ? "chat_mymessageview_header" : "chat_messageview_header";
-  const name = document.createElement("strong");
+  const name = document.createElement("span");
   name.className = "chat-line-name";
   name.textContent = message.nickname || "";
   const time = document.createElement("time");
@@ -195,15 +283,17 @@ function appendMessage(message) {
   }
   head.append(name);
   if (time.textContent) head.append(time);
-  const avatar = document.createElement("img");
+  const avatar = document.createElement("canvas");
   avatar.className = "chat-avatar";
-  avatar.src = "/assets/galaxy/default_userpic.png";
-  avatar.alt = "";
-  avatar.loading = "lazy";
+  avatar.width = 80; avatar.height = 80;
+  avatar.dataset.sourceViewId = "2131296761";
+  avatar.setAttribute("aria-hidden", "true");
+  drawCharacterAvatar(avatar, message.appearance);
   const bubble = document.createElement("div");
   bubble.className = "chat-line-bubble";
   bubble.dataset.drawable = mine ? "chat_mine_bubble" : "chat_other_bubble";
-  bubble.textContent = message.message || "";
+  if (window.GalaxySmiles) GalaxySmiles.render(bubble, message.message || "");
+  else bubble.textContent = message.message || "";
   const content = document.createElement("div");
   content.className = "chat-content";
   content.append(head,bubble);
@@ -219,6 +309,9 @@ $("#bottom_line").addEventListener("submit",event=>{
   event.preventDefault(); const input=$("#chatInput"); const message=input.value.trim();
   if(message && socket?.connected) socket.emit("chat:send",{message});
   input.value=""; input.blur();
+  $("#panel_smile").classList.add("hidden");
+  $("#panel_smile").setAttribute("aria-hidden", "true");
+  $("#smile_button").setAttribute("aria-expanded", "false");
 });
 function resizeCanvas() {
   const rect=canvas.getBoundingClientRect(), dpr=Math.min(window.devicePixelRatio||1,2);

@@ -31,22 +31,47 @@ app.disable("x-powered-by");
 app.use(express.json({ limit: "32kb" }));
 app.use(express.static(path.join(__dirname, "public")));
 
+// Serve the extracted Galaxy 10.0.13 source resources to the browser client.
+// These are the original APK assets, not generated substitutes.
+const GALAXY_SOURCE_ROOT = path.join(__dirname, "research", "galaxy-2-unpacked", "apk-contents", "Galaxy-10.0.13");
+// Keep the app's established /assets/galaxy/* URLs, but resolve missing files
+// from the original Galaxy APK asset tree instead of fabricated placeholders.
+app.use("/assets/galaxy", express.static(path.join(GALAXY_SOURCE_ROOT, "assets"), {
+  immutable: true,
+  maxAge: "1y"
+}));
+app.use("/assets/galaxy-source", express.static(path.join(GALAXY_SOURCE_ROOT, "assets"), {
+  immutable: true,
+  maxAge: "1y"
+}));
+app.use("/assets/galaxy-res", express.static(path.join(GALAXY_SOURCE_ROOT, "res"), {
+  immutable: true,
+  maxAge: "1y"
+}));
+
 const GALAXY_HB_ASSETS = new Set(GALAXY_ASSET_PATHS.filter(assetPath => assetPath.startsWith("hb/")));
 const galaxyAssetCache = new Map();
 
 app.get("/api/assets/galaxy/status", (_req, res) => {
   const root = path.join(__dirname, "public", "assets", "galaxy");
+  const sourceRoot = path.join(__dirname, "research", "galaxy-2-unpacked", "apk-contents", "Galaxy-10.0.13", "assets");
   const groups = {};
   const missing = [];
   let localFiles = 0;
+  let sourceFiles = 0;
   for (const assetPath of GALAXY_ASSET_PATHS) {
     const group = assetPath.includes("/") ? assetPath.slice(0, assetPath.indexOf("/")) : "root";
-    groups[group] = groups[group] || { registered: 0, local: 0, missing: 0 };
+    groups[group] = groups[group] || { registered: 0, local: 0, source: 0, missing: 0 };
     groups[group].registered += 1;
-    const fullPath = path.join(root, ...assetPath.split("/"));
+    const relative = path.join(...assetPath.split("/"));
+    const fullPath = path.join(root, relative);
+    const sourcePath = path.join(sourceRoot, relative);
     if (fs.existsSync(fullPath) && fs.statSync(fullPath).isFile()) {
       groups[group].local += 1;
       localFiles += 1;
+    } else if (fs.existsSync(sourcePath) && fs.statSync(sourcePath).isFile()) {
+      groups[group].source += 1;
+      sourceFiles += 1;
     } else {
       groups[group].missing += 1;
       missing.push(assetPath);
@@ -56,6 +81,7 @@ app.get("/api/assets/galaxy/status", (_req, res) => {
     manifestAssets: 344,
     registeredPaths: GALAXY_ASSET_PATHS.length,
     localFiles,
+    sourceFiles,
     missingFiles: missing.length,
     remoteProxyCategories: ["hb", "aura", "rating"],
     localOnlyCategories: ["smiles"],
@@ -442,7 +468,7 @@ app.get("/api/chat/:planet", async (req, res) => {
   if (planet !== ROOM_ID) return res.status(404).json({ error: "Планета не найдена." });
   try {
     const result = await pool.query(
-      `SELECT m.id,m.character_id,m.nickname,m.message,m.created_at,c.appearance FROM ${SCHEMA}.chat_messages m JOIN ${SCHEMA}.characters c ON c.id=m.character_id WHERE m.planet=$1 ORDER BY m.id DESC LIMIT 50`,
+      `SELECT m.id,m.character_id,m.nickname,m.message,m.created_at,c.gender,c.appearance FROM ${SCHEMA}.chat_messages m JOIN ${SCHEMA}.characters c ON c.id=m.character_id WHERE m.planet=$1 ORDER BY m.id DESC LIMIT 50`,
       [planet]
     );
     res.json({ messages: result.rows.reverse() });
@@ -502,7 +528,7 @@ io.on("connection", async socket => {
           [character.id, character.nickname, ROOM_ID, message]
         );
         io.to(ROOM_ID).emit("chat:message", {
-          id: saved.rows[0].id, character_id: character.id, nickname: character.nickname, message,
+          id: saved.rows[0].id, character_id: character.id, nickname: character.nickname, message, gender: character.gender, appearance: character.appearance,
           createdAt: saved.rows[0].created_at
         });
       } catch (error) { socket.emit("chat:error", { message: "Сообщение не отправлено." }); }

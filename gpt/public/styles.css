@@ -97,3 +97,120 @@ dialog code{display:block;padding:13px;background:var(--galaxy-main);text-align:
 .emoticon-panel{display:none;overflow:auto}
 .emoticon-panel:not(.hidden){display:block}
 .emoticons-grid{display:grid;grid-template-columns:repeat(6,minmax(0,1fr))}
+
+/* Source-derived Galaxy 10.0.13 login2 layout.
+   Dimensions, labels, logo and drawable colors are mapped from APK resources. */
+.auth-shell{
+  justify-content:stretch;
+  align-items:stretch;
+  padding:env(safe-area-inset-top) 0 env(safe-area-inset-bottom);
+  background:var(--galaxy-body);
+}
+.auth-content{
+  width:100%;
+  max-width:none;
+  min-height:100%;
+  padding:0 20px 8px;
+}
+.login-empty{
+  width:100%;
+  min-height:100%;
+  padding:0;
+  justify-content:flex-start;
+  align-items:stretch;
+}
+.login-logo-wrap{
+  flex:0 0 72px;
+  width:100%;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+}
+.login-logo{
+  display:block;
+  width:100%;
+  height:72px;
+  object-fit:contain;
+}
+.login-character-panel{
+  flex:1 1 auto;
+  min-height:0;
+  display:flex;
+  flex-direction:column;
+}
+.login-heading{
+  flex:0 0 auto;
+  margin:20px 0 16px;
+  color:#545454;
+  font-family:Roboto,"Roboto-Medium",Arial,sans-serif;
+  font-size:14px;
+  line-height:20px;
+  font-weight:500;
+}
+.saved-character-list{
+  flex:1 1 auto;
+  min-height:0;
+  overflow:auto;
+}
+.auth-actions{
+  flex:0 0 auto;
+  display:flex;
+  flex-direction:column;
+  gap:0;
+  margin:0;
+  padding:0 0 0;
+}
+.auth-actions .tab{
+  width:100%;
+  min-height:52px;
+  height:52px;
+  border:0;
+  border-radius:0;
+  padding:0 12px;
+  font-size:14px;
+  font-weight:500;
+  text-transform:uppercase;
+}
+.auth-actions .tab[data-tab=create]{
+  background:#58ba56;
+  color:#fff;
+}
+.auth-actions .tab[data-tab=recover]{
+  height:48px;
+  min-height:48px;
+  margin-top:4px;
+  border-radius:12px;
+  background:#414859;
+  color:#58ba56;
+  text-transform:none;
+}
+.auth-actions .tab:active{filter:brightness(.94)}
+@media(min-width:760px){
+  .auth-content{width:100%;max-width:none;padding-left:20px;padding-right:20px}
+}
+
+
+/* Original Galaxy 10.0.13 six-column emoticon picker. */
+.game-shell{position:relative}
+.emoticon-panel:not(.hidden){position:absolute;z-index:20;left:0;right:0;bottom:calc(56px + env(safe-area-inset-bottom));height:min(34dvh,260px);min-height:160px;padding:6px 4px;overflow-y:auto;overscroll-behavior:contain;background:#252525;border-top:1px solid rgba(255,255,255,.12)}
+.emoticons-grid{grid-template-columns:repeat(6,minmax(0,1fr));gap:2px}
+.galaxy-smile-choice{display:grid;place-items:center;min-width:0;aspect-ratio:1;padding:2px;border:0;border-radius:3px;background:transparent}
+.galaxy-smile-choice:active{background:rgba(255,255,255,.15)}
+.galaxy-smile-picker-image{display:block;width:40px;height:40px;max-width:100%;object-fit:contain}
+.galaxy-smile-inline{display:inline-block;width:20px;height:20px;vertical-align:-5px;object-fit:contain}
+@media(min-width:760px){.emoticon-panel:not(.hidden){left:auto;right:8px;width:min(420px,60vw);height:260px;bottom:calc(56px + env(safe-area-inset-bottom));border:1px solid rgba(255,255,255,.12)}}
+
+
+/* Message rows follow the decoded Galaxy chat_messageview / chat_mymessageview hierarchy. */
+.chat-line{display:flex;align-items:flex-start;gap:6px;max-width:100%;padding:2px 0}
+.chat-line.is-mine{flex-direction:row-reverse}
+.chat-avatar{width:40px;height:40px;flex:0 0 40px;object-fit:cover;border:0;border-radius:50%;background:transparent}
+.chat-content{min-width:0;max-width:calc(100% - 46px)}
+.chat-line-head{min-height:17px;gap:7px;padding:0 8px 2px}
+.chat-line-name{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.chat-line-time{flex:0 0 auto;font-weight:300;color:var(--galaxy-muted);font-size:11px}
+.chat-line-bubble{min-width:0;padding:4px 8px;background:var(--galaxy-other);border-radius:4px;line-height:1.35;overflow-wrap:anywhere}
+.chat-line.is-mine .chat-line-bubble{background:var(--galaxy-mine);border-radius:4px}
+
+
+[hidden]{display:none!important}
