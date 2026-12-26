@@ -6,7 +6,6 @@ on:
       - feature/unpack-galaxy-2
     paths-ignore:
       - "gpt/research/galaxy-2-unpacked/**"
-      - "gpt/research/galaxy-2-unpacked/README.md"
 
 permissions:
   contents: write
@@ -27,40 +26,73 @@ jobs:
           git show origin/main:"Galaxy 2.zip" > /tmp/Galaxy-2.zip
           test -s /tmp/Galaxy-2.zip
 
-      - name: Safely extract archive
+      - name: Extract outer archive
         run: |
           python3 - <<'PY'
           from pathlib import Path
           from zipfile import ZipFile
-          import shutil
-
-          archive = Path("/tmp/Galaxy-2.zip")
           target = Path("gpt/research/galaxy-2-unpacked")
           target.mkdir(parents=True, exist_ok=True)
-
-          with ZipFile(archive) as zf:
+          with ZipFile("/tmp/Galaxy-2.zip") as zf:
               for item in zf.infolist():
                   name = item.filename.replace("\\", "/")
                   path = Path(name)
                   if path.is_absolute() or ".." in path.parts:
                       raise SystemExit(f"Unsafe archive path: {item.filename}")
               zf.extractall(target)
-
           files = [p for p in target.rglob("*") if p.is_file()]
-          if not files:
-              raise SystemExit("Archive extracted no files")
-          print(f"Extracted {len(files)} files into {target}")
+          print(f"Outer archive extracted: {len(files)} files")
           PY
 
-      - name: Add extraction note
+      - name: Extract APK contents
         run: |
-          cat > gpt/research/galaxy-2-unpacked/README-EXTRACTION.md <<'EOF'
-          # Galaxy 2 archive extraction
+          python3 - <<'PY'
+          from pathlib import Path
+          from zipfile import ZipFile
+          root = Path("gpt/research/galaxy-2-unpacked")
+          apks = list(root.rglob("*.apk"))
+          if not apks:
+              raise SystemExit("No APK files found in source archive")
+          total = 0
+          for apk in apks:
+              out = root / "apk-contents" / apk.stem
+              out.mkdir(parents=True, exist_ok=True)
+              with ZipFile(apk) as zf:
+                  for item in zf.infolist():
+                      name = item.filename.replace("\\", "/")
+                      path = Path(name)
+                      if path.is_absolute() or ".." in path.parts:
+                          raise SystemExit(f"Unsafe APK path in {apk}: {item.filename}")
+                  zf.extractall(out)
+              count = sum(1 for p in out.rglob("*") if p.is_file())
+              total += count
+              print(f"{apk.name}: {count} files -> {out}")
+          print(f"Total extracted APK files: {total}")
+          PY
 
-          Source archive: `Galaxy 2.zip` from the repository's `main` branch.
-          Extracted by GitHub Actions into this directory. The original archive remains in the repository root.
-          This is a source-material snapshot for research; it is not wired into the runtime automatically.
-          EOF
+      - name: Write extraction report
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+          root = Path("gpt/research/galaxy-2-unpacked")
+          files = [p for p in root.rglob("*") if p.is_file()]
+          report = [
+              "# Galaxy 2 archive extraction",
+              "",
+              "Source: `Galaxy 2.zip` from repository `main`.",
+              "The outer ZIP and every APK contained in it were extracted.",
+              "Original APK files are retained beside the `apk-contents/` directory.",
+              "",
+              f"Total files in this directory: {len(files)}",
+              "",
+              "## APK contents",
+          ]
+          for apk_dir in sorted((root / "apk-contents").glob("*")):
+              if apk_dir.is_dir():
+                  count = sum(1 for p in apk_dir.rglob("*") if p.is_file())
+                  report.append(f"- `{apk_dir.name}`: {count} files")
+          (root / "README-EXTRACTION.md").write_text("\\n".join(report) + "\\n")
+          PY
 
       - name: Commit extracted files
         run: |
@@ -70,6 +102,6 @@ jobs:
           if git diff --cached --quiet; then
             echo "No extracted changes to commit"
           else
-            git commit -m "chore(gpt): unpack Galaxy 2 source archive"
+            git commit -m "chore(gpt): extract Galaxy 2 APK contents"
             git push origin HEAD:feature/unpack-galaxy-2
           fi
