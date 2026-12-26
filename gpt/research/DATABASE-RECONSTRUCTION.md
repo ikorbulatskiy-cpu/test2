@@ -2,6 +2,8 @@
 
 Status: client-side data structures are partially confirmed; Mobstudio's production database schema is not present in the supplied Galaxy 10.0.13 APK.
 
+The reconstruction uses no production credentials, account dumps, or personal records.
+
 ## What the supplied source actually contains
 
 The extracted package contains Android layouts, resources, client-side JavaScript, and DEX bytecode. The APK's browser bridge calls the remote service at `https://galaxy.mobstudio.ru/services/`, including registration and recovery actions. The service implementation, database migrations, SQL statements, server models, and production database catalog are not bundled in the APK.
