@@ -83,7 +83,7 @@
     <dialog id="planetMenuDialog" class="galaxy-menu-dialog" data-source-layout="fr_action_menu">
       <div class="galaxy-menu-card">
         <div class="galaxy-menu-header">
-          <img src="/assets/galaxy-res/drawable-xhdpi-v4/default_userpic.png" alt="" class="galaxy-menu-avatar">
+          <canvas id="menuCharacterAvatar" class="galaxy-menu-avatar" width="112" height="112" aria-hidden="true"></canvas>
           <div><strong id="menuCharacterName"></strong><span>Персонаж</span></div>
         </div>
         <button id="openMyProfile" class="galaxy-menu-item" type="button">Профиль</button>
@@ -95,7 +95,7 @@
       <section class="galaxy-profile-card" data-source-layout="ad_nav_item_profile">
         <div class="galaxy-profile-cover"></div>
         <button id="closeProfile" class="galaxy-profile-close" type="button" aria-label="Закрыть">×</button>
-        <img src="/assets/galaxy-res/drawable-xhdpi-v4/default_userpic.png" alt="" class="galaxy-profile-avatar">
+        <canvas id="profileCharacterAvatar" class="galaxy-profile-avatar" width="160" height="160" aria-hidden="true"></canvas>
         <div class="galaxy-profile-name" id="profileCharacterName"></div>
         <div class="galaxy-profile-description" id="profileCharacterDescription"></div>
       </section>
