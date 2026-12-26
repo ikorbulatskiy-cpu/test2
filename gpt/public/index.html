@@ -10,11 +10,17 @@
 <body class="galaxy-client">
   <main id="auth" class="auth-shell">
     <section class="auth-content" aria-label="Вход в Galaxy">
-      <section id="loginEmpty" class="login-empty">
-        <div id="login_user_list" class="saved-character-list" aria-label="Сохранённые персонажи"></div>
+      <section id="loginEmpty" class="login-empty" data-source-layout="ac_galaxy_login2">
+        <div class="login-logo-wrap">
+          <img class="login-logo" src="/assets/galaxy-res/drawable-xhdpi-v4/logo_title.png" alt="Galaxy">
+        </div>
+        <section class="login-character-panel">
+          <h1 class="login-heading">Мои персонажи</h1>
+          <div id="login_user_list" class="saved-character-list" aria-label="Сохранённые персонажи"></div>
+        </section>
         <div class="auth-actions" role="group" aria-label="Действия с персонажем">
           <button class="tab active" data-tab="create" type="button">Создать персонажа</button>
-          <button class="tab" data-tab="recover" type="button">Восстановить по коду</button>
+          <button class="tab" data-tab="recover" type="button">У меня есть аккаунт</button>
         </div>
       </section>
       <section id="authFormPanel" class="auth-form-panel hidden">
