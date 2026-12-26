@@ -134,3 +134,8 @@ Decoded binary XML from the Galaxy 10.0.13 APK confirms these structures:
 The browser chat rows now carry the decoded source-layout identity and preserve the public character appearance object in the real-time event, matching the appearance already returned by chat history. The visual row structure and source-derived spacing are updated without fabricating profile fields or avatar art. The original default user-picture resource remains the fallback when the backend has no avatar URL.
 
 The profile/menu layouts above are structural evidence only. The APK layout XML does not establish all menu labels, profile data fields, actions, or server responses; those are not fabricated in the browser client.
+
+
+### Profile/navigation browser adaptation boundary
+
+The profile cover now uses the original APK resource `nav_item_profile_bg0.jpg` through the APK-resource static route, and the original `default_userpic.png` is used as the avatar fallback. The web profile displays only fields already present in GPT Game's public character object: nickname, gender, and character ID. It deliberately omits the original navigation currency/balance row because the current GPT Game API does not expose a corresponding balance field. The profile and menu actions are GPT Game browser navigation, not a claim that the APK's server-driven menu actions or labels have been recovered.
