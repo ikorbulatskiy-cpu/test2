@@ -685,3 +685,17 @@ test("server exposes an exact local Galaxy asset inventory without claiming miss
   assert.match(server, /localOnlyCategories: \["smiles"\]/);
   assert.match(server, /missingFiles: missing\.length/);
 });
+
+
+test("chat profile entry uses source appearance and public fields without adding privileged actions", () => {
+  const fs = require("node:fs");
+  const path = require("node:path");
+  const game = fs.readFileSync(path.join(__dirname, "../public/game.js"), "utf8");
+  const server = fs.readFileSync(path.join(__dirname, "../server.js"), "utf8");
+  assert.match(game, /name\.type = "button"/);
+  assert.match(game, /openCharacterProfile\(\{/);
+  assert.match(game, /drawCharacterAvatar\(avatar, message\.appearance\)/);
+  assert.match(game, /profileLogout"\)\.hidden = !isSelf/);
+  assert.match(server, /c\.gender,c\.appearance FROM \$\{SCHEMA\}\.chat_messages/);
+  assert.match(server, /character_id: character\.id, nickname: character\.nickname, message, gender: character\.gender, appearance: character\.appearance/);
+});
