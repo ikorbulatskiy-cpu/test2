@@ -34,6 +34,12 @@ app.use(express.static(path.join(__dirname, "public")));
 // Serve the extracted Galaxy 10.0.13 source resources to the browser client.
 // These are the original APK assets, not generated substitutes.
 const GALAXY_SOURCE_ROOT = path.join(__dirname, "research", "galaxy-2-unpacked", "apk-contents", "Galaxy-10.0.13");
+// Keep the app's established /assets/galaxy/* URLs, but resolve missing files
+// from the original Galaxy APK asset tree instead of fabricated placeholders.
+app.use("/assets/galaxy", express.static(path.join(GALAXY_SOURCE_ROOT, "assets"), {
+  immutable: true,
+  maxAge: "1y"
+}));
 app.use("/assets/galaxy-source", express.static(path.join(GALAXY_SOURCE_ROOT, "assets"), {
   immutable: true,
   maxAge: "1y"
