@@ -1,0 +1,75 @@
+name: Unpack Galaxy 2 archive
+
+on:
+  push:
+    branches:
+      - feature/unpack-galaxy-2
+    paths-ignore:
+      - "gpt/research/galaxy-2-unpacked/**"
+      - "gpt/research/galaxy-2-unpacked/README.md"
+
+permissions:
+  contents: write
+
+jobs:
+  unpack:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout working branch
+        uses: actions/checkout@v4
+        with:
+          ref: feature/unpack-galaxy-2
+          fetch-depth: 0
+
+      - name: Retrieve archive from main
+        run: |
+          git fetch origin main --depth=1
+          git show origin/main:"Galaxy 2.zip" > /tmp/Galaxy-2.zip
+          test -s /tmp/Galaxy-2.zip
+
+      - name: Safely extract archive
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+          from zipfile import ZipFile
+          import shutil
+
+          archive = Path("/tmp/Galaxy-2.zip")
+          target = Path("gpt/research/galaxy-2-unpacked")
+          target.mkdir(parents=True, exist_ok=True)
+
+          with ZipFile(archive) as zf:
+              for item in zf.infolist():
+                  name = item.filename.replace("\\", "/")
+                  path = Path(name)
+                  if path.is_absolute() or ".." in path.parts:
+                      raise SystemExit(f"Unsafe archive path: {item.filename}")
+              zf.extractall(target)
+
+          files = [p for p in target.rglob("*") if p.is_file()]
+          if not files:
+              raise SystemExit("Archive extracted no files")
+          print(f"Extracted {len(files)} files into {target}")
+          PY
+
+      - name: Add extraction note
+        run: |
+          cat > gpt/research/galaxy-2-unpacked/README-EXTRACTION.md <<'EOF'
+          # Galaxy 2 archive extraction
+
+          Source archive: `Galaxy 2.zip` from the repository's `main` branch.
+          Extracted by GitHub Actions into this directory. The original archive remains in the repository root.
+          This is a source-material snapshot for research; it is not wired into the runtime automatically.
+          EOF
+
+      - name: Commit extracted files
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add gpt/research/galaxy-2-unpacked
+          if git diff --cached --quiet; then
+            echo "No extracted changes to commit"
+          else
+            git commit -m "chore(gpt): unpack Galaxy 2 source archive"
+            git push origin HEAD:feature/unpack-galaxy-2
+          fi
