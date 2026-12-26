@@ -283,12 +283,16 @@ function appendMessage(message) {
   }
   head.append(name);
   if (time.textContent) head.append(time);
+  const avatarFrame = document.createElement("div");
+  avatarFrame.className = "chat-avatar-frame";
+  avatarFrame.dataset.sourceLayout = "chat_messageview_avatar_frame";
   const avatar = document.createElement("canvas");
   avatar.className = "chat-avatar";
   avatar.width = 80; avatar.height = 80;
   avatar.dataset.sourceViewId = "2131296761";
   avatar.setAttribute("aria-hidden", "true");
   drawCharacterAvatar(avatar, message.appearance);
+  avatarFrame.append(avatar);
   const bubble = document.createElement("div");
   bubble.className = "chat-line-bubble";
   bubble.dataset.drawable = mine ? "chat_mine_bubble" : "chat_other_bubble";
@@ -297,7 +301,7 @@ function appendMessage(message) {
   const content = document.createElement("div");
   content.className = "chat-content";
   content.append(head,bubble);
-  row.append(avatar,content);
+  row.append(avatarFrame,content);
   const list = $("#chatMessages");
   if (messageId) {
     const next = [...list.children].find(node => node.dataset.messageId && BigInt(node.dataset.messageId) > BigInt(messageId));
