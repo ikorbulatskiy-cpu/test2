@@ -103,5 +103,6 @@ jobs:
             echo "No extracted changes to commit"
           else
             git commit -m "chore(gpt): extract Galaxy 2 APK contents"
+            git pull --rebase origin feature/unpack-galaxy-2
             git push origin HEAD:feature/unpack-galaxy-2
           fi
