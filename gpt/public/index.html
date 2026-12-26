@@ -80,6 +80,31 @@
     <section id="panel_smile" class="emoticon-panel hidden" data-android-view-id="2131296894" aria-hidden="true">
       <div id="emoticons_grid" class="emoticons-grid" data-android-view-id="2131296582"></div>
     </section>
+    <dialog id="planetMenuDialog" class="galaxy-menu-dialog" data-source-layout="fr_action_menu">
+      <div class="galaxy-menu-card">
+        <div class="galaxy-menu-header">
+          <img src="/assets/galaxy/default_userpic.png" alt="" class="galaxy-menu-avatar">
+          <div><strong id="menuCharacterName"></strong><span>Персонаж</span></div>
+        </div>
+        <button id="openMyProfile" class="galaxy-menu-item" type="button">Мой персонаж</button>
+        <button id="menuLogout" class="galaxy-menu-item" type="button">Выйти из персонажа</button>
+        <button id="closePlanetMenu" class="galaxy-menu-close" type="button">Закрыть</button>
+      </div>
+    </dialog>
+    <dialog id="profileDialog" class="galaxy-profile-dialog" data-source-layout="nav_menu">
+      <section class="galaxy-profile-card" data-source-layout="ad_nav_item_profile">
+        <div class="galaxy-profile-cover"></div>
+        <button id="closeProfile" class="galaxy-profile-close" type="button" aria-label="Закрыть">×</button>
+        <img src="/assets/galaxy/default_userpic.png" alt="" class="galaxy-profile-avatar">
+        <div class="galaxy-profile-name" id="profileCharacterName"></div>
+        <div class="galaxy-profile-description" id="profileCharacterDescription"></div>
+      </section>
+      <dl class="galaxy-profile-facts">
+        <div><dt>Пол</dt><dd id="profileCharacterGender"></dd></div>
+        <div><dt>ID персонажа</dt><dd id="profileCharacterId"></dd></div>
+      </dl>
+      <button id="profileLogout" class="galaxy-menu-item" type="button">Выйти из персонажа</button>
+    </dialog>
     <div id="reconnecting_panel" class="reconnecting-panel hidden" role="status">
       <span class="reconnecting-spinner" aria-hidden="true"></span>
       <span id="reconnecting_text">Подключение...</span>
