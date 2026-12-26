@@ -18,6 +18,8 @@ test("room uses the requested 64/36 chat-to-world split without a conflicting de
 test("chat avatar uses the APK-mapped 52dp frame and 40dp image", () => {
   assert.match(styles, /\.chat-avatar-frame\{width:52px;height:52px;flex:0 0 52px/);
   assert.match(styles, /\.chat-avatar\{display:block;width:40px;height:40px/);
+  assert.equal((styles.match(/\.chat-avatar\{/g) || []).length, 1, "later CSS must not override the source-mapped avatar style");
+  assert.doesNotMatch(styles, /\.chat-avatar\{[^}]*border-radius:50%/);
   assert.match(client, /avatarFrame\.append\(avatar\)/);
   assert.match(client, /row\.append\(avatarFrame,content\)/);
 });
