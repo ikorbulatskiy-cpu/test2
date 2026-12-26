@@ -1,114 +1,67 @@
 const API_BASE = "https://galaxy-web-production-c1446ff2.up.railway.app";
 const $ = (selector) => document.querySelector(selector);
-const screens = ["home","create","nickname","recovery","forgot","created","character"];
-let selectedGender = "male";
-let selectedLook = 1;
-let createdCode = "";
-let activeCharacter = null;
+const auth = $("#auth"), world = $("#world"), registerForm = $("#register-form"), loginForm = $("#login-form");
+const messageBox = $("#auth-message");
+let character = null, sessionToken = null, socket = null, position = { x: 50, y: 58 }, players = new Map();
 
-function show(name) {
-  for (const id of screens) document.getElementById(id).hidden = id !== name;
-  window.scrollTo(0,0);
+function showMessage(text, error = true) { messageBox.textContent = text; messageBox.style.color = error ? "#ffb7a8" : "#9de2a0"; }
+function setAuthMode(login) {
+  registerForm.hidden = login; loginForm.hidden = !login;
+  $("#auth-title").textContent = login ? "Войти в игру" : "Создать персонажа";
+  $("#switch-auth").textContent = login ? "Нет персонажа? Создать" : "Уже есть персонаж? Войти";
+  showMessage("");
 }
-async function api(path, body) {
-  const response = await fetch(API_BASE + path, {
-    method:"POST",
-    headers:{"Content-Type":"application/json"},
-    body:JSON.stringify(body)
-  });
+$("#switch-auth").addEventListener("click", () => setAuthMode(!loginForm.hidden));
+
+async function request(path, data) {
+  const response = await fetch(API_BASE + path, { method:"POST", headers:{"Content-Type":"application/json"}, body:JSON.stringify(data) });
   const result = await response.json().catch(() => ({}));
-  if (!response.ok) throw new Error(result.error || "Не удалось выполнить запрос.");
+  if (!response.ok) throw new Error(result.error || "Ошибка сервера");
   return result;
 }
-
-$("#create-open").addEventListener("click", () => show("create"));
-$("#recovery-open").addEventListener("click", () => show("recovery"));
-$("#forgot-open").addEventListener("click", () => show("forgot"));
-document.querySelectorAll("[data-back]").forEach(button => button.addEventListener("click", () => show(button.dataset.back)));
-
-document.querySelectorAll("[data-gender]").forEach(button => button.addEventListener("click", () => {
-  selectedGender = button.dataset.gender;
-  document.querySelectorAll("[data-gender]").forEach(item => item.classList.toggle("selected", item === button));
-}));
-document.querySelectorAll("[data-look]").forEach(button => button.addEventListener("click", () => {
-  selectedLook = Number(button.dataset.look);
-  document.querySelectorAll("[data-look]").forEach(item => item.classList.toggle("selected", item === button));
-}));
-$("#creator-next").addEventListener("click", () => show("nickname"));
-
-$("#create-form").addEventListener("submit", async event => {
-  event.preventDefault();
-  const message = $("#create-message");
-  message.textContent = "Создание персонажа…";
+registerForm.addEventListener("submit", async (event) => {
+  event.preventDefault(); showMessage("Создаём персонажа…", false);
   try {
-    const result = await api("/api/characters", {
-      nickname:$("#nickname-input").value.trim(),
-      gender:selectedGender,
-      look:selectedLook
-    });
-    activeCharacter = result.character;
-    createdCode = result.recoveryCode;
-    $("#new-code").textContent = createdCode;
-    show("created");
-  } catch (error) {
-    message.textContent = error.message;
-  }
+    const result = await request("/api/characters", { nickname:$("#nickname").value.trim(), gender:$("#gender").value, look:Number($("#look").value) });
+    localStorage.setItem("galaxy-recovery-code", result.recoveryCode);
+    character = result.character;
+    showRecovery(result.recoveryCode);
+    enterWorld();
+  } catch (error) { showMessage(error.message); }
 });
-
-$("#recovery-form").addEventListener("submit", async event => {
-  event.preventDefault();
-  const message = $("#recovery-message");
-  const recoveryCode = $("#recovery-code").value.trim().toUpperCase();
-  if (!/^[A-Z0-9]{10}$/.test(recoveryCode)) {
-    message.textContent = "Код восстановления должен содержать 10 букв или цифр.";
-    return;
-  }
-  message.textContent = "Проверка кода…";
+loginForm.addEventListener("submit", async (event) => {
+  event.preventDefault(); showMessage("Проверяем код…", false);
   try {
-    const result = await api("/api/login", {recoveryCode});
-    activeCharacter = result.character;
-    sessionStorage.setItem("galaxy-session", result.sessionToken);
-    openCharacter();
-  } catch (error) {
-    message.textContent = error.message;
-  }
+    const result = await request("/api/login", { recoveryCode:$("#recovery").value.trim() });
+    character = result.character; sessionToken = result.sessionToken; enterWorld();
+  } catch (error) { showMessage(error.message); }
 });
-
-function openCharacter() {
-  $("#character-name").textContent = activeCharacter?.nickname || "Персонаж";
-  show("character");
+function showRecovery(code) {
+  const note = document.createElement("div"); note.className = "recovery-note";
+  note.textContent = "Код восстановления: " + code + " · Сохраните его, он нужен для повторного входа.";
+  note.style.cssText = "padding:12px;margin:12px 0;background:#263d30;border:1px solid #379c41;border-radius:8px;text-align:center;overflow-wrap:anywhere;font-size:13px";
+  registerForm.after(note);
 }
-$("#copy-code").addEventListener("click", async () => {
-  try {
-    await navigator.clipboard.writeText(createdCode);
-    $("#copy-code").textContent = "Скопировано";
-  } catch {
-    $("#new-code").focus?.();
-    $("#copy-code").textContent = "Выделите и скопируйте код";
-  }
-});
-$("#finish-create").addEventListener("click", () => {
-  sessionStorage.setItem("galaxy-character", JSON.stringify(activeCharacter));
-  sessionStorage.setItem("galaxy-session-code", createdCode);
-  openCharacter();
-});
-$("#logout").addEventListener("click", () => {
-  activeCharacter = null;
-  sessionStorage.removeItem("galaxy-session");
-  sessionStorage.removeItem("galaxy-character");
-  show("home");
-});
-
-try {
-  const saved = JSON.parse(sessionStorage.getItem("galaxy-character") || "null");
-  if (saved) {
-    activeCharacter = saved;
-    $("#saved-characters").innerHTML = "";
-    const item = document.createElement("button");
-    item.className = "action action-secondary";
-    item.type = "button";
-    item.textContent = saved.nickname;
-    item.addEventListener("click", openCharacter);
-    $("#saved-characters").append(item);
-  }
-} catch {}
+function enterWorld() {
+  auth.hidden = true; world.hidden = false;
+  renderPlayers();
+  if (typeof window.io !== "function") { $("#connection").textContent = "Сервер чата недоступен"; return; }
+  socket = window.io(API_BASE, { auth: { token: sessionToken } });
+  socket.on("connect", () => { $("#connection").textContent = "В сети"; socket.emit("player:join"); });
+  socket.on("connect_error", error => { $("#connection").textContent = error.message || "Ошибка входа"; });
+  socket.on("disconnect", () => $("#connection").textContent = "Нет соединения");
+  socket.on("room:state", (state) => { players = new Map(state.players.map(p => [p.id,p])); $("#online-count").textContent = players.size + " онлайн"; renderPlayers(); });
+  socket.on("player:joined", p => { players.set(p.id,p); renderPlayers(); $("#online-count").textContent = players.size + " онлайн"; });
+  socket.on("player:moved", p => { players.set(p.id,p); renderPlayers(); });
+  socket.on("player:left", id => { players.delete(id); renderPlayers(); $("#online-count").textContent = players.size + " онлайн"; });
+  socket.on("chat:message", addMessage);
+  $("#world-scene").addEventListener("click", (event) => { if(event.target.closest(".mobile-pad")) return; const rect=event.currentTarget.getBoundingClientRect(); moveTo(Math.round((event.clientX-rect.left)/rect.width*100),Math.round((event.clientY-rect.top)/rect.height*100)); });
+  document.querySelectorAll("[data-move]").forEach(button => button.addEventListener("click", () => { const d=button.dataset.move; moveTo(position.x+(d==="left"?-5:d==="right"?5:0),position.y+(d==="up"?-5:d==="down"?5:0)); }));
+  $("#chat-form").addEventListener("submit", event => { event.preventDefault(); const input=$("#chat-input"), text=input.value.trim(); if(text && socket?.connected){socket.emit("chat:send",text);input.value="";} });
+  $("#leave").addEventListener("click", () => { socket?.disconnect(); world.hidden=true; auth.hidden=false; setAuthMode(true); });
+  updateClock(); setInterval(updateClock,30000);
+}
+function moveTo(x,y){position={x:Math.max(5,Math.min(95,x)),y:Math.max(18,Math.min(88,y))};const p={id:character.id,nickname:character.nickname,gender:character.gender,...position};players.set(character.id,p);renderPlayers();socket?.emit("player:move",position);}
+function renderPlayers(){const root=$("#players");root.replaceChildren();for(const p of players.values()){const el=document.createElement("div");el.className="player "+(p.gender==="female"?"female":"");el.style.left=p.x+"%";el.style.top=p.y+"%";const avatar=document.createElement("span");avatar.className="avatar";const name=document.createElement("span");name.className="player-name";name.textContent=p.nickname;el.append(avatar,name);root.append(el);}}
+function addMessage(data){const row=document.createElement("p");row.className="chat-message";const time=document.createElement("time");time.textContent=new Date(data.at).toLocaleTimeString("ru-RU",{hour:"2-digit",minute:"2-digit"});const name=document.createElement("strong");name.textContent=data.nickname;const body=document.createElement("span");body.textContent=data.text;row.append(time,name,body);const box=$("#messages");box.append(row);box.scrollTop=box.scrollHeight;}
+function updateClock(){$("#clock").textContent=new Date().toLocaleTimeString("ru-RU",{hour:"2-digit",minute:"2-digit"});}
