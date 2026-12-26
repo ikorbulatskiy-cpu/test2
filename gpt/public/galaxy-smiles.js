@@ -20,6 +20,7 @@
     image.alt = byId.get(id) || "";
     image.dataset.galaxySmileId = String(id);
     image.loading = "lazy";
+    image.addEventListener("error", () => image.replaceWith(document.createTextNode(image.alt || "")), { once:true });
     return image;
   }
 
