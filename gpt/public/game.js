@@ -13,6 +13,9 @@ const gameWorld = new GPTWorldEngine.WorldState();
 const galaxyCommands = new GPTWorldEngine.GalaxyCommandAdapter(gameWorld);
 const spriteAssets = new GPTWorldEngine.SpriteAssetRegistry();
 const planetRenderer = new GPTWorldEngine.PlanetRenderer(ctx, (context, object, layers, phase, visual) => {
+  // Render explicitly stored GPT Game layers through the APK asset registry.
+  // Layer records are project-owned render data, not inferred Mobstudio fields.
+  spriteAssets.drawLayers(context, layers, object, phase);
   const galaxyVisual = object.galaxyVisual || visual?.galaxyVisual || null;
   if (galaxyVisual) spriteAssets.drawGalaxyVisual(context, object, galaxyVisual, phase);
 });
