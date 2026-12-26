@@ -250,3 +250,5 @@ dialog code{display:block;padding:13px;background:var(--galaxy-main);text-align:
 .chat-line-name{appearance:none;border:0;padding:0;background:transparent;color:inherit;font:inherit;font-weight:700;text-align:left;cursor:pointer}
 .chat-line-name:focus-visible{outline:2px solid #8bc6ff;outline-offset:2px;border-radius:3px}
 .chat-avatar{cursor:pointer}
+
+[hidden]{display:none!important}
