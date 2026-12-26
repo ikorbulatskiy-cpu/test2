@@ -42,3 +42,13 @@ test("incoming and outgoing chat rows keep their source layout identities", () =
   assert.match(html, /id="panel_chat"[^>]*data-layout="fr_chat_list"/);
   assert.match(html, /id="panel_planet_parent"[^>]*data-view="PlanetView"/);
 });
+
+test("planet renderer draws stored object layers as well as reconstructed character sprites", () => {
+  assert.match(client, /spriteAssets\.drawLayers\(context, layers, object, phase\)/);
+  assert.match(client, /spriteAssets\.drawGalaxyVisual\(context, object, galaxyVisual, phase\)/);
+  assert.ok(
+    client.indexOf("spriteAssets.drawLayers(context, layers, object, phase)") <
+    client.indexOf("spriteAssets.drawGalaxyVisual(context, object, galaxyVisual, phase)"),
+    "world object layers must be drawn before the character-specific visual pass"
+  );
+});
