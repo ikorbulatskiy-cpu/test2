@@ -1,4 +1,5 @@
-const API_BASE = "https://galaxy-web-production-c1446ff2.up.railway.app";\nconst $ = (selector) => document.querySelector(selector);
+const API_BASE = "https://galaxy-web-production-c1446ff2.up.railway.app";
+const $ = (selector) => document.querySelector(selector);
 const auth = $("#auth"), world = $("#world"), registerForm = $("#register-form"), loginForm = $("#login-form");
 const messageBox = $("#auth-message");
 let character = null, sessionToken = null, socket = null, position = { x: 50, y: 58 }, players = new Map();
@@ -46,7 +47,8 @@ function enterWorld() {
   renderPlayers();
   if (typeof window.io !== "function") { $("#connection").textContent = "Сервер чата недоступен"; return; }
   socket = window.io(API_BASE, { auth: { token: sessionToken } });
-  socket.on("connect", () => { $("#connection").textContent = "В сети"; socket.emit("player:join"); });\n  socket.on("connect_error", error => { $("#connection").textContent = error.message || "Ошибка входа"; });
+  socket.on("connect", () => { $("#connection").textContent = "В сети"; socket.emit("player:join"); });
+  socket.on("connect_error", error => { $("#connection").textContent = error.message || "Ошибка входа"; });
   socket.on("disconnect", () => $("#connection").textContent = "Нет соединения");
   socket.on("room:state", (state) => { players = new Map(state.players.map(p => [p.id,p])); $("#online-count").textContent = players.size + " онлайн"; renderPlayers(); });
   socket.on("player:joined", p => { players.set(p.id,p); renderPlayers(); $("#online-count").textContent = players.size + " онлайн"; });
