@@ -329,12 +329,12 @@ test("Galaxy aura thresholds match the inspected xw1 rating mapping", () => {
 });
 
 
-test("browser client does not draw guessed renderLayers as original Galaxy character graphics", () => {
+test("browser client keeps project-owned object layers separate from original Galaxy character graphics", () => {
   const fs = require("node:fs");
   const path = require("node:path");
   const client = fs.readFileSync(path.join(__dirname, "../public/game.js"), "utf8");
   assert.doesNotMatch(client, /object\.appearance\?\.renderLayers/);
-  assert.doesNotMatch(client, /spriteAssets\.drawLayers/);
+  assert.match(client, /spriteAssets\.drawLayers\(context, layers, object, phase\)/);
   assert.match(client, /spriteAssets\.drawGalaxyVisual/);
   assert.match(client, /object\.galaxyVisual/);
   assert.match(client, /original\.yw1/);
