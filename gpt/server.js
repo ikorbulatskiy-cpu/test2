@@ -31,6 +31,18 @@ app.disable("x-powered-by");
 app.use(express.json({ limit: "32kb" }));
 app.use(express.static(path.join(__dirname, "public")));
 
+// Serve the extracted Galaxy 10.0.13 source resources to the browser client.
+// These are the original APK assets, not generated substitutes.
+const GALAXY_SOURCE_ROOT = path.join(__dirname, "research", "galaxy-2-unpacked", "apk-contents", "Galaxy-10.0.13");
+app.use("/assets/galaxy-source", express.static(path.join(GALAXY_SOURCE_ROOT, "assets"), {
+  immutable: true,
+  maxAge: "1y"
+}));
+app.use("/assets/galaxy-res", express.static(path.join(GALAXY_SOURCE_ROOT, "res"), {
+  immutable: true,
+  maxAge: "1y"
+}));
+
 const GALAXY_HB_ASSETS = new Set(GALAXY_ASSET_PATHS.filter(assetPath => assetPath.startsWith("hb/")));
 const galaxyAssetCache = new Map();
 
