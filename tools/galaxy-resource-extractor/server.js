@@ -72,7 +72,7 @@ async function discover() {
       for (const reference of extractReferences(text, finalUrl)) {
         const url = safeUrl(reference, finalUrl);
         if (!url) continue;
-        if (isPage(url) && !visitedPages.has(url.href) && queue.length + visitedPages.size < MAX_PAGES) {
+        if ((isPage(url) || /\\.css(?:$|\\?)/i.test(url.href)) && !visitedPages.has(url.href) && queue.length + visitedPages.size < MAX_PAGES) {
           queue.push(url.href);
         } else if (!isPage(url)) {
           assets.add(url.href);
@@ -98,13 +98,14 @@ async function downloadAsset(url) {
   const buffer = Buffer.from(await response.arrayBuffer());
   if (buffer.length > MAX_BYTES) throw new Error("File exceeds configured size limit");
   if (/text\/html/i.test(type)) throw new Error("HTML page is not treated as an asset");
-  const name = path.basename(new URL(finalUrl).pathname) || "resource.bin";
+  const pathname = new URL(finalUrl).pathname.replace(/^\\/web\\//, "").replace(/^\\/+/, "");
+  const name = pathname.split("/").map(part => part.replace(/[^a-zA-Z0-9._-]/g, "_")).filter(Boolean).join("/") || "resource.bin";
   return { url, name, type, buffer };
 }
 
-async function githubRequest(endpoint, token, body) {
+async function githubRequest(endpoint, token, body, method) {
   const response = await fetch("https://api.github.com" + endpoint, {
-    method: body ? "POST" : "GET",
+    method: method || (body ? "POST" : "GET"),
     headers: {
       "Accept": "application/vnd.github+json",
       "Authorization": "Bearer " + token,
@@ -153,7 +154,7 @@ async function uploadBatch(files, report) {
     tree: tree.sha,
     parents: [parentSha]
   });
-  await githubRequest(`${base}/git/refs/heads/${encodeURIComponent(TARGET_BRANCH)}`, token, { sha: commit.sha, force: false });
+  await githubRequest(`${base}/git/refs/heads/${encodeURIComponent(TARGET_BRANCH)}`, token, { sha: commit.sha, force: false }, "PATCH");
   return { commit: commit.sha, url: `https://github.com/${TARGET_OWNER}/${TARGET_REPO}/tree/${TARGET_BRANCH}/${TARGET_DIR}` };
 }
 
