@@ -132,3 +132,26 @@ dialog code{display:block;padding:13px;background:var(--galaxy-main);text-align:
 }
 .galaxy-smile-choice:active{background:var(--galaxy-other)}
 .galaxy-smile-choice:focus-visible{outline:2px solid var(--galaxy-accent);outline-offset:1px}
+
+
+/* Galaxy 10.0.13 smile images: 20px inline chat sprites and native picker thumbnails. */
+.galaxy-smile-inline {
+  display:inline-block;
+  width:20px;
+  height:20px;
+  margin:0 1px;
+  object-fit:contain;
+  vertical-align:-5px;
+}
+.galaxy-smile-picker-image {
+  display:block;
+  width:28px;
+  height:28px;
+  margin:0 auto;
+  object-fit:contain;
+}
+.galaxy-smile-choice {
+  display:grid;
+  place-items:center;
+  min-height:42px;
+}
