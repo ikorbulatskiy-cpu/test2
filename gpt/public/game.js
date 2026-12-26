@@ -106,6 +106,31 @@ $("#enterWorld").addEventListener("click", () => { dialog.close(); showGame(); }
 
 $("#reconnecting_exit").addEventListener("click", showAuth);
 $("#ab_back_button").addEventListener("click", showAuth);
+const menuDialog = $("#planetMenuDialog");
+const profileDialog = $("#profileDialog");
+function fillProfile() {
+  if (!character) return;
+  $("#menuCharacterName").textContent = character.nickname || "";
+  $("#profileCharacterName").textContent = character.nickname || "";
+  const gender = character.gender === "female" ? "Девушка" : character.gender === "male" ? "Парень" : "";
+  $("#profileCharacterGender").textContent = gender;
+  $("#profileCharacterId").textContent = String(character.id ?? "");
+  $("#profileCharacterDescription").textContent = gender;
+}
+$("#ab_planet_menu").addEventListener("click", () => {
+  fillProfile();
+  if (!menuDialog.open) menuDialog.showModal();
+});
+$("#closePlanetMenu").addEventListener("click", () => menuDialog.close());
+$("#openMyProfile").addEventListener("click", () => {
+  menuDialog.close();
+  fillProfile();
+  profileDialog.showModal();
+});
+$("#closeProfile").addEventListener("click", () => profileDialog.close());
+$("#menuLogout").addEventListener("click", () => { menuDialog.close(); showAuth(); });
+$("#profileLogout").addEventListener("click", () => { profileDialog.close(); showAuth(); });
+
 
 
 
