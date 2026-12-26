@@ -199,3 +199,15 @@ dialog code{display:block;padding:13px;background:var(--galaxy-main);text-align:
 .galaxy-smile-picker-image{display:block;width:40px;height:40px;max-width:100%;object-fit:contain}
 .galaxy-smile-inline{display:inline-block;width:20px;height:20px;vertical-align:-5px;object-fit:contain}
 @media(min-width:760px){.emoticon-panel:not(.hidden){left:auto;right:8px;width:min(420px,60vw);height:260px;bottom:calc(56px + env(safe-area-inset-bottom));border:1px solid rgba(255,255,255,.12)}}
+
+
+/* Message rows follow the decoded Galaxy chat_messageview / chat_mymessageview hierarchy. */
+.chat-line{display:flex;align-items:flex-start;gap:6px;max-width:100%;padding:2px 0}
+.chat-line.is-mine{flex-direction:row-reverse}
+.chat-avatar{width:40px;height:40px;flex:0 0 40px;object-fit:cover;border:0;border-radius:50%;background:transparent}
+.chat-content{min-width:0;max-width:calc(100% - 46px)}
+.chat-line-head{min-height:17px;gap:7px;padding:0 8px 2px}
+.chat-line-name{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.chat-line-time{flex:0 0 auto;font-weight:300;color:var(--galaxy-muted);font-size:11px}
+.chat-line-bubble{min-width:0;padding:4px 8px;background:var(--galaxy-other);border-radius:4px;line-height:1.35;overflow-wrap:anywhere}
+.chat-line.is-mine .chat-line-bubble{background:var(--galaxy-mine);border-radius:4px}
