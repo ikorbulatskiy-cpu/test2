@@ -174,17 +174,36 @@ async function drawCharacterAvatar(canvas, appearance) {
   context.clearRect(0, 0, size, size);
   context.drawImage(drawCanvas, 0, 0, size, size);
 }
-function fillProfile() {
-  if (!character) return;
-  $("#menuCharacterName").textContent = character.nickname || "";
-  drawCharacterAvatar($("#menuCharacterAvatar"), character.appearance);
-  drawCharacterAvatar($("#profileCharacterAvatar"), character.appearance);
-  $("#profileCharacterName").textContent = character.nickname || "";
-  const gender = character.gender === "female" ? "Девушка" : character.gender === "male" ? "Парень" : "";
+function fillProfile(target = character) {
+  if (!target) return;
+  const isSelf = String(target.id ?? "") === String(character?.id ?? "");
+  $("#menuCharacterName").textContent = character?.nickname || "";
+  if (isSelf) drawCharacterAvatar($("#menuCharacterAvatar"), character.appearance);
+  drawCharacterAvatar($("#profileCharacterAvatar"), target.appearance);
+  $("#profileCharacterName").textContent = target.nickname || "";
+  const gender = target.gender === "female" ? "Девушка" : target.gender === "male" ? "Парень" : "";
   $("#profileCharacterGender").textContent = gender;
-  $("#profileCharacterId").textContent = String(character.id ?? "");
+  $("#profileCharacterId").textContent = String(target.id ?? "");
   $("#profileCharacterDescription").textContent = "";
+  $("#profileLogout").hidden = !isSelf;
 }
+function openCharacterProfile(target) {
+  if (!target || !target.id || String(target.id) === String(character?.id)) return;
+  fillProfile(target);
+  if (!profileDialog.open) profileDialog.showModal();
+}
+$("#chatMessages").addEventListener("click", event => {
+  const row = event.target.closest(".chat-line");
+  if (!row || !event.target.closest(".chat-line-name, .chat-avatar")) return;
+  let appearance = null;
+  try { appearance = row.dataset.appearance ? JSON.parse(row.dataset.appearance) : null; } catch {}
+  openCharacterProfile({
+    id: row.dataset.characterId,
+    nickname: row.dataset.nickname,
+    gender: row.dataset.gender,
+    appearance
+  });
+});
 $("#ab_planet_menu").addEventListener("click", () => {
   fillProfile();
   if (!menuDialog.open) menuDialog.showModal();
@@ -289,12 +308,16 @@ function appendMessage(message) {
   row.className = "chat-line" + (mine ? " is-mine" : "");
   row.dataset.layout = mine ? "chat_mymessageview" : "chat_messageview";
   row.dataset.sourceLayout = mine ? "chat_mymessageview" : "chat_messageview";
+  row.dataset.characterId = String(message.character_id ?? "");
+  row.dataset.nickname = message.nickname || "";
+  row.dataset.gender = message.gender || "";
   if (message.appearance && typeof message.appearance === "object") row.dataset.appearance = JSON.stringify(message.appearance);
   const head = document.createElement("div");
   head.className = "chat-line-head";
   head.dataset.layout = mine ? "chat_mymessageview_header" : "chat_messageview_header";
   const name = document.createElement("strong");
   name.className = "chat-line-name";
+  name.type = "button";
   name.textContent = message.nickname || "";
   const time = document.createElement("time");
   time.className = "chat-line-time";
@@ -308,12 +331,12 @@ function appendMessage(message) {
   }
   head.append(name);
   if (time.textContent) head.append(time);
-  const avatar = document.createElement("img");
+  const avatar = document.createElement("canvas");
   avatar.className = "chat-avatar";
-  avatar.src = message.avatarUrl || "/assets/galaxy-res/drawable-xhdpi-v4/default_userpic.png";
+  avatar.width = 80; avatar.height = 80;
   avatar.dataset.sourceViewId = "2131296761";
-  avatar.alt = "";
-  avatar.loading = "lazy";
+  avatar.setAttribute("aria-hidden", "true");
+  drawCharacterAvatar(avatar, message.appearance);
   const bubble = document.createElement("div");
   bubble.className = "chat-line-bubble";
   bubble.dataset.drawable = mine ? "chat_mine_bubble" : "chat_other_bubble";
