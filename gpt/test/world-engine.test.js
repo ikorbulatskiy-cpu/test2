@@ -703,7 +703,7 @@ test("chat profile entry uses source appearance and public fields without adding
 test("stored world render layers draw from the original Galaxy asset registry", () => {
   const assets = new SpriteAssetRegistry();
   const image = { naturalWidth: 32, naturalHeight: 48 };
-  assets.cache.set("hb/b0_.webp", { image, loaded: true, failed: false });
+  assets.cache.set("hb/10_.webp", { image, loaded: true, failed: false });
   const calls = [];
   const context = {
     save() { calls.push(["save"]); },
@@ -713,7 +713,7 @@ test("stored world render layers draw from the original Galaxy asset registry", 
     rotate(...args) { calls.push(["rotate", ...args]); },
     set globalAlpha(value) { calls.push(["alpha", value]); }
   };
-  assets.drawLayers(context, [{ assetId: "b0_", x: 12, y: 18, phase: 0 }], { x: 100, y: 200 }, 0);
+  assets.drawLayers(context, [{ assetId: "10_", x: 12, y: 18, phase: 0 }], { x: 100, y: 200 }, 0);
   const draw = calls.find(call => call[0] === "drawImage");
   assert.ok(draw, "known stored asset layer should be drawn");
   assert.equal(draw[1], image);
