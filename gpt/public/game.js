@@ -111,6 +111,70 @@ $("#ab_back_button").addEventListener("click", showAuth);
 
 
 
+async function drawCharacterAvatar(canvas, appearance) {
+  if (!canvas) return;
+  const context = canvas.getContext("2d");
+  const size = canvas.width;
+  context.clearRect(0, 0, size, size);
+  const fallback = () => {
+    const image = new Image();
+    image.onload = () => {
+      context.clearRect(0, 0, size, size);
+      const scale = Math.min(size / image.naturalWidth, size / image.naturalHeight);
+      const width = image.naturalWidth * scale, height = image.naturalHeight * scale;
+      context.drawImage(image, (size - width) / 2, (size - height) / 2, width, height);
+    };
+    image.src = AVATAR_FALLBACK_URL;
+  };
+  if (!appearance || typeof appearance.yw1 !== "string" || !appearance.yw1) { fallback(); return; }
+  let visual;
+  try {
+    visual = GPTWorldEngine.buildGalaxyCharacterVisual(appearance.yw1, Number.isInteger(appearance.i) ? appearance.i : undefined, typeof appearance.l === "string" ? appearance.l : "", 1, appearance);
+  } catch (error) {
+    console.warn("Galaxy avatar data is incomplete:", error.message);
+    fallback();
+    return;
+  }
+  const key = JSON.stringify(appearance);
+  const cached = avatarRenderCache.get(key);
+  if (cached) { context.drawImage(cached, 0, 0, size, size); return; }
+  const items = [];
+  for (const group of visual.groups || []) {
+    if (group.visible === false || (group.kind !== "e6" && group.kind !== "j41")) continue;
+    for (const item of [...(group.auxiliaryImages || []), ...(group.images || [])]) {
+      if (item?.assetPath) items.push({item, group});
+    }
+  }
+  const paths = [...new Set(items.map(({item}) => item.assetPath))];
+  await Promise.all(paths.map(path => spriteAssets.loadPath(path)));
+  const bounds = [];
+  for (const {item, group} of items) {
+    const entry = spriteAssets.cache.get(item.assetPath);
+    if (!entry?.loaded || entry.failed) continue;
+    const rect = GPTWorldEngine.calculateI41DestinationRect(item.width || entry.image.naturalWidth, item.height || entry.image.naturalHeight, item.x, item.y, item.flags, visual.scale);
+    if (!rect) continue;
+    const x = rect.x + Number(group.offsetX || 0) * visual.scale;
+    const y = rect.y + Number(group.offsetY || 0) * visual.scale;
+    bounds.push({left:x, top:y, right:x+rect.width, bottom:y+rect.height});
+  }
+  if (!bounds.length) { fallback(); return; }
+  const left = Math.min(...bounds.map(rect => rect.left));
+  const top = Math.min(...bounds.map(rect => rect.top));
+  const right = Math.max(...bounds.map(rect => rect.right));
+  const bottom = Math.max(...bounds.map(rect => rect.bottom));
+  const width = Math.max(1, right-left), height = Math.max(1, bottom-top);
+  const fit = Math.min(size * 0.84 / width, size * 0.9 / height);
+  const drawCanvas = document.createElement("canvas");
+  drawCanvas.width = size; drawCanvas.height = size;
+  const drawContext = drawCanvas.getContext("2d");
+  drawContext.translate((size - width * fit) / (2 * fit) - left, (size - height * fit) / (2 * fit) - top);
+  drawContext.scale(fit, fit);
+  spriteAssets.drawGalaxyVisual(drawContext, {x:0, y:0}, visual, 0);
+  avatarRenderCache.set(key, drawCanvas);
+  context.clearRect(0, 0, size, size);
+  context.drawImage(drawCanvas, 0, 0, size, size);
+}
+
 function connectWorld() {
   socket = io({auth:{token}});
   socket.on("connect", () => $("#reconnecting_panel").classList.add("hidden"));
@@ -204,9 +268,8 @@ function appendMessage(message) {
   const head = document.createElement("div");
   head.className = "chat-line-head";
   head.dataset.layout = mine ? "chat_mymessageview_header" : "chat_messageview_header";
-  const name = document.createElement("button");
+  const name = document.createElement("span");
   name.className = "chat-line-name";
-  name.type = "button";
   name.textContent = message.nickname || "";
   const time = document.createElement("time");
   time.className = "chat-line-time";
