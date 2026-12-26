@@ -12,49 +12,21 @@
     <section id="auth" class="auth-screen">
       <div class="auth-card">
         <img class="logo" src="./web/assets/galaxy2@2x.png" alt="Galaxy" onerror="this.hidden=true">
-        <p class="eyebrow">GALAXY · ВЕБ-КЛИЕНТ</p>
-        <h1 id="auth-title">Создать персонажа</h1>
-        <form id="register-form">
-          <label>Имя персонажа<input id="nickname" maxlength="20" minlength="2" autocomplete="nickname" required placeholder="Введите никнейм"></label>
-          <div class="two-fields">
-            <label>Пол<select id="gender"><option value="male">Мужской</option><option value="female">Женский</option></select></label>
-            <label>Внешность<select id="look"><option value="1">Вариант 1</option><option value="2">Вариант 2</option><option value="3">Вариант 3</option></select></label>
-          </div>
-          <button class="primary" type="submit">Создать персонажа</button>
-        </form>
-        <form id="login-form" hidden>
-          <label>Код восстановления<input id="recovery" minlength="10" maxlength="10" autocomplete="off" autocapitalize="characters" placeholder="10 символов" required></label>
-          <button class="primary" type="submit">Войти в игру</button>
-        </form>
-        <button id="switch-auth" class="text-button" type="button">Уже есть персонаж? Войти</button>
-        <p id="auth-message" class="message" role="status"></p>
-        <p class="fineprint">Это самостоятельный веб-клиент. Аккаунты создаются на сервере этого сайта.</p>
-      </div>
-    </section>
-
-    <section id="world" class="game-screen" hidden>
-      <header class="topbar">
-        <button id="leave" class="back-button" aria-label="Выйти">‹</button>
-        <div class="planet-title"><strong>Планета</strong><span id="online-count">1 онлайн</span></div>
-        <span id="clock" class="clock">--:--</span>
-      </header>
-      <div class="world-wrap">
-        <div id="world-scene" class="world-scene" aria-label="Игровой мир">
-          <div class="planet-glow"></div><div class="cloud cloud-a"></div><div class="cloud cloud-b"></div>
-          <div class="ground"></div>
-          <div id="players" class="players"></div>
-          <div class="world-hint">Нажми на место, чтобы переместить персонажа</div>
-          <div class="mobile-pad"><button data-move="left">←</button><button data-move="up">↑</button><button data-move="down">↓</button><button data-move="right">→</button></div>
+        <h1 id="auth-title">Создайте нового персонажа или введите код восстановления</h1>
+        <div id="entry-actions">
+          <button id="create-character" class="primary" type="button">Создать персонажа</button>
+          <button id="enter-recovery" class="secondary" type="button">Ввести код восстановления</button>
         </div>
+        <form id="recovery-form" hidden>
+          <label for="recovery">Код восстановления (10 символов)</label>
+          <input id="recovery" minlength="10" maxlength="10" autocomplete="off" autocapitalize="characters" required>
+          <button class="primary" type="submit">Продолжить</button>
+          <button id="back-to-entry" class="text-button" type="button">Назад</button>
+        </form>
+        <p id="auth-message" class="message" role="status"></p>
       </div>
-      <section class="chat-panel">
-        <div class="chat-heading"><span>Чат комнаты</span><span id="connection">Подключение…</span></div>
-        <div id="messages" class="messages" aria-live="polite"></div>
-        <form id="chat-form" class="chat-form"><input id="chat-input" maxlength="300" autocomplete="off" placeholder="Написать сообщение…"><button type="submit" aria-label="Отправить">➤</button></form>
-      </section>
     </section>
   </main>
-  <script src="https://galaxy-web-production-c1446ff2.up.railway.app/socket.io/socket.io.js"></script>
   <script src="./app.js"></script>
 </body>
 </html>
