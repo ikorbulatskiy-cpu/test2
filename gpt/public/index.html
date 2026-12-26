@@ -50,10 +50,6 @@
         <strong id="ab_planet_name" data-android-view-id="2131296278"></strong>
         <span class="online-indicator"><i aria-hidden="true"></i><b id="ab_user_number" data-android-view-id="2131296281"></b><span id="ab_user_number_online" data-android-view-id="2131296282">online</span></span>
       </div>
-      <div class="toolbar-actions">
-        <button id="ab_rocket" class="toolbar-button" type="button" aria-label="Действие" data-android-view-id="2131296279" data-android-drawable-id="2131231194"><img src="/assets/galaxy/rocket.svg" alt=""></button>
-        <button id="ab_planet_menu" class="toolbar-button" type="button" aria-label="Меню" data-android-view-id="2131296277" data-android-drawable-id="2131230765"><img src="/assets/galaxy/ab-menu-kebab.svg" alt=""></button>
-      </div>
     </header>
 
     <section id="panel_chat" class="chat-panel" data-layout="fr_chat_list" aria-label="Чат планеты">
@@ -80,31 +76,6 @@
     <section id="panel_smile" class="emoticon-panel hidden" data-android-view-id="2131296894" aria-hidden="true">
       <div id="emoticons_grid" class="emoticons-grid" data-android-view-id="2131296582"></div>
     </section>
-    <dialog id="planetMenuDialog" class="galaxy-menu-dialog" data-source-layout="fr_action_menu">
-      <div class="galaxy-menu-card">
-        <div class="galaxy-menu-header">
-          <canvas id="menuCharacterAvatar" class="galaxy-menu-avatar" width="112" height="112" aria-hidden="true"></canvas>
-          <div><strong id="menuCharacterName"></strong><span>Персонаж</span></div>
-        </div>
-        <button id="openMyProfile" class="galaxy-menu-item" type="button">Профиль</button>
-        <button id="menuLogout" class="galaxy-menu-item" type="button">Выйти из персонажа</button>
-        <button id="closePlanetMenu" class="galaxy-menu-close" type="button">Закрыть</button>
-      </div>
-    </dialog>
-    <dialog id="profileDialog" class="galaxy-profile-dialog" data-source-layout="nav_menu">
-      <section class="galaxy-profile-card" data-source-layout="ad_nav_item_profile">
-        <div class="galaxy-profile-cover"></div>
-        <button id="closeProfile" class="galaxy-profile-close" type="button" aria-label="Закрыть">×</button>
-        <canvas id="profileCharacterAvatar" class="galaxy-profile-avatar" width="160" height="160" aria-hidden="true"></canvas>
-        <div class="galaxy-profile-name" id="profileCharacterName"></div>
-        <div class="galaxy-profile-description" id="profileCharacterDescription"></div>
-      </section>
-      <dl class="galaxy-profile-facts">
-        <div><dt>Пол</dt><dd id="profileCharacterGender"></dd></div>
-        <div><dt>ID персонажа</dt><dd id="profileCharacterId"></dd></div>
-      </dl>
-      <button id="profileLogout" class="galaxy-menu-item" type="button">Выйти из персонажа</button>
-    </dialog>
     <div id="reconnecting_panel" class="reconnecting-panel hidden" role="status">
       <span class="reconnecting-spinner" aria-hidden="true"></span>
       <span id="reconnecting_text">Подключение...</span>
