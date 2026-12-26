@@ -60,11 +60,13 @@ app.post("/api/login", (req,res) => {
   if (!/^[A-Z0-9]{10}$/.test(code)) return res.status(400).json({error:"Код должен содержать 10 букв или цифр."});
   const character = characters.find(c => validCode(code,c.credential));
   if (!character) return res.status(401).json({error:"Персонаж с таким кодом не найден."});
-  const sessionToken = randomBytes(32).toString("hex"); sessions.set(sessionToken, character.id);\n  res.json({character:publicCharacter(character), sessionToken});
+  const sessionToken = randomBytes(32).toString("hex"); sessions.set(sessionToken, character.id);
+  res.json({character:publicCharacter(character), sessionToken});
 });
 
 const online = new Map();
-const history = [];\nconst sessions = new Map();
+const history = [];
+const sessions = new Map();
 io.on("connection", socket => {
   let playerId = null;
   socket.on("player:join", data => {
