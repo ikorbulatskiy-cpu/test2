@@ -115,7 +115,7 @@ function fillProfile() {
   const gender = character.gender === "female" ? "Девушка" : character.gender === "male" ? "Парень" : "";
   $("#profileCharacterGender").textContent = gender;
   $("#profileCharacterId").textContent = String(character.id ?? "");
-  $("#profileCharacterDescription").textContent = gender;
+  $("#profileCharacterDescription").textContent = "";
 }
 $("#ab_planet_menu").addEventListener("click", () => {
   fillProfile();
@@ -242,7 +242,7 @@ function appendMessage(message) {
   if (time.textContent) head.append(time);
   const avatar = document.createElement("img");
   avatar.className = "chat-avatar";
-  avatar.src = message.avatarUrl || "/assets/galaxy/default_userpic.png";
+  avatar.src = message.avatarUrl || "/assets/galaxy-res/drawable-xhdpi-v4/default_userpic.png";
   avatar.dataset.sourceViewId = "2131296761";
   avatar.alt = "";
   avatar.loading = "lazy";
