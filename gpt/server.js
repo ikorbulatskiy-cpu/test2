@@ -528,7 +528,7 @@ io.on("connection", async socket => {
           [character.id, character.nickname, ROOM_ID, message]
         );
         io.to(ROOM_ID).emit("chat:message", {
-          id: saved.rows[0].id, character_id: character.id, nickname: character.nickname, message,
+          id: saved.rows[0].id, character_id: character.id, nickname: character.nickname, appearance: character.appearance, message,
           createdAt: saved.rows[0].created_at
         });
       } catch (error) { socket.emit("chat:error", { message: "Сообщение не отправлено." }); }
