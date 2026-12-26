@@ -1,5 +1,1 @@
-# Galaxy 2 archive extraction
-
-Source archive: `Galaxy 2.zip` from the repository's `main` branch.
-Extracted by GitHub Actions into this directory. The original archive remains in the repository root.
-This is a source-material snapshot for research; it is not wired into the runtime automatically.
+# Galaxy 2 archive extraction\n\nSource: `Galaxy 2.zip` from repository `main`.\nThe outer ZIP and every APK contained in it were extracted.\nOriginal APK files are retained beside the `apk-contents/` directory.\n\nTotal files in this directory: 1854\n\n## APK contents\n- `Galaxy-10.0.13`: 1779 files\n- `config.ru`: 3 files\n- `config.xxhdpi`: 68 files\n
