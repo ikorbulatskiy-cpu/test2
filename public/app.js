@@ -1,7 +1,7 @@
 const $ = (selector) => document.querySelector(selector);
 const auth = $("#auth"), world = $("#world"), registerForm = $("#register-form"), loginForm = $("#login-form");
 const messageBox = $("#auth-message");
-let character = null, socket = null, position = { x: 50, y: 58 }, players = new Map();
+let character = null, sessionToken = null, socket = null, position = { x: 50, y: 58 }, players = new Map();
 
 function showMessage(text, error = true) { messageBox.textContent = text; messageBox.style.color = error ? "#ffb7a8" : "#9de2a0"; }
 function setAuthMode(login) {
@@ -32,7 +32,7 @@ loginForm.addEventListener("submit", async (event) => {
   event.preventDefault(); showMessage("Проверяем код…", false);
   try {
     const result = await request("/api/login", { recoveryCode:$("#recovery").value.trim() });
-    character = result.character; enterWorld();
+    character = result.character; sessionToken = result.sessionToken; enterWorld();
   } catch (error) { showMessage(error.message); }
 });
 function showRecovery(code) {
@@ -45,8 +45,8 @@ function enterWorld() {
   auth.hidden = true; world.hidden = false;
   renderPlayers();
   if (typeof window.io !== "function") { $("#connection").textContent = "Сервер чата недоступен"; return; }
-  socket = window.io();
-  socket.on("connect", () => { $("#connection").textContent = "В сети"; socket.emit("player:join", { id:character.id, nickname:character.nickname, gender:character.gender, x:position.x, y:position.y }); });
+  socket = window.io({ auth: { token: sessionToken } });
+  socket.on("connect", () => { $("#connection").textContent = "В сети"; socket.emit("player:join"); });\n  socket.on("connect_error", error => { $("#connection").textContent = error.message || "Ошибка входа"; });
   socket.on("disconnect", () => $("#connection").textContent = "Нет соединения");
   socket.on("room:state", (state) => { players = new Map(state.players.map(p => [p.id,p])); $("#online-count").textContent = players.size + " онлайн"; renderPlayers(); });
   socket.on("player:joined", p => { players.set(p.id,p); renderPlayers(); $("#online-count").textContent = players.size + " онлайн"; });
