@@ -139,3 +139,8 @@ The profile/menu layouts above are structural evidence only. The APK layout XML 
 ### Profile/navigation browser adaptation boundary
 
 The profile cover now uses the original APK resource `nav_item_profile_bg0.jpg` through the APK-resource static route, and the original `default_userpic.png` is used as the avatar fallback. The web profile displays only fields already present in GPT Game's public character object: nickname, gender, and character ID. It deliberately omits the original navigation currency/balance row because the current GPT Game API does not expose a corresponding balance field. The profile and menu actions are GPT Game browser navigation, not a claim that the APK's server-driven menu actions or labels have been recovered.
+
+
+## Original character avatar rendering
+
+The profile header and chat rows now attempt to render the original layered character appearance from the public appearance payload (yw1, i, l, and decoded state fields). The browser uses the existing Galaxy 10.0.13 graphic-block decoder, original hb/ image assets, and the same I41 placement calculation and layered sprite renderer used by the world. The avatar crop is calculated from loaded source-image bounds rather than hard-coded character dimensions. If appearance data is absent, incomplete, or references unavailable resources, the original APK default user-picture remains the fallback. No appearance values or body parts are fabricated.
