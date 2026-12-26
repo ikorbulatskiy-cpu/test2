@@ -4,26 +4,25 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="theme-color" content="#303645">
-  <title>Galaxy</title>
-  <link rel="stylesheet" href="./web/assets/browser/browser_new.css">
+  <title>Galaxy Web</title>
   <link rel="stylesheet" href="./app.css">
 </head>
-<body class="web">
-  <main class="browser app-shell">
-    <section class="entry" aria-labelledby="entry-title">
-      <img class="entry__logo" src="./web/assets/galaxy2@2x.png" alt="Galaxy">
-      <h1 id="entry-title">Создать нового персонажа или ввести код восстановления</h1>
-      <div class="entry__divider" aria-hidden="true"></div>
-      <button class="entry__action entry__action--create" id="create-character" type="button">Создать персонажа</button>
-      <form class="recovery" id="recovery-form" novalidate>
-        <label class="recovery__label" for="recovery-code">Введите код восстановления</label>
-        <input id="recovery-code" name="recoveryCode" type="text" inputmode="text" autocomplete="off" autocapitalize="characters" maxlength="10" minlength="10" aria-describedby="recovery-help" placeholder="Код восстановления">
-        <p id="recovery-help" class="recovery__help">Код восстановления содержит 10 символов</p>
-        <button class="entry__action entry__action--recovery" id="recovery-submit" type="submit" disabled>Войти</button>
-      </form>
-      <button class="entry__forgot" id="forgot-recovery" type="button">Забыли код восстановления?</button>
-      <p class="entry__notice" id="entry-notice" role="status" aria-live="polite"></p>
-    </section>
+<body>
+  <header class="client-bar">
+    <span class="client-bar__label">Официальная веб-версия Galaxy</span>
+    <a class="client-bar__link" href="https://galaxy.mobstudio.ru/web/?lang=ru" target="_blank" rel="noopener noreferrer">Открыть отдельно ↗</a>
+  </header>
+  <main class="client">
+    <iframe
+      id="galaxy-client"
+      title="Официальная веб-версия Galaxy"
+      src="https://galaxy.mobstudio.ru/web/?lang=ru"
+      allow="fullscreen; clipboard-read; clipboard-write"
+      referrerpolicy="no-referrer"
+    ></iframe>
+    <noscript>
+      <p>Для запуска веб-версии требуется JavaScript. <a href="https://galaxy.mobstudio.ru/web/?lang=ru">Открыть Galaxy</a>.</p>
+    </noscript>
   </main>
   <script type="module" src="./app.js"></script>
 </body>
