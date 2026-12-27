@@ -7,7 +7,8 @@ import { fileURLToPath } from "node:url";
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const archive = path.join(root, "Galaxy 2.zip");
-const output = path.join(root, "public", "web", "assets");
+const originalSource = path.join(root, "public", "web", "original-source");
+const apkAssetsOutput = path.join(originalSource, "apk-assets");
 const temp = await mkdtemp(path.join(tmpdir(), "galaxy-web-"));
 
 async function inventoryFiles(directory, prefix) {
@@ -54,13 +55,14 @@ try {
     }
   }
 
-  const originalSource = path.join(root, "public", "web", "original-source", "res");
-  await rm(originalSource, { recursive: true, force: true });
-  await mkdir(originalSource, { recursive: true });
-  for (const directory of await readdir(path.join(decoded, "res"), { withFileTypes: true })) {
+  const decodedResources = path.join(decoded, "res");
+  const originalResourceSource = path.join(originalSource, "res");
+  await rm(originalResourceSource, { recursive: true, force: true });
+  await mkdir(originalResourceSource, { recursive: true });
+  for (const directory of await readdir(decodedResources, { withFileTypes: true })) {
     if (!directory.isDirectory()) continue;
     if (!/^(layout|values(?:-[\w-]+)?)$/.test(directory.name)) continue;
-    await cp(path.join(decoded, "res", directory.name), path.join(originalSource, directory.name), { recursive: true });
+    await cp(path.join(decodedResources, directory.name), path.join(originalResourceSource, directory.name), { recursive: true });
   }
 
 
@@ -102,19 +104,17 @@ try {
 
   const sourceAssets = path.join(decoded, "assets");
   await readdir(sourceAssets);
-  await rm(output, { recursive: true, force: true });
-  await mkdir(output, { recursive: true });
-  await cp(sourceAssets, output, { recursive: true });
+  await rm(apkAssetsOutput, { recursive: true, force: true });
+  await mkdir(apkAssetsOutput, { recursive: true });
+  await cp(sourceAssets, apkAssetsOutput, { recursive: true });
 
-  const browserDir = path.join(output, "browser");
-  await mkdir(browserDir, { recursive: true });
-  const originalCss = await readFile(path.join(sourceAssets, "browser_new.css"), "utf8");
-  const pagesCss = originalCss.replaceAll("/web/assets/", "../");
-  await writeFile(path.join(browserDir, "browser_new.css"), pagesCss);
+  // Keep APK assets separate from the official web assets. Both sources contain
+  // overlapping filenames (for example smiles@2x.png), so merging them would
+  // overwrite one original with another and invalidate the source inventory.
   const inventory = [
-    ...await inventoryFiles(output, "assets"),
-    ...await inventoryFiles(originalSource, "res"),
-    ...await inventoryFiles(originalResources, "resources")
+    ...await inventoryFiles(apkAssetsOutput, "original-source/apk-assets"),
+    ...await inventoryFiles(originalResourceSource, "original-source/res"),
+    ...await inventoryFiles(originalResources, "original-resources")
   ];
   await writeFile(path.join(root, "public", "web", "original-source", "apk-inventory.json"), JSON.stringify({
     sourceArchive: "Galaxy 2.zip",
