@@ -31,7 +31,7 @@ for (const item of externalFonts) {
   }
   if (item.savedAs.endsWith(".css")) {
     const css = await readFile(file, "utf8");
-    for (const match of css.matchAll(/url\\(\\s*(['"]?)([^)'"]+)\\1\\s*\\)/gi)) {
+    for (const match of css.matchAll(/url\(\s*(['"]?)([^)'"]+)\1\s*\)/gi)) {
       const raw = match[2].trim();
       if (raw.startsWith("data:")) continue;
       if (!raw.startsWith("./fonts/")) {
