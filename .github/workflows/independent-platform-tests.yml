@@ -24,4 +24,11 @@ jobs:
           sudo apt-get install -y apktool
       - run: npm install
       - run: npm run assets:login
+      - name: Upload decoded Galaxy appearance gallery
+        uses: actions/upload-artifact@v4
+        with:
+          name: galaxy-9.5.42-appearance-audit
+          path: public/independent/assets/
+          if-no-files-found: error
+          retention-days: 7
       - run: npm test
