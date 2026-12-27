@@ -1,8 +1,7 @@
 const byId = (id) => document.getElementById(id);
-const emptyState = byId("empty-state");
-const charactersState = byId("characters-state");
+const registrationForm = byId("registration-form");
+const registrationMessage = byId("registration-message");
 const recoveryOverlay = byId("recovery-overlay");
-const registrationNotice = byId("registration-notice");
 const recoveryForm = byId("recovery-form");
 const recoveryCode = byId("recovery-code");
 const recoveryMessage = byId("recovery-message");
@@ -18,25 +17,27 @@ async function api(path, options = {}) {
   return body;
 }
 
+function renderCharacters(target, characters) {
+  target.replaceChildren();
+  for (const character of characters) {
+    const row = document.createElement("div");
+    row.className = "character-item";
+    row.textContent = [character.first_name, character.last_name].filter(Boolean).join(" ") || "Персонаж";
+    target.append(row);
+  }
+}
+
+function showCharacters(characters) {
+  byId("registration-step").hidden = true;
+  byId("characters-state").hidden = false;
+  renderCharacters(byId("signed-in-character-list"), characters);
+}
+
 function showRecovery() {
   recoveryMessage.textContent = "";
   recoveryCode.value = "";
   recoveryOverlay.hidden = false;
   recoveryCode.focus();
-}
-function hideRecovery() { recoveryOverlay.hidden = true; }
-
-function showCharacters(characters) {
-  emptyState.hidden = true;
-  charactersState.hidden = false;
-  const list = byId("character-list");
-  list.replaceChildren();
-  for (const character of characters) {
-    const item = document.createElement("div");
-    item.className = "character-item";
-    item.textContent = [character.first_name, character.last_name].filter(Boolean).join(" ");
-    list.append(item);
-  }
 }
 
 async function loadCurrentCharacters() {
@@ -45,17 +46,55 @@ async function loadCurrentCharacters() {
     const data = await api("/characters", { method: "GET", headers: {} });
     if (data.characters?.length) showCharacters(data.characters);
   } catch {
-    // The start screen is the expected state for a visitor without a session.
+    // No active session: keep the registration screen visible.
   }
 }
 
-byId("open-recovery").addEventListener("click", showRecovery);
-byId("close-recovery").addEventListener("click", hideRecovery);
-byId("create-character").addEventListener("click", () => { registrationNotice.hidden = false; });
-byId("add-character").addEventListener("click", () => { registrationNotice.hidden = false; });
-byId("close-notice").addEventListener("click", () => { registrationNotice.hidden = true; });
+registrationForm.addEventListener("submit", async (event) => {
+  event.preventDefault();
+  registrationMessage.textContent = "";
+  const nickname = byId("nickname").value.trim();
+  const consent = byId("consent").checked;
+  if (!consent) {
+    registrationMessage.textContent = "Подтвердите согласие с правилами использования.";
+    return;
+  }
+  if (nickname.length > 24) {
+    registrationMessage.textContent = "Ник должен содержать не более 24 символов.";
+    return;
+  }
+  const button = byId("register-button");
+  button.disabled = true;
+  try {
+    const result = await api("/characters/register", {
+      method: "POST",
+      body: JSON.stringify({ nickname })
+    });
+    byId("new-recovery-code").textContent = result.recovery_code;
+    byId("recovery-result").hidden = false;
+  } catch (error) {
+    registrationMessage.textContent = error.message === "database_unavailable"
+      ? "Сервис регистрации временно недоступен."
+      : "Не удалось создать персонажа. Попробуйте позже.";
+  } finally {
+    button.disabled = false;
+  }
+});
+
+byId("close-code").addEventListener("click", async () => {
+  byId("recovery-result").hidden = true;
+  try {
+    const data = await api("/characters", { method: "GET", headers: {} });
+    showCharacters(data.characters || []);
+  } catch {
+    registrationMessage.textContent = "Персонаж создан, но список пока не загрузился.";
+  }
+});
+
+byId("add-character").addEventListener("click", showRecovery);
+byId("close-recovery").addEventListener("click", () => { recoveryOverlay.hidden = true; });
 byId("forgot-code").addEventListener("click", () => {
-  recoveryMessage.textContent = "Самостоятельная процедура восстановления кода пока не подтверждена исходными материалами.";
+  recoveryMessage.textContent = "Восстановление кода через сторонние данные не предусмотрено.";
 });
 
 recoveryForm.addEventListener("submit", async (event) => {
@@ -73,13 +112,11 @@ recoveryForm.addEventListener("submit", async (event) => {
       method: "POST",
       body: JSON.stringify({ recovery_code: code })
     });
-    hideRecovery();
+    recoveryOverlay.hidden = true;
     const data = await api("/characters", { method: "GET", headers: {} });
     showCharacters(data.characters || []);
-  } catch (error) {
-    recoveryMessage.textContent = error.message === "invalid_recovery_code"
-      ? "Код восстановления не найден."
-      : "Не удалось выполнить вход. Проверьте соединение.";
+  } catch {
+    recoveryMessage.textContent = "Код восстановления не найден или вход временно недоступен.";
   } finally {
     submit.disabled = false;
   }
