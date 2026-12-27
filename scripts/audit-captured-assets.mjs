@@ -16,6 +16,37 @@ const problems = [];
 const checked = new Set();
 const expectedMissing = [];
 
+const externalFontsPath = path.join(sourceDir, "external-fonts.json");
+const externalFonts = JSON.parse(await readFile(externalFontsPath, "utf8"));
+const externalFontProblems = [];
+for (const item of externalFonts) {
+  if (item.status !== 200 || !item.savedAs) {
+    externalFontProblems.push({ url: item.url, reason: "External font resource was not captured successfully." });
+    continue;
+  }
+  const file = path.join(publicDir, item.savedAs);
+  if (!existsSync(file)) {
+    externalFontProblems.push({ url: item.url, savedAs: item.savedAs, reason: "Captured external font file is missing." });
+    continue;
+  }
+  if (item.savedAs.endsWith(".css")) {
+    const css = await readFile(file, "utf8");
+    for (const match of css.matchAll(/url\\(\\s*(['"]?)([^)'"]+)\\1\\s*\\)/gi)) {
+      const raw = match[2].trim();
+      if (raw.startsWith("data:")) continue;
+      if (!raw.startsWith("./fonts/")) {
+        externalFontProblems.push({ source: item.savedAs, url: raw, reason: "External font stylesheet still contains a non-local font URL." });
+        continue;
+      }
+      const fontFile = path.resolve(path.dirname(file), raw);
+      if (!existsSync(fontFile)) {
+        externalFontProblems.push({ source: item.savedAs, url: raw, reason: "Local font file referenced by stylesheet is missing." });
+      }
+    }
+  }
+}
+problems.push(...externalFontProblems.map((item) => ({ source: "external-fonts.json", ...item })));
+
 const apkInventoryPath = path.join(publicDir, "web", "original-source", "apk-inventory.json");
 const apkInventory = JSON.parse(await readFile(apkInventoryPath, "utf8"));
 const apkInventoryProblems = [];
@@ -119,6 +150,8 @@ const report = {
   officialAssetsSaved: manifest.filter((item) => item.savedAs).length,
   apkInventoryFiles: apkInventory.files.length,
   apkInventoryIntegrityProblems: apkInventoryProblems.length,
+  externalFontResources: externalFonts.length,
+  externalFontIntegrityProblems: externalFontProblems.length,
   localReferencesChecked: checked.size,
   expectedOfficial404s: [...new Map(expectedMissing.map((item) => [item.url, item])).values()],
   problems
