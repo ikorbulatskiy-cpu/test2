@@ -107,6 +107,49 @@ export function createAccountApi({ pool, secureCookies = process.env.NODE_ENV ==
     }
   });
 
+  router.post("/characters/register", async (req, res, next) => {
+    const client = await pool.connect();
+    try {
+      const nickname = typeof req.body?.nickname === "string" ? req.body.nickname.trim() : "";
+      if (!nickname || nickname.length > 24) {
+        return res.status(400).json({ error: "invalid_nickname", requirements: "1-24 characters" });
+      }
+
+      const accountUsername = "guest_" + randomBytes(8).toString("hex");
+      const passwordHash = await hashPassword(randomBytes(32).toString("hex"));
+      const recoveryCode = createRecoveryCode();
+      const sessionToken = createSessionToken();
+
+      await client.query("BEGIN");
+      const accountResult = await client.query(
+        "INSERT INTO accounts (username, password_hash) VALUES ($1, $2) RETURNING id, username",
+        [accountUsername, passwordHash]
+      );
+      const account = accountResult.rows[0];
+      const characterResult = await client.query(
+        `INSERT INTO characters (account_id, first_name, last_name, gender, recovery_code_hash)
+         VALUES ($1, $2, '', 'unspecified', $3)
+         RETURNING id, first_name, last_name, gender, appearance, starting_clothing, money, level, experience, created_at`,
+        [account.id, nickname, hashSessionToken(recoveryCode)]
+      );
+      await client.query(
+        "INSERT INTO account_sessions (account_id, token_hash, expires_at) VALUES ($1, $2, NOW() + INTERVAL '30 days')",
+        [account.id, hashSessionToken(sessionToken)]
+      );
+      await client.query("COMMIT");
+      setSessionCookie(res, sessionToken, secureCookies);
+      return res.status(201).json({
+        character: publicCharacter(characterResult.rows[0]),
+        recovery_code: recoveryCode
+      });
+    } catch (error) {
+      await client.query("ROLLBACK").catch(() => {});
+      next(error);
+    } finally {
+      client.release();
+    }
+  });
+
   router.post("/sessions/recovery", async (req, res, next) => {
     try {
       const code = typeof req.body?.recovery_code === "string" ? req.body.recovery_code.trim().toUpperCase() : "";
