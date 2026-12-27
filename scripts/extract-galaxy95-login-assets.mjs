@@ -78,6 +78,43 @@ try {
   }
 
 
+  const smaliRoots = (await readdir(decoded, { withFileTypes: true }))
+    .filter((entry) => entry.isDirectory() && /^smali(?:_classes\\d+)?$/.test(entry.name))
+    .map((entry) => path.join(decoded, entry.name));
+  const smaliFiles = [];
+  for (const directory of smaliRoots) smaliFiles.push(...(await listFiles(directory)).filter((file) => file.relative.endsWith(".smali")));
+  const appearanceReferences = [];
+  for (const file of smaliFiles) {
+    const source = await readFile(file.absolute, "utf8");
+    const lines = source.split(/\\r?\\n/);
+    let currentMethod = null;
+    for (let index = 0; index < lines.length; index += 1) {
+      const line = lines[index];
+      if (line.startsWith(".method ")) currentMethod = line.trim();
+      if (/assets[\\\\/]hb|default_body|(?:^|["'])hb[\\\\/]/i.test(line)) {
+        appearanceReferences.push({
+          sourceFile: file.relative,
+          line: index + 1,
+          method: currentMethod,
+          sourceLine: line.trim().slice(0, 500)
+        });
+      }
+      if (line.startsWith(".end method")) currentMethod = null;
+    }
+  }
+  await writeFile(
+    path.join(output, "appearance-code-references.json"),
+    JSON.stringify({
+      sourceApk: "galaxy95.apk",
+      package: "ru.mobstudio.andgalaxy",
+      version: "9.5.42",
+      scannedSmaliFiles: smaliFiles.length,
+      matchingReferences: appearanceReferences.length,
+      references: appearanceReferences,
+      note: "Static literal-reference scan only. Absence of a literal reference does not prove that the asset is unused; dynamic names and server-provided mappings may not appear as strings."
+    }, null, 2)
+  );
+
   const escapeHtml = (value) => value.replace(/[&<>"']/g, (character) => ({
     "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
   })[character]);
@@ -96,6 +133,8 @@ try {
   console.log("Extracted and verified Galaxy 9.5.42 resources:", {
     loginImages: loginManifest.length,
     appearanceImages: appearanceManifest.length,
+    scannedSmaliFiles: smaliFiles.length,
+    appearanceCodeReferences: appearanceReferences.length,
     loginSources: loginManifest.map(({ sourceEntry }) => sourceEntry)
   });
 } finally {
