@@ -23,5 +23,5 @@ test("independent platform status is served without a Mobstudio connection", asy
   assert.equal(body.mode, "first-party");
   assert.equal(body.mobstudioConnection, false);
   assert.equal(body.capabilities.accounts, "database_not_configured");
-  assert.equal(body.capabilities.persistence, "not_implemented");
+  assert.equal(body.capabilities.persistence, "not_configured");
 });
