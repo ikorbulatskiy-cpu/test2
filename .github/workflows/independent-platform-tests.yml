@@ -4,6 +4,7 @@ on:
   push:
     branches:
       - "feature/**"
+      - "audit/**"
   pull_request:
     branches: [main]
 
@@ -30,5 +31,31 @@ jobs:
           name: galaxy-9.5.42-appearance-audit
           path: public/independent/assets/
           if-no-files-found: error
+          retention-days: 7
+      - name: Export decoded Android layouts and Smali for source tracing
+        run: |
+          set -euo pipefail
+          apktool d -f galaxy95.apk -o /tmp/galaxy-decoded
+          mkdir -p /tmp/source-audit
+          cp -a /tmp/galaxy-decoded/res/layout /tmp/source-audit/
+          cp -a /tmp/galaxy-decoded/res/values /tmp/source-audit/
+          mkdir -p /tmp/source-audit/smali
+          find /tmp/galaxy-decoded -type f -path '*/smali*/*.smali' -print0 | while IFS= read -r -d '' f; do
+            rel="${f#/tmp/galaxy-decoded/}"
+            mkdir -p "/tmp/source-audit/smali/$(dirname "$rel")"
+            cp "$f" "/tmp/source-audit/smali/$rel"
+          done
+          {
+            echo 'APK: galaxy95.apk, package ru.mobstudio.andgalaxy, version 9.5.42'
+            echo '=== Relevant Smali files ==='
+            grep -RIlE 'hb/|default_body|appearance|gender|hair|body|face|skin|personage|avatar' /tmp/source-audit/smali | sort
+            echo '=== Resource and login references ==='
+            grep -RInE 'hb/|default_body|login_new_character|login_recovery|ac_galaxy_register|GalaxyWebView' /tmp/source-audit/smali | head -n 12000
+          } > /tmp/source-audit/INDEX.txt
+      - name: Upload decoded source audit
+        uses: actions/upload-artifact@v4
+        with:
+          name: galaxy-9.5.42-decoded-source
+          path: /tmp/source-audit/
           retention-days: 7
       - run: npm test
