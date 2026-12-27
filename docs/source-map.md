@@ -112,3 +112,24 @@ The captured client appends CRLF to outgoing socket messages and parses server r
 ## Native application bridge boundary
 
 The APK's `browser_ios.js` references the `galaBrowser` native bridge for actions such as registration, posting, joining the game, recovery and socket transport. Those bridge methods are supplied by the official mobile application container. Extracting the JavaScript does not extract the native iOS/Android implementation. The web capture therefore preserves the original references and does not replace them with guessed browser behavior.
+
+## Publicly documented Galaxy behavior (official FAQ, checked 2026-12-27)
+
+Official reference: https://in-galaxy.com/faq
+
+The FAQ describes the following product rules and features. These are documented product facts, not inferred server implementation details:
+
+- A Planet is a chat room; the FAQ states a Planet can contain up to 50 users simultaneously.
+- A character can be used for chatting without completing a personal dating profile; the FAQ says a nickname and character are sufficient to use Planets and entertainment services.
+- Each account has a unique recovery code made from Latin letters and digits. The FAQ instructs users to keep it private.
+- The FAQ describes inactivity handling: after 60 days or more offline, a character is reset; if the account has never been topped up, it is deleted after 45 days of inactivity.
+- Phone number linking is optional for registration and use, but is described as an additional account-recovery route.
+- The FAQ publicly describes Planets, Authority, titles/effects, pets, gangs, games, events, Ask Me and WatsUp as product systems.
+
+Official Google Play listing: https://play.google.com/store/apps/details?id=ru.mobstudio.andgalaxy
+
+The store listing also describes Planets/chat rooms, private messages, character customization, gifts, games, events, pets, gangs and social services. Store descriptions are feature summaries, not protocol specifications.
+
+## Source boundaries and implementation status
+
+These public sources establish user-facing product behavior only. They do not reveal the private server code, database schema, complete request/response contract, anti-abuse rules, authorization checks, or all runtime asset URLs. No server behavior should be implemented from these descriptions alone. The static APK/web bundle analysis above remains the only source for the protocol strings documented in this file.
