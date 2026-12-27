@@ -1,4 +1,5 @@
 import { execFileSync } from "node:child_process";
+import { createHash } from "node:crypto";
 import { mkdir, mkdtemp, readdir, rm, writeFile, cp, readFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import path from "node:path";
@@ -8,6 +9,26 @@ const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const archive = path.join(root, "Galaxy 2.zip");
 const output = path.join(root, "public", "web", "assets");
 const temp = await mkdtemp(path.join(tmpdir(), "galaxy-web-"));
+
+async function inventoryFiles(directory, prefix) {
+  const rows = [];
+  async function visit(current) {
+    for (const entry of await readdir(current, { withFileTypes: true })) {
+      const absolute = path.join(current, entry.name);
+      if (entry.isDirectory()) await visit(absolute);
+      else if (entry.isFile()) {
+        const bytes = await readFile(absolute);
+        rows.push({
+          path: path.posix.join(prefix, path.relative(directory, absolute).split(path.sep).join("/")),
+          bytes: bytes.length,
+          sha256: createHash("sha256").update(bytes).digest("hex")
+        });
+      }
+    }
+  }
+  await visit(directory);
+  return rows.sort((a, b) => a.path.localeCompare(b.path));
+}
 
 try {
   const entries = execFileSync("unzip", ["-Z1", archive], { encoding: "utf8" }).split(/\r?\n/).filter(Boolean);
@@ -90,7 +111,19 @@ try {
   const originalCss = await readFile(path.join(sourceAssets, "browser_new.css"), "utf8");
   const pagesCss = originalCss.replaceAll("/web/assets/", "../");
   await writeFile(path.join(browserDir, "browser_new.css"), pagesCss);
+  const inventory = [
+    ...await inventoryFiles(output, "assets"),
+    ...await inventoryFiles(originalSource, "res"),
+    ...await inventoryFiles(originalResources, "resources")
+  ];
+  await writeFile(path.join(root, "public", "web", "original-source", "apk-inventory.json"), JSON.stringify({
+    sourceArchive: "Galaxy 2.zip",
+    apkEntry,
+    extractedFileCount: inventory.length,
+    files: inventory
+  }, null, 2));
   console.log("Extracted original APK assets and decoded Android layouts for source verification.");
+  console.log("SHA-256 inventory written. Files indexed:", inventory.length);
 } finally {
   await rm(temp, { recursive: true, force: true });
 }
