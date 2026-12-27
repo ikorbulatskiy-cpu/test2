@@ -226,3 +226,31 @@ The repository now contains source-backed, separately tested client-data modules
 - `npm test` runs the tests, and the GitHub Pages workflow runs them before extracting and publishing assets.
 
 These modules are protocol/data foundations. They are not yet wired into the visible room renderer or a live multiplayer server. That integration remains a separate implementation and verification stage.
+
+## Verified avatar assets and local image routing
+
+The published client now keeps the raw official JavaScript response at `public/web/original-source/official-web/app.53a039abe21773fe7f99.js` and records its SHA-256 separately from the normalized and published bundle.
+
+The published JavaScript changes only the two official `server_pics` URL templates used for avatar, aura and rating images. They now resolve against `./web/original-source/apk-assets/`, so the original client can load those images from the extracted APK rather than the live Mobstudio image host.
+
+The verified local directories contain:
+
+- `hb`: 186 files.
+- `aura`: 5 files.
+- `rating`: 20 files.
+
+The rewrite report is `public/web/original-source/client-asset-rewrites.json`. The build audit checks the raw bundle SHA-256, published bundle SHA-256, both rewritten templates and the presence of all three local image directories. The successful build reports zero local-avatar integrity problems and zero other audit problems.
+
+This local routing covers the captured APK files in those directories. It does not prove that every dynamic image ever served by the original game exists in the APK; the three official web assets that returned 404 remain explicitly listed as expected 404s.
+
+## Additional tested client modules
+
+The repository now also includes:
+
+- `src/galaxy-user-protocol.js`: parses the original `num353` and `join` user records, including nickname status, clan, view layers, crown/star offsets and doubled horizontal position.
+- `src/galaxy-planet-controls.js`: reproduces the observed 300 ms double-click threshold, 3 px drag threshold, 200 ms click delay, 20 px item hit range, object-first tie-breaking, wheel direction and `REMOVE` movement command.
+- `src/galaxy-aura-animation.js`: reproduces the original aura animation state machine for types 1, 2 and 3, including timing arrays, sequence arrays, null-frame skipping, one-shot playback and looping.
+- `src/galaxy-avatar-rendering.js`: reproduces original anchor-bit placement and pixel-ratio/crop draw geometry.
+- `src/galaxy-wire-protocol.js`: parses and serializes CRLF-delimited socket frames without guessing the client's private text decoder.
+
+Their tests are run by `npm test` before asset extraction and publication. They are tested data/logic components, not yet integrated into a newly implemented multiplayer server or a replacement room UI.
