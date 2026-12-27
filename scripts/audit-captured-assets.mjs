@@ -1,0 +1,90 @@
+import { existsSync } from "node:fs";
+import { mkdir, readFile, writeFile } from "node:fs/promises";
+import path from "node:path";
+import { fileURLToPath } from "node:url";
+
+const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
+const publicDir = path.join(root, "public");
+const sourceDir = path.join(publicDir, "web", "official-source");
+const manifestPath = path.join(sourceDir, "assets.json");
+const manifest = JSON.parse(await readFile(manifestPath, "utf8"));
+const allowedMissing = new Set(
+  manifest.filter((item) => item.status === 404).map((item) => new URL(item.url).pathname)
+);
+const problems = [];
+const checked = new Set();
+const expectedMissing = [];
+
+function localFileForUrl(raw, baseUrl) {
+  const url = new URL(raw, baseUrl);
+  if (url.protocol !== "https:" || url.host !== "galaxy.mobstudio.ru" || !url.pathname.startsWith("/web/")) return null;
+  return path.join(publicDir, url.pathname.slice(1));
+}
+
+function checkReference(raw, baseUrl, source) {
+  const value = raw.trim();
+  if (!value || value.startsWith("data:") || value.startsWith("#")) return;
+  let file;
+  try { file = localFileForUrl(value, baseUrl); } catch { return; }
+  if (!file) return;
+  const normalized = path.normalize(file);
+  checked.add(normalized);
+  if (existsSync(normalized)) return;
+  const resolved = new URL(value, baseUrl);
+  if (allowedMissing.has(resolved.pathname)) {
+    expectedMissing.push({ source, url: resolved.href, status: 404 });
+  } else {
+    problems.push({
+      source,
+      url: resolved.href,
+      reason: "Referenced local file is missing and has no recorded official 404."
+    });
+  }
+}
+
+const publishedHtml = await readFile(path.join(publicDir, "index.html"), "utf8");
+for (const match of publishedHtml.matchAll(/(?:src|href)\s*=\s*['"]([^'"]+)['"]/gi)) {
+  checkReference(match[1], "https://galaxy.mobstudio.ru/", "public/index.html");
+}
+
+for (const item of manifest) {
+  if (item.status >= 200 && item.status < 300 && item.savedAs) {
+    if (!existsSync(path.join(publicDir, item.savedAs))) {
+      problems.push({ source: "assets.json", url: item.url, reason: "Manifest says saved, but file is absent." });
+    }
+  } else if (item.status !== 404) {
+    problems.push({ source: "assets.json", url: item.url, reason: `Official fetch returned HTTP ${item.status}.` });
+  }
+}
+
+const cssRecords = manifest.filter((item) => item.savedAs?.endsWith(".css"));
+for (const item of cssRecords) {
+  const css = await readFile(path.join(publicDir, item.savedAs), "utf8");
+  for (const match of css.matchAll(/url\(\s*(['"]?)([^)'"]+)\1\s*\)/gi)) {
+    checkReference(match[2], item.url, item.savedAs);
+  }
+}
+
+const jsRecords = manifest.filter((item) => item.savedAs?.endsWith(".js"));
+for (const item of jsRecords) {
+  const js = await readFile(path.join(publicDir, item.savedAs), "utf8");
+  for (const match of js.matchAll(/["'`]((?:\/web\/assets\/|\.\/assets\/|assets\/)[^"'`\s]+)["'`]/g)) {
+    const raw = match[1];
+    if (/%\d|\{\{|\}\}/.test(raw)) continue;
+    checkReference(raw, item.url, item.savedAs);
+  }
+}
+
+const report = {
+  generatedAt: new Date().toISOString(),
+  officialManifestEntries: manifest.length,
+  officialAssetsSaved: manifest.filter((item) => item.savedAs).length,
+  localReferencesChecked: checked.size,
+  expectedOfficial404s: [...new Map(expectedMissing.map((item) => [item.url, item])).values()],
+  problems
+};
+
+await mkdir(sourceDir, { recursive: true });
+await writeFile(path.join(sourceDir, "asset-audit.json"), JSON.stringify(report, null, 2));
+console.log(JSON.stringify(report, null, 2));
+if (problems.length) process.exitCode = 1;
