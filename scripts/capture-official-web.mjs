@@ -107,7 +107,7 @@ async function fetchOfficialAsset(url) {
 }
 
 async function captureExternalFonts(originalHtml) {
-  const links = [...originalHtml.matchAll(/href\\s*=\\s*["'](https:\\/\\/fonts\\.googleapis\\.com\\/[^"']+)["']/gi)]
+  const links = [...originalHtml.matchAll(/href\s*=\s*["'](https:\/\/fonts\.googleapis\.com\/[^"']+)["']/gi)]
     .map((match) => match[1]);
   const fontDir = path.join(publicDir, "web", "external-fonts");
   const records = [];
@@ -138,7 +138,7 @@ async function captureExternalFonts(originalHtml) {
     }
     const originalCss = await response.text();
     const fontUrls = new Set();
-    for (const match of originalCss.matchAll(/url\\(\\s*(['"]?)([^)'"]+)\\1\\s*\\)/gi)) {
+    for (const match of originalCss.matchAll(/url\(\s*(['"]?)([^)'"]+)\1\s*\)/gi)) {
       const raw = match[2].trim();
       if (!raw || raw.startsWith("data:")) continue;
       const fontUrl = new URL(raw, response.url);
@@ -182,7 +182,7 @@ async function captureExternalFonts(originalHtml) {
       });
     }
 
-    const localCss = originalCss.replace(/url\\(\\s*(['"]?)([^)'"]+)\\1\\s*\\)/gi, (whole, quote, raw) => {
+    const localCss = originalCss.replace(/url\(\s*(['"]?)([^)'"]+)\1\s*\)/gi, (whole, quote, raw) => {
       if (raw.trim().startsWith("data:")) return whole;
       const resolved = new URL(raw.trim(), response.url).href;
       const localUrl = fontUrlMap.get(resolved);
