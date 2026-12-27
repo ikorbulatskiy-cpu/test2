@@ -3,32 +3,17 @@ import { readdir, readFile, writeFile } from "node:fs/promises";
 import path from "node:path";
 
 function dimensions(bytes, ext) {
-  if (ext === ".png" && bytes.length >= 24) {
-    return { width: bytes.readUInt32BE(16), height: bytes.readUInt32BE(20) };
-  }
-  if (ext === ".gif" && bytes.length >= 10) {
-    return { width: bytes.readUInt16LE(6), height: bytes.readUInt16LE(8) };
-  }
+  if (ext === ".png" && bytes.length >= 24) return { width: bytes.readUInt32BE(16), height: bytes.readUInt32BE(20) };
+  if (ext === ".gif" && bytes.length >= 10) return { width: bytes.readUInt16LE(6), height: bytes.readUInt16LE(8) };
   if (ext === ".webp" && bytes.length >= 30 && bytes.toString("ascii", 0, 4) === "RIFF") {
     const kind = bytes.toString("ascii", 12, 16);
-    if (kind === "VP8X") {
-      return {
-        width: 1 + bytes.readUIntLE(24, 3),
-        height: 1 + bytes.readUIntLE(27, 3)
-      };
-    }
+    if (kind === "VP8X") return { width: 1 + bytes.readUIntLE(24, 3), height: 1 + bytes.readUIntLE(27, 3) };
     if (kind === "VP8L" && bytes[20] === 0x2f) {
       const b1 = bytes[21], b2 = bytes[22], b3 = bytes[23], b4 = bytes[24];
-      return {
-        width: 1 + (((b2 & 0x3f) << 8) | b1),
-        height: 1 + (((b4 & 0x0f) << 10) | (b3 << 2) | ((b2 & 0xc0) >> 6))
-      };
+      return { width: 1 + (((b2 & 0x3f) << 8) | b1), height: 1 + (((b4 & 0x0f) << 10) | (b3 << 2) | ((b2 & 0xc0) >> 6)) };
     }
     if (kind === "VP8 " && bytes.length >= 30 && bytes[23] === 0x9d && bytes[24] === 0x01 && bytes[25] === 0x2a) {
-      return {
-        width: bytes.readUInt16LE(26) & 0x3fff,
-        height: bytes.readUInt16LE(28) & 0x3fff
-      };
+      return { width: bytes.readUInt16LE(26) & 0x3fff, height: bytes.readUInt16LE(28) & 0x3fff };
     }
   }
   if (ext === ".jpg" || ext === ".jpeg") {
@@ -65,17 +50,14 @@ const rows = [];
 async function walk(directory) {
   for (const entry of await readdir(directory, { withFileTypes: true })) {
     const absolute = path.join(directory, entry.name);
-    if (entry.isDirectory()) {
-      await walk(absolute);
-      continue;
-    }
+    if (entry.isDirectory()) { await walk(absolute); continue; }
     const ext = path.extname(entry.name).toLowerCase();
     if (!entry.isFile() || !extensions.has(ext)) continue;
     const bytes = await readFile(absolute);
     const size = dimensions(bytes, ext);
     rows.push({
       path: path.relative(decodedDir, absolute).split(path.sep).join("/"),
-      format: ext.slice(1).toUpperCase(),
+      format: ext === ".jpg" || ext === ".jpeg" ? "JPEG" : ext.slice(1).toUpperCase(),
       width: size.width,
       height: size.height,
       bytes: bytes.length,
