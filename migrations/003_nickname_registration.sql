@@ -1,0 +1,3 @@
+ALTER TABLE characters
+  ALTER COLUMN last_name DROP NOT NULL,
+  ALTER COLUMN last_name SET DEFAULT '';
