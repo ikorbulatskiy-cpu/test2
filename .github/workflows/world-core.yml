@@ -1,0 +1,32 @@
+name: Independent world core checks
+
+on:
+  push:
+    paths:
+      - "world/**"
+      - ".github/workflows/world-core.yml"
+  pull_request:
+    paths:
+      - "world/**"
+      - ".github/workflows/world-core.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: world
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: npm install
+      - run: npm test
+      - run: node --check server.js
+      - run: node --check src/game.js
+      - run: node --check src/auth-store.js
