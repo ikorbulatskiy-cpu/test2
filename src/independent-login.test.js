@@ -50,4 +50,8 @@ test("Galaxy 9.5.42 appearance resources are extracted with source provenance", 
   assert.equal(references.version, "9.5.42");
   assert.ok(references.scannedSmaliFiles > 0);
   assert.ok(Array.isArray(references.references));
+  assert.equal(references.orderedAppearanceResourceTable.entries.length, 141);
+  assert.equal(references.defaultBodyAsset.assetKey, "hb/default_body.png");
+  assert.equal(references.assetLoaderReferences.length, 4);
+  assert.ok(references.assetLoaderReferences.every((item) => Array.isArray(item.sourceContext) && item.sourceContext.length > 0));
 });
