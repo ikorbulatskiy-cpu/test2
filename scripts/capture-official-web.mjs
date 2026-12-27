@@ -60,7 +60,9 @@ function collectJsUrls(js, baseUrl) {
     addLocalUrl(found, raw, baseUrl);
   }
   // Include statically named same-origin web chunks and stylesheets, but not API routes.
-  for (const match of js.matchAll(/["'`]((?:\.\/|\/web\/)[^"'`\s]+\.(?:js|css)(?:\?[^"'`]*)?)["'`]/gi)) {
+  // Only collect explicit web-root or assets-path references. Generic ./name.js
+  // strings also occur in webpack's internal locale-module maps and are not URLs.
+  for (const match of js.matchAll(/["'`]((?:\/web\/|\.\/assets\/|assets\/)[^"'`\s]+\.(?:js|css)(?:\?[^"'`]*)?)["'`]/gi)) {
     const raw = match[1];
     if (/%\d|\{\{|\}\}/.test(raw)) continue;
     addLocalUrl(found, raw, baseUrl);
