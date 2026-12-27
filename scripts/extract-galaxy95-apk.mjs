@@ -46,7 +46,8 @@ try {
   const manifestPath = path.join(decoded, "AndroidManifest.xml");
   const manifest = await readFile(manifestPath, "utf8");
   if (!manifest.includes('package="ru.mobstudio.andgalaxy"') || !/android:versionName="9\.5\.42"/.test(manifest)) {
-    throw new Error("galaxy95.apk does not match package ru.mobstudio.andgalaxy version 9.5.42");
+    console.error("Decoded manifest header:", manifest.split("\n").slice(0, 8).join("\n"));
+    throw new Error("galaxy95.apk manifest identity mismatch; inspect the decoded header above before changing expected package/version.");
   }
 
   const assetsSource = path.join(decoded, "assets");
