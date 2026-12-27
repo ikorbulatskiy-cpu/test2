@@ -200,3 +200,18 @@ The original bundle also sends `IDENT`, `RECOVER`, `USER`, `FWLISTVER`, `ADDONS`
 Inbound handlers include `obj_move`, `obj_pos_set`, `obj_speed_set`, `obj_owner_set`, `obj_status_add`, `user_view_set`, `num863` and `num881`, alongside room, user and message handlers. These names show that the client consumes object position/speed/ownership/status updates and user-view/emotion updates. They do not reveal the full parameter schemas or authoritative server-side movement rules.
 
 These references are extracted from public client code and APK bytecode only. No commands were sent to the live Galaxy service. A new server must not claim protocol compatibility until each request and response shape is established from source evidence or a separately authorized test environment.
+
+## Verified room movement and animation data flow
+
+A deeper static pass over the captured official JavaScript resolved the movement payloads and interpolation used by the browser client:
+
+- Incoming `obj_pos_set` reads `[objectId, x, y]`, doubles both coordinates and dispatches an immediate position update.
+- Incoming `obj_speed_set` reads `[objectId, oldX, oldY, newX, newY, duration]`, doubles all coordinates and dispatches a non-parabolic movement.
+- Incoming `obj_move` reads `[objectId, x, y, maxY, duration]`, doubles the destination coordinates and dispatches a parabolic movement. If `maxY` is `-1`, the client derives it from horizontal displacement, capped at 40 before halving. If duration is `-1`, the client uses 600 ms.
+- The object renderer has separate movement paths: `moveObject1` uses a parabolic path; `moveObject2` uses a non-parabolic path.
+- User movement is rendered through the same jump/interpolation engine with `parabola: true`.
+- The interpolation computes horizontal and vertical offsets from the old and new coordinates, derives velocities from the supplied duration, updates offsets on a roughly 60 Hz timer, and either follows a two-phase vertical arc or a straight transition. The client clamps the vertical arc to `maxY` and stops when the horizontal offset reaches zero.
+
+The original client method `moveUser` sends `REMOVE <integer>`, where the integer is `parseInt(coordX / 2)`. This establishes the browser client's movement request form and coordinate scaling; it does not establish server-side collision, permission or pathfinding rules.
+
+These are client-side transformations directly visible in the captured JavaScript bundle. They provide a concrete specification for reproducing the visible motion, while server authority and the full semantics of other commands remain separate questions.
