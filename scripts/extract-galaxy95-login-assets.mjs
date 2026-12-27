@@ -79,7 +79,7 @@ try {
 
 
   const smaliRoots = (await readdir(decoded, { withFileTypes: true }))
-    .filter((entry) => entry.isDirectory() && (entry.name === "smali" || /^smali_classes[0-9]+$/.test(entry.name)));
+    .filter((entry) => entry.isDirectory() && (entry.name === "smali" || /^smali_classes[0-9]+$/.test(entry.name)))
     .map((entry) => path.join(decoded, entry.name));
   const smaliFiles = [];
   for (const directory of smaliRoots) smaliFiles.push(...(await listFiles(directory)).filter((file) => file.relative.endsWith(".smali")));
