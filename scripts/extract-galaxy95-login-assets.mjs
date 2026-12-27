@@ -158,10 +158,10 @@ try {
   };
   const loaderReferences = appearanceReferences.filter((reference) => reference.sourceFile === "zd/l.smali");
 
-  const traceFiles = ["zd/l.smali", "zd/a.smali", "zd/b.smali", "zd/m.smali", "r1/a.smali", "he/d.smali", "qd/l0.smali"];
   const appearanceImplementationTrace = [];
-  for (const file of smaliFiles.filter((item) => traceFiles.includes(item.relative))) {
+  for (const file of smaliFiles) {
     const source = await readFile(file.absolute, "utf8");
+    if (!source.includes('"hb/') && !source.includes("default_body")) continue;
     const lines = source.split(/\\r?\\n/);
     let method = null;
     let methodLines = [];
@@ -172,15 +172,18 @@ try {
       } else if (method) {
         methodLines.push(line);
         if (line.startsWith(".end method")) {
-          appearanceImplementationTrace.push({ sourceFile: file.relative, method, source: methodLines.join("\\n") });
+          const methodSource = methodLines.join("\\n");
+          if (methodSource.includes('"hb/') || methodSource.includes("default_body")) {
+            appearanceImplementationTrace.push({ sourceFile: file.relative, method, source: methodSource });
+          }
           method = null;
           methodLines = [];
         }
       }
     }
   }
-  if (!appearanceImplementationTrace.some((item) => item.sourceFile === "zd/l.smali" && item.method.includes(" c(I)V"))) {
-    throw new Error("Could not extract the known appearance loader method zd/l.smali c(I)V from the decoded APK");
+  if (appearanceImplementationTrace.length === 0) {
+    throw new Error("No method bodies containing Galaxy appearance asset keys were found in decoded Smali");
   }
 
   await writeFile(
