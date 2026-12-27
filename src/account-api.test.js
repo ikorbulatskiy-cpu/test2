@@ -125,9 +125,11 @@ test("nickname registration creates a character, recovery code and session", asy
     assert.equal(body.character.first_name, "Тестовый герой");
     assert.match(body.recovery_code, /^[A-Z0-9]{10}$/);
     assert.match(response.headers.get("set-cookie"), /HttpOnly/);
-    assert.deepEqual(statements.map((item) => item.sql.trim().split(/\\s+/).slice(0, 2).join(" ")), [
-      "BEGIN", "INSERT INTO", "INSERT INTO", "INSERT INTO", "COMMIT"
-    ]);
+    assert.equal(statements[0].sql, "BEGIN");
+    assert.match(statements[1].sql, /INSERT INTO accounts/);
+    assert.match(statements[2].sql, /INSERT INTO characters/);
+    assert.match(statements[3].sql, /INSERT INTO account_sessions/);
+    assert.equal(statements[4].sql, "COMMIT");
   });
 });
 
