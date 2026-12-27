@@ -5,10 +5,11 @@
   "type": "module",
   "scripts": {
     "assets:extract": "node scripts/extract-apk-assets.mjs",
+    "audit:assets": "node scripts/audit-captured-assets.mjs",
     "start": "node server.js",
     "dev": "node --watch server.js",
-    "build": "npm run assets:extract && node scripts/capture-official-web.mjs",
-    "build:official": "node scripts/capture-official-web.mjs"
+    "build": "npm run assets:extract && node scripts/capture-official-web.mjs && npm run audit:assets",
+    "build:official": "node scripts/capture-official-web.mjs && npm run audit:assets"
   },
   "dependencies": {
     "express": "^5.1.0"
