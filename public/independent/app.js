@@ -1,8 +1,6 @@
 const byId = (id) => document.getElementById(id);
 const emptyState = byId("empty-state");
 const charactersState = byId("characters-state");
-const recoveryOverlay = byId("recovery-overlay");
-const registrationNotice = byId("registration-notice");
 const recoveryForm = byId("recovery-form");
 const recoveryCode = byId("recovery-code");
 const recoveryMessage = byId("recovery-message");
@@ -18,54 +16,50 @@ async function api(path, options = {}) {
   return body;
 }
 
-function showRecovery() {
+function openRecovery() {
   recoveryMessage.textContent = "";
   recoveryCode.value = "";
-  recoveryOverlay.hidden = false;
+  recoveryForm.hidden = false;
   recoveryCode.focus();
 }
-function hideRecovery() { recoveryOverlay.hidden = true; }
 
 function showCharacters(characters) {
-  emptyState.hidden = true;
-  charactersState.hidden = false;
   const list = byId("character-list");
   list.replaceChildren();
   for (const character of characters) {
-    const item = document.createElement("div");
-    item.className = "character-item";
-    item.textContent = [character.first_name, character.last_name].filter(Boolean).join(" ");
-    list.append(item);
+    const row = document.createElement("div");
+    row.className = "character-item";
+    const picture = document.createElement("span");
+    picture.className = "character-picture-slot";
+    picture.setAttribute("aria-hidden", "true");
+    const name = document.createElement("span");
+    name.className = "character-name";
+    name.textContent = [character.first_name, character.last_name].filter(Boolean).join(" ");
+    row.append(picture, name);
+    list.append(row);
   }
+  emptyState.hidden = characters.length > 0;
+  charactersState.hidden = characters.length === 0;
 }
 
 async function loadCurrentCharacters() {
   try {
     await api("/account", { method: "GET", headers: {} });
     const data = await api("/characters", { method: "GET", headers: {} });
-    if (data.characters?.length) showCharacters(data.characters);
+    showCharacters(data.characters || []);
   } catch {
-    // The start screen is the expected state for a visitor without a session.
+    // No active account session.
   }
 }
 
-byId("open-recovery").addEventListener("click", showRecovery);
-byId("close-recovery").addEventListener("click", hideRecovery);
-byId("create-character").addEventListener("click", () => { registrationNotice.hidden = false; });
-byId("add-character").addEventListener("click", () => { registrationNotice.hidden = false; });
-byId("close-notice").addEventListener("click", () => { registrationNotice.hidden = true; });
-byId("forgot-code").addEventListener("click", () => {
-  recoveryMessage.textContent = "Самостоятельная процедура восстановления кода пока не подтверждена исходными материалами.";
-});
+byId("open-recovery").addEventListener("click", openRecovery);
 
-recoveryForm.addEventListener("submit", async (event) => {
+byId("recovery-form").addEventListener("submit", async (event) => {
   event.preventDefault();
   recoveryMessage.textContent = "";
-  const code = recoveryCode.value.trim().toUpperCase();
-  if (!/^[A-Z0-9]{10}$/.test(code)) {
-    recoveryMessage.textContent = "Введите код из 10 символов.";
-    return;
-  }
+  const code = recoveryCode.value.trim();
+  if (!code || code.length > 10) return;
+
   const submit = recoveryForm.querySelector('button[type="submit"]');
   submit.disabled = true;
   try {
@@ -73,13 +67,11 @@ recoveryForm.addEventListener("submit", async (event) => {
       method: "POST",
       body: JSON.stringify({ recovery_code: code })
     });
-    hideRecovery();
+    recoveryForm.hidden = true;
     const data = await api("/characters", { method: "GET", headers: {} });
     showCharacters(data.characters || []);
   } catch (error) {
-    recoveryMessage.textContent = error.message === "invalid_recovery_code"
-      ? "Код восстановления не найден."
-      : "Не удалось выполнить вход. Проверьте соединение.";
+    recoveryMessage.textContent = error.message;
   } finally {
     submit.disabled = false;
   }
