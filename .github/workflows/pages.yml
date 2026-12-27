@@ -32,6 +32,10 @@ jobs:
         run: npm install
       - name: Extract APK assets and verify Android layouts
         run: npm run build
+      - name: Set Pages source to GitHub Actions
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh api --method PUT "/repos/${GITHUB_REPOSITORY}/pages" -f build_type=workflow
       - name: Configure Pages
         uses: actions/configure-pages@v5
       - name: Upload site
