@@ -31,37 +31,53 @@ function localPathFor(url) {
   return path.join(publicDir, parsed.pathname.slice(1));
 }
 
+function addLocalUrl(found, raw, baseUrl) {
+  if (!raw || raw.startsWith("data:") || raw.startsWith("#")) return;
+  try {
+    const url = new URL(raw, baseUrl);
+    if (url.protocol === "https:" && url.host === allowedHost && url.pathname.startsWith("/web/")) {
+      found.add(url.href);
+    }
+  } catch {}
+}
+
 function collectCssUrls(css, baseUrl) {
   const found = new Set();
   for (const match of css.matchAll(/url\(\s*(['"]?)([^)'"]+)\1\s*\)/gi)) {
-    const raw = match[2].trim();
-    if (!raw || raw.startsWith("data:") || raw.startsWith("#")) continue;
-    try {
-      const url = new URL(raw, baseUrl);
-      if (url.protocol === "https:" && url.host === allowedHost && url.pathname.startsWith("/web/")) found.add(url.href);
-    } catch {}
+    addLocalUrl(found, match[2].trim(), baseUrl);
+  }
+  for (const match of css.matchAll(/@import\s+(?:url\()?\s*['"]([^'"]+)['"]/gi)) {
+    addLocalUrl(found, match[1].trim(), baseUrl);
   }
   return [...found];
 }
 
-function collectJsAssetUrls(js, baseUrl) {
+function collectJsUrls(js, baseUrl) {
   const found = new Set();
-  for (const match of js.matchAll(/["']((?:\/web\/assets\/|\.\/assets\/|assets\/)[^"'\s]+)["']/g)) {
+  for (const match of js.matchAll(/["'`]((?:\/web\/assets\/|\.\/assets\/|assets\/)[^"'`\s]+)["'`]/g)) {
     const raw = match[1];
     if (/%\d|\{\{|\}\}/.test(raw)) continue;
-    try {
-      const url = new URL(raw, baseUrl);
-      if (url.host === allowedHost) found.add(url.href);
-    } catch {}
+    addLocalUrl(found, raw, baseUrl);
+  }
+  // Include statically named same-origin web chunks and stylesheets, but not API routes.
+  for (const match of js.matchAll(/["'`]((?:\.\/|\/web\/)[^"'`\s]+\.(?:js|css)(?:\?[^"'`]*)?)["'`]/gi)) {
+    const raw = match[1];
+    if (/%\d|\{\{|\}\}/.test(raw)) continue;
+    addLocalUrl(found, raw, baseUrl);
   }
   return [...found];
 }
 
 async function fetchOfficialAsset(url) {
-  const response = await fetch(url, { headers: { "user-agent": userAgent }, signal: AbortSignal.timeout(20000) });
+  const response = await fetch(url, {
+    headers: { "user-agent": userAgent },
+    redirect: "follow",
+    signal: AbortSignal.timeout(20000)
+  });
   const bytes = Buffer.from(await response.arrayBuffer());
   const record = {
     url,
+    finalUrl: response.url,
     status: response.status,
     contentType: response.headers.get("content-type"),
     bytes: bytes.length,
@@ -97,46 +113,52 @@ try {
   }, null, 2));
   console.log("Official page capture:", response.status, response.url, "bytes:", Buffer.byteLength(originalHtml));
 
-  const htmlAssetUrls = new Set();
+  const discovered = new Set();
   for (const match of originalHtml.matchAll(/(?:src|href)\s*=\s*["']([^"'#]+)["']/gi)) {
-    try {
-      const url = new URL(match[1], response.url);
-      if (url.protocol === "https:" && url.host === allowedHost && url.pathname.startsWith("/web/")) htmlAssetUrls.add(url.href);
-    } catch {}
+    addLocalUrl(discovered, match[1], response.url);
   }
 
-  const manifest = [];
-  manifest.push(...await mapLimit([...htmlAssetUrls], 8, fetchOfficialAsset));
+  const records = new Map();
+  let pending = [...discovered];
+  while (pending.length) {
+    const batch = pending.filter((url) => !records.has(url));
+    if (!batch.length) break;
+    const fetched = await mapLimit(batch, 8, fetchOfficialAsset);
+    for (let i = 0; i < batch.length; i++) records.set(batch[i], fetched[i]);
 
-  const cssRecord = manifest.find((item) => item.url.endsWith(".css") && item.savedAs);
-  const jsRecord = manifest.find((item) => item.url.endsWith(".js") && item.savedAs);
+    const next = new Set();
+    for (const item of fetched) {
+      if (!item.savedAs || !/\.(?:css|js)(?:\?|$)/i.test(item.url)) continue;
+      const file = path.join(publicDir, item.savedAs);
+      const source = await readFile(file, "utf8");
+      const refs = item.url.match(/\.css(?:\?|$)/i)
+        ? collectCssUrls(source, item.url)
+        : collectJsUrls(source, item.url);
+      for (const url of refs) if (!records.has(url)) next.add(url);
+    }
+    pending = [...next];
+  }
+
+  const manifest = [...records.values()];
+  const cssRecord = manifest.find((item) => item.url.match(/\.css(?:\?|$)/i) && item.savedAs);
+  const jsRecord = manifest.find((item) => item.url.match(/\.js(?:\?|$)/i) && item.savedAs);
   if (!cssRecord || !jsRecord) throw new Error("The official HTML did not provide both its CSS and JavaScript bundles.");
 
-  const cssPath = path.join(publicDir, cssRecord.savedAs);
-  const jsPath = path.join(publicDir, jsRecord.savedAs);
-  let css = await readFile(cssPath, "utf8");
-  let js = await readFile(jsPath, "utf8");
+  // Keep the captured bundles and assets under /web, matching the source URL layout.
+  // Relative asset paths make the copied files resolve under the GitHub Pages project path.
+  for (const item of manifest) {
+    if (!item.savedAs || !/\.(?:css|js)(?:\?|$)/i.test(item.url)) continue;
+    const file = path.join(publicDir, item.savedAs);
+    let source = await readFile(file, "utf8");
+    source = source.replaceAll("/web/assets/", "./assets/");
+    source = source.replaceAll("http://galaxy.mobstudio.ru/", "https://galaxy.mobstudio.ru/");
+    await writeFile(file, source);
+  }
 
-  const nestedUrls = new Set([
-    ...collectCssUrls(css, cssRecord.url),
-    ...collectJsAssetUrls(js, jsRecord.url)
-  ]);
-  const remainingUrls = [...nestedUrls].filter((url) => !manifest.some((item) => item.url === url));
-  manifest.push(...await mapLimit(remainingUrls, 8, fetchOfficialAsset));
-
-  // Keep the official bundles and their assets under /web, matching the source URL layout.
-  // Only transport URLs are upgraded to HTTPS; API paths and application code are otherwise preserved.
-  css = css.replaceAll("/web/assets/", "./assets/");
-  js = js.replaceAll("/web/assets/", "./assets/");
-  js = js.replaceAll("http://galaxy.mobstudio.ru/", "https://galaxy.mobstudio.ru/");
-  await writeFile(cssPath, css);
-  await writeFile(jsPath, js);
-
-  // Publish the captured official entry page at the Pages root, without the former handmade UI.
   let publishedHtml = originalHtml;
   publishedHtml = publishedHtml.replace(/(href|src)=(["'])\/web\//g, "$1=$2./web/");
-  publishedHtml = publishedHtml.replace(/(href|src)=(["'])(app\.[^"']+\.(?:css|js))\2/g, (_all, attr, quote, file) => {
-    const isCss = file.endsWith(".css");
+  publishedHtml = publishedHtml.replace(/(href|src)=(["'])([^"']+\.(?:css|js))\2/g, (all, attr, quote, file) => {
+    if (/^(?:https?:|\/|\.\/)/.test(file)) return all;
     return attr + "=" + quote + "./web/" + file + quote;
   });
   publishedHtml = publishedHtml.replace(/(href|src)=(["'])\/web\/assets\//g, "$1=$2./web/assets/");
@@ -150,8 +172,9 @@ try {
     javascript: "/" + jsRecord.savedAs,
     sameOriginAssetsFound: manifest.length,
     sameOriginAssetsSaved: manifest.filter((item) => item.savedAs).length,
+    discovery: "Recursive traversal of same-origin CSS url()/@import and static JavaScript asset/chunk references.",
     transportUpgrade: "http://galaxy.mobstudio.ru/ to https://galaxy.mobstudio.ru/",
-    note: "Original Mobstudio HTML/CSS/JavaScript are published. Server-side API availability and browser CORS behavior are not simulated."
+    note: "Original Mobstudio HTML/CSS/JavaScript and statically discoverable same-origin resources are published. Dynamic API responses, runtime-selected URLs, server-side behavior and browser CORS behavior are not mirrored."
   }, null, 2));
   console.log("Published captured official entry page. Assets saved:", manifest.filter((item) => item.savedAs).length, "of", manifest.length);
 } catch (error) {
