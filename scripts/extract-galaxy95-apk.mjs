@@ -6,7 +6,7 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
-const EXPECTED_APK_SHA256 = "6912f35999e96c910f63d082d18c458c064c04e9";
+const EXPECTED_APK_SHA256 = "ff507fa35e755c79f020689a0a85a66038a4760de276852d80c969678a3382c7";
 const EXPECTED_APK_BYTES = 8680223;
 const apkPath = path.join(root, "galaxy95.apk");
 const outputRoot = path.join(root, "public", "web", "original-source", "galaxy95");
