@@ -41,6 +41,8 @@ SHA-256: `ff507fa35e755c79f020689a0a85a66038a4760de276852d80c969678a3382c7`
 node scripts/inventory-apk-images.mjs ./decoded ./galaxy95-9.5.42-image-inventory.csv
 ```
 
+Скрипт локально проверен: он нашёл 857 изображений; результат совпал с независимым каталогом после нормализации окончания строк.
+
 ## Подтверждённые экраны и макеты
 
 ### Вход: `ac_galaxy_login2.xml`
@@ -55,6 +57,16 @@ node scripts/inventory-apk-images.mjs ./decoded ./galaxy95-9.5.42-image-inventor
 - `login_ready`: кнопка продолжения, высота 52dp.
 - Верхнее изображение `logo_title`, высота 72dp.
 
+Подтверждённые русские подписи из `res/values-ru/strings.xml`:
+- `CLIENT_TEXT_273`: «Создать персонаж».
+- `CLIENT_TEXT_445`: «Уже есть персонаж».
+- `CLIENT_TEXT_197`: «Введите код восстановления».
+- `CLIENT_TEXT_84`: «Войти».
+- `CLIENT_TEXT_467`: «Не помню код».
+- `CLIENT_TEXT_444`: «Мои персонажи».
+- `CLIENT_TEXT_484`: «Нет персонажей».
+- `CLIENT_TEXT_485`: «Создай новый или восстанови существующий».
+
 ### Основной экран: `ac_galaxy_full.xml`
 
 Подтверждённые контейнеры и элементы:
@@ -64,6 +76,8 @@ node scripts/inventory-apk-images.mjs ./decoded ./galaxy95-9.5.42-image-inventor
 - `action_home_left` и `action_home_right`: две кнопки в области планеты, размер 48dp.
 - `reconnecting_panel`: панель переподключения, высота 32dp.
 - `action_action`, `action_info`, `action_fly`, `action_move`, `action_move_cancel`: элементы панели действий.
+- Нижняя панель содержит 48dp-кнопки действия/переключения, центральную карточку ника и клана, а также кнопку с изображением ракеты.
+- Вторая строка переключателя содержит две кнопки управления перемещением размером 42dp.
 - В макете также присутствуют WebView и элементы загрузки браузерного содержимого.
 
 ### Чат: `fr_chat_list.xml`
@@ -75,6 +89,8 @@ node scripts/inventory-apk-images.mjs ./decoded ./galaxy95-9.5.42-image-inventor
 - `input`: поле ввода, многострочное, `maxLength=200`.
 - `send_button`: кнопка отправки, 42dp.
 - `reply_clear_button`: элемент очистки ответа, изначально скрыт.
+
+Русская подпись поля ввода: «Текст сообщения» (`CLIENT_TEXT_346`).
 
 ### Профиль в боковой панели: `ad_nav_item_profile.xml`
 
@@ -93,6 +109,16 @@ node scripts/inventory-apk-images.mjs ./decoded ./galaxy95-9.5.42-image-inventor
 ### Регистрация: `ac_galaxy_register.xml`
 
 Регистрация размещена в WebView (`wv_browser`), а не реализована как обычная Android-форма в этом макете.
+
+## Клиентская отрисовка и обработка ввода
+
+- `ru.mobstudio.andgalaxy.views.planetview.PlanetView` является отдельным пользовательским View.
+- В его Smali присутствуют `onDraw(Canvas)`, `onTouchEvent(MotionEvent)`, `computeScroll()`, `onMeasure()` и `onSizeChanged()`.
+- Среди его полей обнаружены Android `Canvas`, `Paint`, `Scroller`, `Rect`, `SparseArray`, `LinkedList`, `HashSet` и `HashMap`.
+- Это подтверждает собственную Canvas-отрисовку и обработку касаний/прокрутки на клиенте. Точные правила перемещения, синхронизации и анимаций ещё нужно проследить по методам и вызывающим классам.
+- `AcGalaxyPlanet` содержит обработчики жизненного цикла Activity, клавиатуры, возврата, конфигурации и соединения с сервисом.
+- `SvGalaxy` объявлен отдельной Android foreground service с типом `dataSync`.
+- `GalaxyEditText` переопределяет `onKeyPreIme`; конкретное поведение поля чата следует проверять по телу метода.
 
 ## Сетевые строки
 
@@ -125,6 +151,7 @@ node scripts/inventory-apk-images.mjs ./decoded ./galaxy95-9.5.42-image-inventor
 ## Следующие незавершённые проверки
 
 - Проследить обработчики событий для кнопок входа, регистрации, чата и перемещения по Smali.
+- Разобрать алгоритм отрисовки и перемещения в `PlanetView` и связанные модели.
 - Проверить анимации и игровые drawable/Canvas-классы.
 - Отделить клиентские функции от действий, которые требуют ответа серверов.
 - Сверить каждый экран на работающем клиенте с исходным APK. Статический анализ сам по себе не подтверждает точное runtime-поведение.
