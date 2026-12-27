@@ -5,6 +5,7 @@
   "type": "module",
   "scripts": {
     "assets:extract": "node scripts/extract-apk-assets.mjs",
+    "assets:login": "node scripts/extract-galaxy95-login-assets.mjs",
     "audit:assets": "node scripts/audit-captured-assets.mjs",
     "start": "node server.js",
     "dev": "node --watch server.js",
