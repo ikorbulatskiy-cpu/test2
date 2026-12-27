@@ -21,7 +21,7 @@ function localPathFor(url) {
 
 function collectCssUrls(css, baseUrl) {
   const found = new Set();
-  for (const match of css.matchAll(/url\\(\\s*(['"]?)([^)'"]+)\\1\\s*\\)/gi)) {
+  for (const match of css.matchAll(/url\(\s*(['"]?)([^)'"]+)\1\s*\)/gi)) {
     const raw = match[2].trim();
     if (!raw || raw.startsWith("data:") || raw.startsWith("#")) continue;
     try {
@@ -34,7 +34,7 @@ function collectCssUrls(css, baseUrl) {
 
 function collectJsAssetUrls(js, baseUrl) {
   const found = new Set();
-  for (const match of js.matchAll(/["'](\\/web\\/assets\\/[^"'\\s]+)["']/g)) {
+  for (const match of js.matchAll(/["'](\/web\/assets\/[^"'\s]+)["']/g)) {
     const raw = match[1];
     if (raw.includes("%1") || raw.includes("%2") || raw.includes("{{") || raw.includes("}}")) continue;
     try {
@@ -85,7 +85,7 @@ try {
   console.log("Official page capture:", response.status, response.url, "bytes:", Buffer.byteLength(originalHtml));
 
   const htmlAssetUrls = new Set();
-  for (const match of originalHtml.matchAll(/(?:src|href)\\s*=\\s*["']([^"'#]+)["']/gi)) {
+  for (const match of originalHtml.matchAll(/(?:src|href)\s*=\s*["']([^"'#]+)["']/gi)) {
     try {
       const url = new URL(match[1], response.url);
       if (url.protocol === "https:" && url.host === allowedHost && url.pathname.startsWith("/web/")) htmlAssetUrls.add(url.href);
@@ -123,12 +123,12 @@ try {
 
   // Publish the captured official entry page at the Pages root, without the former handmade UI.
   let publishedHtml = originalHtml;
-  publishedHtml = publishedHtml.replace(/(href|src)=(["'])\\/web\\//g, "$1=$2./web/");
-  publishedHtml = publishedHtml.replace(/(href|src)=(["'])(app\\.[^"']+\\.(?:css|js))\\2/g, (_all, attr, quote, file) => {
+  publishedHtml = publishedHtml.replace(/(href|src)=(["'])\/web\//g, "$1=$2./web/");
+  publishedHtml = publishedHtml.replace(/(href|src)=(["'])(app\.[^"']+\.(?:css|js))\2/g, (_all, attr, quote, file) => {
     const isCss = file.endsWith(".css");
     return attr + "=" + quote + "./web/" + file + quote;
   });
-  publishedHtml = publishedHtml.replace(/(href|src)=(["'])\\/web\\/assets\\//g, "$1=$2./web/assets/");
+  publishedHtml = publishedHtml.replace(/(href|src)=(["'])\/web\/assets\//g, "$1=$2./web/assets/");
   await writeFile(path.join(publicDir, "index.html"), publishedHtml);
 
   await writeFile(path.join(sourceDir, "assets.json"), JSON.stringify(manifest, null, 2));
