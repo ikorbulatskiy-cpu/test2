@@ -1,12 +1,14 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import {
+  calculatePlanetMouseAnimOffset,
   easePlanetMouseOffset,
   encodePlanetMoveCommand,
   getClosestPlanetItem,
   getPlanetItemsAtX,
   hasPlanetDragMoved,
   isPlanetDoubleClick,
+  planetMouseEndDelay,
   planetMoveTarget,
   planetWheelSelection
 } from "../src/galaxy-planet-controls.js";
@@ -26,6 +28,18 @@ test("planet drag starts at a horizontal displacement of three pixels", () => {
 test("double-click movement target is centered and adjusted by planet offset", () => {
   assert.equal(planetMoveTarget(250, 400, -10), 60);
   assert.equal(encodePlanetMoveCommand(101), "REMOVE 50");
+});
+
+test("planet mouse end waits 200 ms for a click and zero for a drag", () => {
+  assert.equal(planetMouseEndDelay(false), 200);
+  assert.equal(planetMouseEndDelay(true), 0);
+});
+
+test("planet drag animation offset follows the selected item direction", () => {
+  assert.equal(calculatePlanetMouseAnimOffset({ coordX: 100 }, { coordX: 80 }, 5), -15);
+  assert.equal(calculatePlanetMouseAnimOffset({ coordX: 100 }, { coordX: 120 }, 5), 25);
+  assert.equal(calculatePlanetMouseAnimOffset({ coordX: 100 }, { coordX: 100 }, 5), 5);
+  assert.equal(calculatePlanetMouseAnimOffset(null, { coordX: 100 }, 5), 0);
 });
 
 test("mouse wheel selects the adjacent planet item in the original direction", () => {
