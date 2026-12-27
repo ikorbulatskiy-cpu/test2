@@ -69,10 +69,16 @@ try {
     const destination = path.join(appearanceOutput, file.relative);
     await mkdir(path.dirname(destination), { recursive: true });
     await cp(file.absolute, destination);
+    if (bytes.length < 26 || bytes.subarray(0, 8).toString("hex") !== "89504e470d0a1a0a") {
+      throw new Error("Invalid PNG appearance resource: " + file.relative);
+    }
     appearanceManifest.push({
       sourceEntry: "assets/hb/" + file.relative,
       output: "independent/assets/appearance/" + file.relative,
       bytes: bytes.length,
+      width: bytes.readUInt32BE(16),
+      height: bytes.readUInt32BE(20),
+      colorType: bytes[25],
       sha256: createHash("sha256").update(bytes).digest("hex")
     });
   }
@@ -121,7 +127,7 @@ try {
   const cards = appearanceManifest.map((item) => {
     const relative = item.output.slice("independent/assets/appearance/".length);
     const label = relative.split("/").pop();
-    return '<figure><img loading="lazy" src="./' + relative.split("/").map(encodeURIComponent).join("/") + '" alt="' + escapeHtml(label) + '"><figcaption>' + escapeHtml("assets/hb/" + relative) + '<br>' + item.bytes + ' bytes<br>' + item.sha256 + '</figcaption></figure>';
+    return '<figure><img loading="lazy" src="./' + relative.split("/").map(encodeURIComponent).join("/") + '" alt="' + escapeHtml(label) + '"><figcaption>' + escapeHtml("assets/hb/" + relative) + '<br>' + item.width + ' × ' + item.height + ' px<br>' + item.bytes + ' bytes<br>' + item.sha256 + '</figcaption></figure>';
   }).join("\\n");
   const gallery = '<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Galaxy 9.5.42 appearance asset audit</title><style>body{font:14px system-ui;margin:20px;background:#f4f4f4}h1{font-size:20px}main{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:12px}figure{margin:0;padding:10px;background:white;border:1px solid #ddd;overflow-wrap:anywhere}img{display:block;width:100%;height:160px;object-fit:contain;background:#eee}figcaption{font-size:11px;margin-top:8px}</style><h1>Galaxy 9.5.42 assets/hb: ' + appearanceManifest.length + ' files</h1><p>Source file names and SHA-256 values are preserved. No semantic labels or selector order are inferred.</p><main>' + cards + '</main></html>';
   await writeFile(path.join(appearanceOutput, "index.html"), gallery);
