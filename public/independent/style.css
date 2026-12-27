@@ -24,7 +24,8 @@ button { cursor: pointer; }
   display: flex;
   flex-direction: column;
 }
-.logo-slot { flex: 0 0 72px; height: 72px; display: flex; align-items: center; justify-content: center; }\n.logo-slot img { display: block; width: 156px; height: 72px; object-fit: contain; }
+.logo-slot { flex: 0 0 72px; height: 72px; display: flex; align-items: center; justify-content: center; }
+.logo-slot img { display: block; width: 156px; height: 72px; object-fit: contain; }
 .character-panel {
   min-height: 0;
   flex: 1 1 auto;
@@ -78,7 +79,8 @@ button { cursor: pointer; }
   align-items: center;
   justify-content: center;
 }
-.default-userpic-slot { width: 70px; height: 70px; }\n.default-userpic-slot img { display: block; width: 70px; height: 70px; object-fit: contain; }
+.default-userpic-slot { width: 70px; height: 70px; }
+.default-userpic-slot img { display: block; width: 70px; height: 70px; object-fit: contain; }
 .empty-title {
   height: 24px;
   margin: 8px 0 0;
