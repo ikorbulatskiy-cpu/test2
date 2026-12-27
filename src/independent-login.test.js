@@ -18,7 +18,7 @@ test("independent login has local registration and recovery screens", async () =
 
 test("login stylesheet contains real line breaks and sized APK image rules", async () => {
   const css = await readFile(new URL("style.css", root), "utf8");
-  assert.doesNotMatch(css, /\\\\n\s*\./);
+  assert.equal(css.includes("\\n"), false);
   assert.match(css, /\.logo-slot img\s*\{/);
   assert.match(css, /\.default-userpic-slot img\s*\{/);
   assert.match(css, /\.character-picture-slot img\s*\{/);
