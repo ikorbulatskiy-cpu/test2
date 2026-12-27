@@ -17,7 +17,7 @@ Passwords are stored as salted scrypt hashes. Session and recovery codes are sto
 
 ## Source-backed login screen
 
-The independent page is available at `/independent/`. Its entry screen and recovery sheet follow the verified Android layout `ac_galaxy_login.xml`: empty-state message, create-character action, existing-account action, character-list heading, add-character action, recovery-code input limited to 10 characters, Continue and Forgot recovery code labels.
+The independent page is served by Express at `/` and `/independent/`. The GitHub Pages deployment remains a static build and does not provide the API; the independent login requires the Express host and PostgreSQL. Its entry screen and recovery sheet follow the verified Android layout `ac_galaxy_login.xml`: empty-state message, create-character action, existing-account action, character-list heading, add-character action, recovery-code input limited to 10 characters, Continue and Forgot recovery code labels.
 
 The original Android registration activity contains only a WebView container. The actual registration form and its fields are not present in the supplied APK. The page therefore does not fabricate a registration form. The create-character action explains this limitation until source material for that form is available.
 
