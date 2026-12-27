@@ -34,7 +34,7 @@ test("Galaxy 9.5.42 appearance resources are extracted with source provenance", 
   const references = JSON.parse(await readFile(new URL("appearance-code-references.json", assetsRoot), "utf8"));
   assert.equal(manifest.login.length, 2);
   assert.equal(manifest.appearance.length, 142);
-  assert.ok(manifest.appearance.every((item) => item.sourceEntry.startsWith("assets/hb/") && /^[a-f0-9]{64}$/.test(item.sha256)));
+  assert.ok(manifest.appearance.every((item) => item.sourceEntry.startsWith("assets/hb/") && /^[a-f0-9]{64}$/.test(item.sha256) && item.width > 0 && item.height > 0 && item.colorType === 6));
   assert.equal(references.version, "9.5.42");
   assert.ok(references.scannedSmaliFiles > 0);
   assert.ok(Array.isArray(references.references));
