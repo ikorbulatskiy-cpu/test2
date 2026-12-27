@@ -25,7 +25,7 @@
       </section>
     </section>
     <div class="bottom-sheet-header" aria-hidden="true"></div>
-    <section class="recovery-main">
+    <section class="recovery-main" id="login-actions">
       <button class="create-character" id="create-character" type="button">Создать персонаж</button>
       <div class="recovery-entry">
         <button class="recovery-open" id="open-recovery" type="button">Уже есть персонаж</button>
@@ -37,6 +37,28 @@
         <button class="recovery-submit" type="submit">Войти</button>
         <button class="recovery-forgot" id="forgot-code" type="button">Не помню код</button>
         <p class="message" id="recovery-message" role="status" aria-live="polite"></p>
+        <p class="help-message" id="recovery-help" hidden>Код восстановления можно посмотреть в информации своего персонажа. Если код утрачен, автоматическое восстановление по имени не выполняется.</p>
+      </form>
+    </section>
+    <section class="registration-panel" id="registration-panel" hidden aria-labelledby="registration-title">
+      <h1 id="registration-title">Создание персонажа</h1>
+      <form id="registration-form">
+        <label for="nickname">Никнейм</label>
+        <input id="nickname" name="nickname" type="text" maxlength="24" autocomplete="nickname" required>
+        <fieldset>
+          <legend>Пол</legend>
+          <label><input type="radio" name="gender" value="male" required> Мужской</label>
+          <label><input type="radio" name="gender" value="female" required> Женский</label>
+        </fieldset>
+        <button class="create-character" type="submit">Создать персонажа</button>
+        <button class="recovery-forgot" id="registration-back" type="button">Назад</button>
+        <p class="message" id="registration-message" role="status" aria-live="polite"></p>
+        <section class="registration-result" id="registration-result" hidden>
+          <p>Персонаж создан. Код восстановления:</p>
+          <strong id="new-recovery-code"></strong>
+          <p>Сохрани код в безопасном месте. Он понадобится для повторного входа.</p>
+          <button class="recovery-submit" id="registration-done" type="button">Продолжить</button>
+        </section>
       </form>
     </section>
   </main>
