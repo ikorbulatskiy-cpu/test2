@@ -46,12 +46,13 @@ The APK contains 440 files under assets/, including:
 - themes.json
 - smile and avatar/item asset folders
 
-The original browser_ios.js exposes page helpers including sendRegister, sendPost, joinGalaxy, recoveryCode and sendToSocket. These helpers call the native galaBrowser bridge. The APK does not contain a standalone HTML registration site or a drop-in browser implementation of the original backend. The web project therefore does not report successful login, registration or room connection until a compatible service is available.
+The original browser_ios.js exposes page helpers including sendRegister, sendPost, joinGalaxy, recoveryCode and sendToSocket. The first four registration/navigation helpers call methods on the native galaBrowser bridge. The socket helper delegates to the browser API implementation, which in the iOS build also reaches the native bridge. These are integration points supplied by the official app container, not implementations of the account or game services.
+
+The APK does not contain a standalone HTML registration site or a drop-in browser implementation of the original backend. The web project therefore does not report successful login, registration or room connection until a compatible service is available.
 
 ## Build behavior
 
 The GitHub Pages build extracts the complete assets/ directory from Galaxy-10.0.13.apk inside Galaxy 2.zip into public/web/assets. It also places browser_new.css at the path expected by the web page.
-
 
 ## Official web bundle: references verified in the captured JavaScript
 
@@ -70,9 +71,25 @@ The official web bundle at `/web/app.53a039abe21773fe7f99.js` contains these add
 - `/server_pics/adn/2/s8/%2.png`
 - `/server_pics/adn/2/svg/%2.svg`
 
-The WebSocket client constructs its connection from the server-provided `uri` and `port` values and chooses `ws` or `wss` based on the client protocol. The actual host and port are not hard-coded as one fixed endpoint in the captured bundle.
+The WebSocket client constructs its connection from the server-provided `uri` and `port` values and chooses `ws` or `wss` based on the client protocol. When the socket opens, the captured bundle sends an identification line in this format:
 
-The capture script now also scans the official JavaScript bundle for literal static asset paths written as `/web/assets/...`, `./assets/...` or `assets/...`. URL templates containing numbered or brace placeholders are excluded because their concrete values are supplied dynamically by the original service. This does not turn the capture into a complete mirror of dynamic server content.
+```text
+:<locale> IDENT <kbv> -2 4030 1 2 :GALA
+```
+
+Here, `locale` and `kbv` are runtime values. This is evidence of the client-side opening handshake only; it does not provide the server's authentication rules, message handlers, persistence, room state or response logic. The actual WebSocket destination is supplied at runtime rather than being one fixed host and port in the captured bundle.
+
+The capture script scans the official JavaScript bundle for literal static asset paths written as `/web/assets/...`, `./assets/...` or `assets/...`. URL templates containing numbered or brace placeholders are excluded because their concrete values are supplied dynamically by the original service. This does not turn the capture into a complete mirror of dynamic server content.
+
+## Latest captured asset audit
+
+The successful GitHub Pages artifact for commit `f8a2496511b513fe4436dd88ef6a4c6fb464d4c6` reports 106 discovered official web asset URLs, of which 103 were saved. The remaining three official URLs returned HTTP 404 during that build:
+
+- `/web/assets/themes/polygons/bg.png`
+- `/web/assets/appstore@2x.png`
+- `/web/assets/googleplay@2x.png`
+
+The supplied APK asset directory also does not contain files with the two exact store-icon paths. The similarly named `themes/polygons_1/bg.png` and `themes/polygons_2/bg.png` are different paths; they are not substituted for the missing `themes/polygons/bg.png` without source evidence.
 
 ## Remaining source boundary
 
