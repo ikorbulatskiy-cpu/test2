@@ -7,6 +7,7 @@
 export const PLANET_DOUBLE_CLICK_MS = 300;
 export const PLANET_DRAG_THRESHOLD = 3;
 export const PLANET_ITEM_HIT_RADIUS = 20;
+export const PLANET_MOUSE_END_DELAY_MS = 200;
 
 export function isPlanetDoubleClick(previousStartTime, currentTime, moved) {
   return currentTime - previousStartTime < PLANET_DOUBLE_CLICK_MS && !moved;
@@ -18,6 +19,21 @@ export function planetMoveTarget(mouseX, viewportWidth, offsetX) {
 
 export function encodePlanetMoveCommand(coordX) {
   return `REMOVE ${Number.parseInt(coordX / 2, 10)}`;
+}
+
+export function planetMouseEndDelay(moved) {
+  return moved ? 0 : PLANET_MOUSE_END_DELAY_MS;
+}
+
+export function calculatePlanetMouseAnimOffset(currentItem, targetItem, mouseOffset) {
+  if (!targetItem || !currentItem) return 0;
+  if (currentItem.coordX > targetItem.coordX) {
+    return mouseOffset - (currentItem.coordX - targetItem.coordX);
+  }
+  if (currentItem.coordX < targetItem.coordX) {
+    return targetItem.coordX - currentItem.coordX + mouseOffset;
+  }
+  return mouseOffset;
 }
 
 export function planetWheelSelection(delta) {
