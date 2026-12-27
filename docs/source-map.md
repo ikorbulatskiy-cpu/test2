@@ -151,3 +151,19 @@ These release notes are evidence of product features and dated changes, not impl
 The official privacy policy states that the browser version uses cookies to store authorization data as part of the service's security policy: https://www.in-galaxy.com/privacy
 
 This confirms the existence and purpose of browser-side authorization cookies at a high level. The public policy does not specify cookie names, formats, expiration, refresh rules, CSRF protections or the server-side validation flow. Those details remain unknown and must not be guessed or replaced with a homemade session scheme.
+
+## Additional server-response handlers mapped in the original JavaScript
+
+A second static pass over the official bundle mapped the following inbound command handlers. The meanings below are limited to what the client code itself does:
+
+- `haaapsi`: reads the first response parameter as an authentication code, enables the sign-in path and may continue with a locally saved account.
+- `register`: reads three response parameters as the new user's ID, password and nickname, then stores the registration result in client state.
+- `num900`: reads planet/channel metadata: name, capacity and an opened/closed flag, plus an optional mode value.
+- `join`: parses a user's transmitted profile data, gender and appearance data, including color/image descriptors, then dispatches the user-joined event.
+- `num366`: marks the first-join phase as complete in the client and dispatches the corresponding event.
+- `privmsg`: receives a message, applies the client's local spam-text check and dispatches the message event.
+- `ping`: responds with `PONG`.
+- `js` and `css`: read a version/index parameter and dispatch the corresponding dynamic JavaScript or CSS update event.
+- `num451`, `num452` and `num601`: display a server-provided message and sign the client out in the inspected code paths.
+
+This mapping is useful for understanding what the original client expects from the remote server. It does not disclose the server's validation, exact response-generation rules, data storage or complete message schemas.
