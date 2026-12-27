@@ -72,11 +72,19 @@ try {
   await findSmali(decoded);
 
   const classes = [];
+  const smaliTarget = path.join(outputRoot, "smali-source");
+  await mkdir(smaliTarget, { recursive: true });
+  let firstPartySmaliFileCount = 0;
   for (const file of smaliFiles) {
     const source = await readFile(file, "utf8");
     const classMatch = source.match(/^\.class[^\n]*? (L[^;]+;)/m);
     const className = classMatch?.[1] || "";
     if (!className.startsWith("Lru/mobstudio/andgalaxy/")) continue;
+    const relativeSmaliPath = path.relative(decoded, file);
+    const preservedSmaliPath = path.join(smaliTarget, relativeSmaliPath);
+    await mkdir(path.dirname(preservedSmaliPath), { recursive: true });
+    await cp(file, preservedSmaliPath);
+    firstPartySmaliFileCount += 1;
     const methods = [...source.matchAll(/^\.method[^\n]+/gm)]
       .map((match) => match[0].trim())
       .filter((method) => /planet|touch|draw|move|anim|gesture|coord|position|user|chat|login|register|recover/i.test(method));
@@ -94,6 +102,8 @@ try {
     apkBytes: apkBytes.length,
     apkSha256,
     decodedSmaliFileCount: smaliFiles.length,
+    preservedFirstPartySmaliFileCount: firstPartySmaliFileCount,
+    firstPartySmaliDirectory: "smali-source/",
     firstPartyClassesWithRelevantMethods: classes,
     extractedFileCount: files.length,
     files,
