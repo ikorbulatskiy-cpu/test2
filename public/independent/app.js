@@ -4,9 +4,12 @@ const charactersState = byId("characters-state");
 const recoveryForm = byId("recovery-form");
 const recoveryCode = byId("recovery-code");
 const recoveryMessage = byId("recovery-message");
-
-const REGISTER_URL = "https://galaxy.mobstudio.ru/services/?a=user_reg";
-const HELP_URL = "https://galaxy.mobstudio.ru/services/?a=mainmenu_help";
+const registrationPanel = byId("registration-panel");
+const loginContent = document.querySelector(".login-content");
+const loginActions = byId("login-actions");
+const registrationForm = byId("registration-form");
+const registrationMessage = byId("registration-message");
+const registrationResult = byId("registration-result");
 
 async function api(path, options = {}) {
   const response = await fetch("/api/v1" + path, {
@@ -21,6 +24,7 @@ async function api(path, options = {}) {
 
 function openRecovery() {
   recoveryMessage.textContent = "";
+  byId("recovery-help").hidden = true;
   recoveryCode.value = "";
   recoveryForm.hidden = false;
   recoveryCode.focus();
@@ -56,11 +60,68 @@ async function loadCurrentCharacters() {
 }
 
 byId("create-character").addEventListener("click", () => {
-  window.location.assign(REGISTER_URL);
+  loginContent.hidden = true;
+  loginActions.hidden = true;
+  byId("app").querySelector(".bottom-sheet-header").hidden = true;
+  registrationPanel.hidden = false;
+  byId("nickname").focus();
 });
 byId("open-recovery").addEventListener("click", openRecovery);
 byId("forgot-code").addEventListener("click", () => {
-  window.location.assign(HELP_URL);
+  byId("recovery-help").hidden = !byId("recovery-help").hidden;
+});
+
+byId("registration-back").addEventListener("click", () => {
+  registrationPanel.hidden = true;
+  loginContent.hidden = false;
+  loginActions.hidden = false;
+  byId("app").querySelector(".bottom-sheet-header").hidden = false;
+  registrationMessage.textContent = "";
+  registrationResult.hidden = true;
+  registrationForm.reset();
+});
+
+registrationForm.addEventListener("submit", async (event) => {
+  event.preventDefault();
+  registrationMessage.textContent = "";
+  const nickname = byId("nickname").value.trim();
+  const gender = registrationForm.querySelector('input[name="gender"]:checked')?.value;
+  if (!nickname || nickname.length > 24 || !gender) {
+    registrationMessage.textContent = "Проверь никнейм и выбранный пол.";
+    return;
+  }
+  const submit = registrationForm.querySelector('button[type="submit"]');
+  submit.disabled = true;
+  try {
+    const data = await api("/characters/register", {
+      method: "POST",
+      body: JSON.stringify({ nickname, gender })
+    });
+    byId("new-recovery-code").textContent = data.recovery_code;
+    registrationResult.hidden = false;
+    registrationMessage.textContent = "";
+    for (const field of registrationForm.querySelectorAll("input, button")) {
+      if (field.id !== "registration-done" && field.id !== "registration-back") field.disabled = true;
+    }
+  } catch (error) {
+    const messages = {
+      invalid_nickname: "Никнейм должен содержать от 1 до 24 символов.",
+      invalid_gender: "Выбери пол персонажа.",
+      database_unavailable: "База данных сейчас недоступна.",
+      internal_server_error: "Не удалось создать персонажа. Попробуй позже."
+    };
+    registrationMessage.textContent = messages[error.message] || "Не удалось создать персонажа. Попробуй позже.";
+  } finally {
+    submit.disabled = false;
+  }
+});
+
+byId("registration-done").addEventListener("click", async () => {
+  registrationPanel.hidden = true;
+  loginContent.hidden = false;
+  loginActions.hidden = false;
+  byId("app").querySelector(".bottom-sheet-header").hidden = false;
+  await loadCurrentCharacters();
 });
 
 recoveryForm.addEventListener("submit", async (event) => {
@@ -83,8 +144,12 @@ recoveryForm.addEventListener("submit", async (event) => {
     const data = await api("/characters", { method: "GET", headers: {} });
     showCharacters(data.characters || []);
   } catch (error) {
-    // The local API's format rejection is not the same condition as the APK's
-    // client-side minimum-length error, so no unverified copy is shown.
+    const messages = {
+      invalid_recovery_code_format: "Код должен содержать от 8 до 10 букв или цифр.",
+      invalid_recovery_code: "Персонаж с таким кодом не найден.",
+      database_unavailable: "База данных сейчас недоступна."
+    };
+    recoveryMessage.textContent = messages[error.message] || "Не удалось выполнить вход. Попробуй позже.";
   } finally {
     submit.disabled = false;
   }
