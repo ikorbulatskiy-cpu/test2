@@ -48,11 +48,6 @@ export function advanceGalaxyViewAnimation(animation, previous) {
         finished = true;
         frame = animation.sequences.length - 1;
         break;
-      default:
-        running = false;
-        finished = true;
-        frame = animation.sequences.length - 1;
-        break;
     }
   }
 
