@@ -129,6 +129,55 @@ export function createAccountApi({ pool, secureCookies = process.env.NODE_ENV ==
     }
   });
 
+  router.post("/characters/register", async (req, res, next) => {
+    try {
+      const nickname = typeof req.body?.nickname === "string" ? req.body.nickname.trim() : "";
+      const gender = req.body?.gender;
+      if (!nickname || nickname.length > 24) {
+        return res.status(400).json({ error: "invalid_nickname", requirements: "1-24 characters" });
+      }
+      if (gender !== "male" && gender !== "female") {
+        return res.status(400).json({ error: "invalid_gender" });
+      }
+
+      const accountUsername = "guest_" + randomBytes(8).toString("hex");
+      const passwordHash = await hashPassword(randomBytes(32).toString("hex"));
+      const recoveryCode = createRecoveryCode();
+      const sessionToken = createSessionToken();
+      const result = await pool.query(
+        `WITH new_account AS (
+           INSERT INTO accounts (username, password_hash)
+           VALUES ($1, $2)
+           RETURNING id, username
+         ),
+         new_character AS (
+           INSERT INTO characters (account_id, first_name, last_name, gender, appearance, starting_clothing, recovery_code_hash)
+           SELECT id, $3, '', $4, '{}'::jsonb, '{}'::jsonb, $5
+           FROM new_account
+           RETURNING id, first_name, last_name, gender, appearance, starting_clothing, money, level, experience, created_at
+         ),
+         new_session AS (
+           INSERT INTO account_sessions (account_id, token_hash, expires_at)
+           SELECT id, $6, NOW() + INTERVAL '30 days'
+           FROM new_account
+           RETURNING account_id
+         )
+         SELECT new_account.id AS account_id, new_account.username, new_character.*, new_session.account_id AS session_account_id
+         FROM new_account CROSS JOIN new_character CROSS JOIN new_session`,
+        [accountUsername, passwordHash, nickname, gender, hashSessionToken(recoveryCode), hashSessionToken(sessionToken)]
+      );
+      const row = result.rows[0];
+      if (!row) throw new Error("character_registration_failed");
+      setSessionCookie(res, sessionToken, secureCookies);
+      return res.status(201).json({
+        character: publicCharacter(row),
+        recovery_code: recoveryCode
+      });
+    } catch (error) {
+      next(error);
+    }
+  });
+
   router.post("/sessions", async (req, res, next) => {
     try {
       const { username, password } = req.body || {};
