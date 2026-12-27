@@ -1,0 +1,96 @@
+import { execFileSync } from "node:child_process";
+import { createHash } from "node:crypto";
+import { cp, mkdir, mkdtemp, readFile, readdir, rm, writeFile } from "node:fs/promises";
+import os from "node:os";
+import path from "node:path";
+import { fileURLToPath } from "node:url";
+
+const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
+const apkPath = path.join(root, "galaxy95.apk");
+const outputRoot = path.join(root, "public", "web", "original-source", "galaxy95");
+const tempRoot = await mkdtemp(path.join(os.tmpdir(), "galaxy95-decode-"));
+
+async function inventory(directory, prefix = "") {
+  const rows = [];
+  async function walk(current) {
+    for (const entry of await readdir(current, { withFileTypes: true })) {
+      const absolute = path.join(current, entry.name);
+      if (entry.isDirectory()) {
+        await walk(absolute);
+      } else if (entry.isFile()) {
+        const bytes = await readFile(absolute);
+        rows.push({
+          path: path.posix.join(prefix, path.relative(directory, absolute).split(path.sep).join("/")),
+          bytes: bytes.length,
+          sha256: createHash("sha256").update(bytes).digest("hex")
+        });
+      }
+    }
+  }
+  await walk(directory);
+  return rows.sort((a, b) => a.path.localeCompare(b.path));
+}
+
+try {
+  const decoded = path.join(tempRoot, "decoded");
+  execFileSync("apktool", ["d", "-f", "-o", decoded, apkPath], { stdio: "inherit" });
+
+  const manifestPath = path.join(decoded, "AndroidManifest.xml");
+  const manifest = await readFile(manifestPath, "utf8");
+  if (!manifest.includes('package="ru.mobstudio.andgalaxy"') || !/android:versionName="9\.5\.42"/.test(manifest)) {
+    throw new Error("galaxy95.apk does not match package ru.mobstudio.andgalaxy version 9.5.42");
+  }
+
+  const assetsSource = path.join(decoded, "assets");
+  const resourcesSource = path.join(decoded, "res");
+  await readdir(assetsSource);
+  await readdir(resourcesSource);
+
+  await rm(outputRoot, { recursive: true, force: true });
+  const assetsTarget = path.join(outputRoot, "assets");
+  const resourcesTarget = path.join(outputRoot, "res");
+  await mkdir(outputRoot, { recursive: true });
+  await cp(assetsSource, assetsTarget, { recursive: true });
+  await cp(resourcesSource, resourcesTarget, { recursive: true });
+
+  const smaliFiles = [];
+  async function findSmali(directory) {
+    for (const entry of await readdir(directory, { withFileTypes: true })) {
+      const absolute = path.join(directory, entry.name);
+      if (entry.isDirectory()) await findSmali(absolute);
+      else if (entry.isFile() && entry.name.endsWith(".smali")) smaliFiles.push(absolute);
+    }
+  }
+  await findSmali(decoded);
+
+  const classes = [];
+  for (const file of smaliFiles) {
+    const source = await readFile(file, "utf8");
+    const classMatch = source.match(/^\.class[^\n]*? (L[^;]+;)/m);
+    const className = classMatch?.[1] || "";
+    if (!className.startsWith("Lru/mobstudio/andgalaxy/")) continue;
+    const methods = [...source.matchAll(/^\.method[^\n]+/gm)]
+      .map((match) => match[0].trim())
+      .filter((method) => /planet|touch|draw|move|anim|gesture|coord|position|user|chat|login|register|recover/i.test(method));
+    if (methods.length) classes.push({ className, methods });
+  }
+
+  const files = [
+    ...await inventory(assetsTarget, "assets"),
+    ...await inventory(resourcesTarget, "res")
+  ];
+  const report = {
+    source: "galaxy95.apk",
+    package: "ru.mobstudio.andgalaxy",
+    versionName: "9.5.42",
+    decodedSmaliFileCount: smaliFiles.length,
+    firstPartyClassesWithRelevantMethods: classes,
+    extractedFileCount: files.length,
+    files,
+    note: "Android bytecode is analyzed as a reference. It is not executed by the Node.js server; server behavior must be ported and tested separately."
+  };
+  await writeFile(path.join(outputRoot, "apk-analysis.json"), JSON.stringify(report, null, 2));
+  console.log("Galaxy 9.5.42 verified and extracted:", files.length, "assets/resources.");
+} finally {
+  await rm(tempRoot, { recursive: true, force: true });
+}
