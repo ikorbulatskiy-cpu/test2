@@ -19,4 +19,5 @@ jobs:
         with:
           node-version: 22
       - run: npm install
+      - run: npm run assets:login
       - run: npm test
