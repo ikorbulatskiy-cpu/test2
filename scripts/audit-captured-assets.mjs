@@ -128,6 +128,12 @@ if (!existsSync(behaviorMapPath)) {
   if (!Array.isArray(behaviorMap.relevantClasses) || behaviorMap.classesWithRelevantReferences !== behaviorMap.relevantClasses.length) {
     behaviorMapProblems.push({ reason: "Relevant class count does not match the behavior map." });
   }
+  if (!Array.isArray(behaviorMap.firstPartyClasses) || !behaviorMap.firstPartyClasses.some((item) => item.className === "Lru/mobstudio/andgalaxy/views/planetview/PlanetView;")) {
+    behaviorMapProblems.push({ reason: "Original Galaxy PlanetView class was not identified in decoded bytecode." });
+  }
+  if (!Array.isArray(behaviorMap.methodCandidates) || !behaviorMap.methodCandidates.some((item) => item.className === "Lru/mobstudio/andgalaxy/views/planetview/PlanetView;")) {
+    behaviorMapProblems.push({ reason: "PlanetView method index is missing." });
+  }
 }
 problems.push(...behaviorMapProblems.map((item) => ({ source: "apk-behavior-map.json", ...item })));
 problems.push(...apkInventoryProblems.map((item) => ({ source: "apk-inventory.json", ...item })));
