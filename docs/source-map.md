@@ -167,3 +167,36 @@ A second static pass over the official bundle mapped the following inbound comma
 - `num451`, `num452` and `num601`: display a server-provided message and sign the client out in the inspected code paths.
 
 This mapping is useful for understanding what the original client expects from the remote server. It does not disclose the server's validation, exact response-generation rules, data storage or complete message schemas.
+
+## Static Android movement and animation references
+
+The full APK decode (including DEX-to-smali output) scanned 6,455 smali files. The first-party package contains these relevant classes:
+
+- `ru.mobstudio.andgalaxy.views.planetview.PlanetView`: direct references to touch input, drawing/rendering and the planet view itself.
+- `ru.mobstudio.andgalaxy.activities.AcGalaxyPlanet`: references to the planet view and Android property-animation APIs.
+- `GalaxyWebView` and browser UI classes: touch and view handling for embedded browser content.
+
+The bytecode report is generated as `public/web/original-source/apk-behavior-map.json`. Its scan also found Android animation/property-animation APIs and touch/rendering references across app and Android support classes. The broad totals include Android libraries, so they must not be interpreted as counts of Galaxy-specific animations.
+
+The extracted resource catalog is `public/web/original-source/apk-resource-catalog.json`. The verified build indexed 1,723 APK files, including 605 visual assets, 63 `anim` resources, 40 `animator` resources and 68 drawable XML files containing animation-related tags. GIF/WebP files are listed as candidates only; extension alone does not prove that a file is animated.
+
+## Client commands associated with room interaction
+
+Static inspection of the original web bundle identifies these outgoing command forms:
+
+- `JOIN [planet name]`: request room entry.
+- `PRIVMSG 0 <target user id> :<escaped text>`: send a private/channel message through the client method inspected.
+- `REMOVE <integer>`: the client derives the integer from half of the selected horizontal coordinate in its `moveUser` method.
+- `T <target user id> 1`: typing notification.
+- `OBJ_CMD <type> OBJ_DEF <type>`: request an object definition.
+- `OBJ_ACT <type> <object id> <menu id> <action>`: object action.
+- `OBJ_UACT <type> <menu id> <target user id> <parameter count> <parameters...>`: action directed at a user through an object.
+- `MENU_CMD <action> <target user id>`: menu action.
+- `ACTION <action id> <user id>`, `OP <user id>`, `DEOP <user id>`, `KICK <user id>`, `BAN <user id>`, `INVITE <user id>`: user actions exposed by the inspected client methods.
+- `CLI_BACKGROUND` and `CLI_FOREGROUND`: application focus-state notifications.
+
+The original bundle also sends `IDENT`, `RECOVER`, `USER`, `FWLISTVER`, `ADDONS`, `MYADDONS`, `PHONE`, `HISTORY`, `PONG`, `EMO` and `QUIT` in the inspected client paths.
+
+Inbound handlers include `obj_move`, `obj_pos_set`, `obj_speed_set`, `obj_owner_set`, `obj_status_add`, `user_view_set`, `num863` and `num881`, alongside room, user and message handlers. These names show that the client consumes object position/speed/ownership/status updates and user-view/emotion updates. They do not reveal the full parameter schemas or authoritative server-side movement rules.
+
+These references are extracted from public client code and APK bytecode only. No commands were sent to the live Galaxy service. A new server must not claim protocol compatibility until each request and response shape is established from source evidence or a separately authorized test environment.
