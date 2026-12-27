@@ -1,0 +1,28 @@
+name: Galaxy95 APK static audit
+
+on:
+  push:
+    branches:
+      - research/galaxy95-apk-audit
+
+permissions:
+  contents: read
+
+jobs:
+  audit:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install APK analysis tools
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y apktool unzip
+      - name: Decode and inventory galaxy95.apk
+        run: node scripts/audit-galaxy95.mjs
+      - name: Upload audit report and decoded layouts
+        uses: actions/upload-artifact@v4
+        with:
+          name: galaxy95-static-audit
+          path: galaxy95-audit/
+          if-no-files-found: error
+          retention-days: 7
