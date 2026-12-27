@@ -42,7 +42,49 @@ try {
   await writeFile(apkPath, apkBytes);
 
   const decoded = path.join(temp, "decoded");
-  execFileSync("apktool", ["d", "-f", "-s", "-o", decoded, apkPath], { stdio: "inherit" });
+  execFileSync("apktool", ["d", "-f", "-o", decoded, apkPath], { stdio: "inherit" });
+
+  const smaliFiles = [];
+  async function findSmali(directory) {
+    for (const entry of await readdir(directory, { withFileTypes: true })) {
+      const absolute = path.join(directory, entry.name);
+      if (entry.isDirectory()) await findSmali(absolute);
+      else if (entry.isFile() && entry.name.endsWith(".smali")) smaliFiles.push(absolute);
+    }
+  }
+  await findSmali(decoded);
+  const behaviorPatterns = [
+    ["animation", /Landroid\/(?:view\/animation|animation)\//g],
+    ["drawable_animation", /Landroid\/graphics\/drawable\/(?:AnimationDrawable|AnimatedVectorDrawable|TransitionDrawable);/g],
+    ["touch_input", /(?:onTouchEvent|dispatchTouchEvent|MotionEvent|GestureDetector)/g],
+    ["movement_and_rendering", /(?:onDraw|postInvalidate|invalidate|setTranslation[XY]|setX|setY|scrollTo|smoothScrollTo|Canvas;|SurfaceView;)/g],
+    ["property_animation", /(?:ValueAnimator|ObjectAnimator|AnimatorSet|ViewPropertyAnimator)/g],
+    ["planet_view", /PlanetView/g]
+  ];
+  const behaviorCounts = Object.fromEntries(behaviorPatterns.map(([name]) => [name, 0]));
+  const relevantClasses = [];
+  for (const file of smaliFiles) {
+    const source = await readFile(file, "utf8");
+    const classMatch = source.match(/^\.class[^\n]*? (L[^;]+;)/m);
+    const hits = [];
+    for (const [name, pattern] of behaviorPatterns) {
+      const matches = source.match(pattern);
+      if (matches?.length) {
+        behaviorCounts[name] += matches.length;
+        hits.push({ category: name, occurrences: matches.length });
+      }
+    }
+    if (hits.length) relevantClasses.push({ className: classMatch?.[1] || path.basename(file, ".smali"), file: path.relative(decoded, file).split(path.sep).join("/"), hits });
+  }
+  await writeFile(path.join(originalSource, "apk-behavior-map.json"), JSON.stringify({
+    sourceArchive: "Galaxy 2.zip",
+    apkEntry,
+    smaliFilesScanned: smaliFiles.length,
+    classesWithRelevantReferences: relevantClasses.length,
+    referenceCounts: behaviorCounts,
+    relevantClasses,
+    note: "Static symbol map from decoded APK bytecode. It does not reconstruct full runtime logic, animation timing, server behavior or game protocol."
+  }, null, 2));
 
   const sourceLayouts = path.join(decoded, "res", "layout");
   for (const name of ["ac_galaxy_login.xml", "ac_galaxy_register.xml", "ac_galaxy_full.xml", "fr_planet.xml"]) {
