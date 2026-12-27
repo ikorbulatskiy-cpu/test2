@@ -2,7 +2,7 @@ name: Deploy Galaxy Web preview
 
 on:
   push:
-    branches: [main]
+    branches: [main, feature/galaxy-9.5.42-login-alignment]
   workflow_dispatch:
 
 permissions:
