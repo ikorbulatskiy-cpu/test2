@@ -50,8 +50,8 @@ export function getClosestPlanetItem(items, coordX) {
     if (distance < minDistance) minDistance = distance;
   }
   const nearest = items.filter((item) => Math.abs(item.coordX - coordX) === minDistance);
-  const object = nearest.find((item) => item.type === "object");
-  return object || nearest[0];
+  const objects = nearest.filter((item) => item.type === "object").reverse();
+  return objects[0] || nearest[0];
 }
 
 export function easePlanetMouseOffset(offset) {
