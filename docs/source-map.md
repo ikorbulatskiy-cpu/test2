@@ -52,7 +52,7 @@ The APK does not contain a standalone HTML registration site or a drop-in browse
 
 ## Build behavior
 
-The GitHub Pages build preserves the APK's complete assets/ directory separately at public/web/original-source/apk-assets, Android layout/value resources at public/web/original-source/res, and drawable/mipmap resources at public/web/original-resources. APK resources are not merged into the official web asset directory: the APK and web bundle contain overlapping filenames, so merging them would overwrite one source with another. The official web bundle's own resources remain under public/web/assets.
+The GitHub Pages build preserves the APK's complete assets/ directory separately at public/web/original-source/apk-assets, Android layout/value resources at public/web/original-source/res, and all other decoded Android resource directories at public/web/original-resources. This includes drawable/mipmap resources and any animation, animator, font, raw, menu, navigation, color, XML or other resource directories present in the APK. The generated public/web/original-source/apk-resource-catalog.json indexes the extracted visual assets and records animation-related resource candidates. APK resources are not merged into the official web asset directory: the APK and web bundle contain overlapping filenames, so merging them would overwrite one source with another. The official web bundle's own resources remain under public/web/assets.
 
 ## Official web bundle: references verified in the captured JavaScript
 
@@ -83,7 +83,7 @@ The capture script scans the official JavaScript bundle for literal static asset
 
 ## Latest captured asset audit
 
-The successful preview artifact for commit `e3a741584fd6fb619fca823a7a2f543d080ca71b` reports 106 discovered official web asset URLs, of which 103 were saved. The earlier, broader JavaScript scan produced 241 entries because it mistook bundled locale-module names for URLs; that matcher was narrowed and the resulting artifact was checked. The same artifact contains 1,300 inventory-tracked APK files, 12 captured external font resources, and an asset audit with zero integrity or missing-reference problems. The three remaining HTTP 404 responses are listed below and are explicitly recorded as expected official 404s. The remaining three official URLs returned HTTP 404 during that build:
+The successful preview artifact for commit `e3a741584fd6fb619fca823a7a2f543d080ca71b` reports 106 discovered official web asset URLs, of which 103 were saved. The earlier, broader JavaScript scan produced 241 entries because it mistook bundled locale-module names for URLs; that matcher was narrowed and the resulting artifact was checked. The same artifact contains 1,300 inventory-tracked APK files, 12 captured external font resources, and an asset audit with zero integrity or missing-reference problems. The subsequent extraction update expands preservation to every decoded Android resource directory and creates a visual/animation resource catalog; that new catalog is not yet verified until its next build completes. The three remaining HTTP 404 responses are listed below and are explicitly recorded as expected official 404s. The remaining three official URLs returned HTTP 404 during that build:
 
 - `/web/assets/themes/polygons/bg.png`
 - `/web/assets/appstore@2x.png`
