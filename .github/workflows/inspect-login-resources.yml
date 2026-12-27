@@ -24,4 +24,6 @@ jobs:
           sudo apt-get install -y apktool unzip
       - run: npm install
       - run: npm run assets:extract
+      - name: Extract and verify the primary Galaxy 9.5.42 APK
+        run: npm run assets:extract:95
       - run: node scripts/inspect-apk-login-resources.mjs
