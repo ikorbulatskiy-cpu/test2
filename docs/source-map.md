@@ -51,3 +51,29 @@ The original browser_ios.js exposes page helpers including sendRegister, sendPos
 ## Build behavior
 
 The GitHub Pages build extracts the complete assets/ directory from Galaxy-10.0.13.apk inside Galaxy 2.zip into public/web/assets. It also places browser_new.css at the path expected by the web page.
+
+
+## Official web bundle: references verified in the captured JavaScript
+
+The official web bundle at `/web/app.53a039abe21773fe7f99.js` contains these additional server-side URL templates and service references:
+
+- `/services/?a=user_reg`
+- `/services/?a=mainmenu_help`
+- `/services/?a=pay_get_balance`
+- `/services/?a=user_pics_ajax&users_ids=%1`
+- `/services/obj_scripts/get_obj_view.php?id=%1&v=3`
+- `/clients/api/v1/%1`
+- `/services/css/browser-%1.css`
+- `/services/js/browser-%1.js`
+- `/server_pics/%1`
+- `/server_pics/%1.png`
+- `/server_pics/adn/2/s8/%2.png`
+- `/server_pics/adn/2/svg/%2.svg`
+
+The WebSocket client constructs its connection from the server-provided `uri` and `port` values and chooses `ws` or `wss` based on the client protocol. The actual host and port are not hard-coded as one fixed endpoint in the captured bundle.
+
+The capture script now also scans the official JavaScript bundle for literal static asset paths written as `/web/assets/...`, `./assets/...` or `assets/...`. URL templates containing numbered or brace placeholders are excluded because their concrete values are supplied dynamically by the original service. This does not turn the capture into a complete mirror of dynamic server content.
+
+## Remaining source boundary
+
+The official web bundle references server APIs, dynamically selected browser scripts/styles, user pictures, object views, theme previews and a server-provided WebSocket destination. These are remote service resources, not static files embedded in the entry HTML. The current repository does not contain the Mobstudio server implementation or its data. A static mirror cannot reproduce those services by copying the public HTML bundle alone.
