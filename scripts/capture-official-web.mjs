@@ -11,7 +11,7 @@ await mkdir(output, { recursive: true });
 
 function assetUrls(html, base) {
   const found = new Set();
-  const pattern = /(?:src|href)\\s*=\\s*["']([^"'#]+)["']/gi;
+  const pattern = /(?:src|href)\s*=\s*["']([^"'#]+)["']/gi;
   for (const match of html.matchAll(pattern)) {
     try {
       const url = new URL(match[1], base);
