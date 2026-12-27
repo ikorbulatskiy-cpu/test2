@@ -39,6 +39,10 @@ function showCharacters(characters) {
     const picture = document.createElement("span");
     picture.className = "character-picture-slot";
     picture.setAttribute("aria-hidden", "true");
+    const avatar = document.createElement("img");
+    avatar.src = "./assets/default_userpic.png";
+    avatar.alt = "";
+    picture.append(avatar);
     const name = document.createElement("span");
     name.className = "character-name";
     name.textContent = [character.first_name, character.last_name].filter(Boolean).join(" ");
