@@ -44,6 +44,7 @@ try {
   const decoded = path.join(temp, "decoded");
   execFileSync("apktool", ["d", "-f", "-o", decoded, apkPath], { stdio: "inherit" });
 
+  await mkdir(originalSource, { recursive: true });
   const smaliFiles = [];
   async function findSmali(directory) {
     for (const entry of await readdir(directory, { withFileTypes: true })) {
