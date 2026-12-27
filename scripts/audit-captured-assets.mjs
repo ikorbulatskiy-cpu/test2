@@ -198,6 +198,39 @@ for (const item of jsRecords) {
   }
 }
 
+const localRewritePath = path.join(publicDir, "web", "original-source", "client-asset-rewrites.json");
+const localRewriteProblems = [];
+let localRewriteReport = null;
+if (!existsSync(localRewritePath)) {
+  localRewriteProblems.push({ reason: "Local original-avatar asset rewrite report is missing." });
+} else {
+  localRewriteReport = JSON.parse(await readFile(localRewritePath, "utf8"));
+  const rawBundlePath = path.join(publicDir, localRewriteReport.preservedOriginalBundle);
+  const bundleRelative = localRewriteReport.sourceBundle.startsWith("/") ? localRewriteReport.sourceBundle.slice(1) : localRewriteReport.sourceBundle;
+  const publishedBundlePath = path.join(publicDir, bundleRelative);
+  if (!existsSync(rawBundlePath)) localRewriteProblems.push({ path: localRewriteReport.preservedOriginalBundle, reason: "Raw official JavaScript bundle is missing." });
+  else if (createHash("sha256").update(await readFile(rawBundlePath)).digest("hex") !== localRewriteReport.originalSha256) {
+    localRewriteProblems.push({ path: localRewriteReport.preservedOriginalBundle, reason: "Raw official JavaScript SHA-256 does not match the rewrite report." });
+  }
+  if (!existsSync(publishedBundlePath)) localRewriteProblems.push({ path: localRewriteReport.sourceBundle, reason: "Published JavaScript bundle is missing." });
+  else {
+    const publishedBundle = await readFile(publishedBundlePath);
+    const publishedHash = createHash("sha256").update(publishedBundle).digest("hex");
+    const js = publishedBundle.toString("utf8");
+    if (publishedHash !== localRewriteReport.publishedSha256) localRewriteProblems.push({ path: localRewriteReport.sourceBundle, reason: "Published JavaScript SHA-256 does not match the rewrite report." });
+    if (!js.includes("./web/original-source/apk-assets/%1") || !js.includes("./web/original-source/apk-assets/%1.png")) {
+      localRewriteProblems.push({ path: localRewriteReport.sourceBundle, reason: "Local avatar/aura image templates are missing from the published client." });
+    }
+    if (js.includes("https://galaxy.mobstudio.ru/server_pics/%1")) {
+      localRewriteProblems.push({ path: localRewriteReport.sourceBundle, reason: "Published client still contains the original remote server_pics base template." });
+    }
+  }
+  for (const [directory, count] of Object.entries(localRewriteReport.assetDirectories || {})) {
+    if (!Number.isInteger(count) || count < 1) localRewriteProblems.push({ directory, reason: "Required local avatar asset directory is empty." });
+  }
+}
+problems.push(...localRewriteProblems.map((item) => ({ source: "client-asset-rewrites.json", ...item })));
+
 const report = {
   generatedAt: new Date().toISOString(),
   officialManifestEntries: manifest.length,
@@ -206,6 +239,8 @@ const report = {
   apkInventoryIntegrityProblems: apkInventoryProblems.length,
   externalFontResources: externalFonts.length,
   externalFontIntegrityProblems: externalFontProblems.length,
+  localAvatarAssetIntegrityProblems: localRewriteProblems.length,
+  localAvatarAssetDirectories: localRewriteReport?.assetDirectories || {},
   localReferencesChecked: checked.size,
   expectedOfficial404s: [...new Map(expectedMissing.map((item) => [item.url, item])).values()],
   problems
