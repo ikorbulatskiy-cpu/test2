@@ -52,6 +52,31 @@ try {
     }
   }
 
+  const stringsXml = await readFile(path.join(sourceValues, "strings.xml"), "utf8");
+  const layoutText = await Promise.all(
+    ["ac_galaxy_login.xml", "ac_galaxy_register.xml", "ac_galaxy_full.xml", "fr_planet.xml"]
+      .map((name) => readFile(path.join(sourceLayouts, name), "utf8").catch((error) => {
+        if (error.code === "ENOENT") return "";
+        throw error;
+      }))
+  );
+  const stringIds = [...new Set(layoutText.flatMap((xml) => [...xml.matchAll(/@string\\/(CLIENT_TEXT_\\d+)/g)].map((match) => match[1])))];
+  console.log("\\n===== VERIFIED STRING RESOURCES REFERENCED BY ORIGINAL LAYOUTS =====");
+  for (const id of stringIds) {
+    const escapedId = id.replace(/[.*+?^${}()|[\\]\\\\]/g, "\\\\  const sourceValues = path.join(decoded, "res", "values");
+  const valuesOut = path.join(root, "public", "web", "original-source", "values");
+  await mkdir(valuesOut, { recursive: true });
+  for (const name of ["strings.xml", "colors.xml", "dimens.xml"]) {
+    const source = path.join(sourceValues, name);
+    try { await cp(source, path.join(valuesOut, name)); } catch (error) {
+      if (error.code !== "ENOENT") throw error;
+    }
+  }");
+    const match = stringsXml.match(new RegExp(`<string\\\\s+name=["']${escapedId}["'][^>]*>[\\\\s\\\\S]*?<\\\\/string>`));
+    console.log(match ? match[0] : `String resource not found: ${id}`);
+  }
+  console.log("===== END VERIFIED STRING RESOURCES =====");
+
   const originalResources = path.join(root, "public", "web", "original-resources");
   await rm(originalResources, { recursive: true, force: true });
   await mkdir(originalResources, { recursive: true });
