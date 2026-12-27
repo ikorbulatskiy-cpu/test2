@@ -102,7 +102,10 @@ try {
           sourceFile: file.relative,
           line: index + 1,
           method: currentMethod,
-          sourceLine: line.trim().slice(0, 500)
+          sourceLine: line.trim().slice(0, 500),
+          sourceContext: file.relative === "zd/l.smali"
+            ? lines.slice(Math.max(0, index - 10), Math.min(lines.length, index + 11)).map((sourceLine) => sourceLine.trim())
+            : undefined
         });
       }
       if (line.startsWith(".end method")) currentMethod = null;
