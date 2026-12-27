@@ -12,7 +12,8 @@
     "capture:auxiliary": "node scripts/capture-official-auxiliary-pages.mjs",
     "patch:local-assets": "node scripts/patch-local-original-assets.mjs",
     "build": "npm run assets:extract && node scripts/capture-official-web.mjs && npm run capture:auxiliary && npm run patch:local-assets && npm run audit:assets",
-    "build:official": "node scripts/capture-official-web.mjs"
+    "build:official": "node scripts/capture-official-web.mjs",
+    "db:migrate": "node scripts/migrate.mjs"
   },
   "dependencies": {
     "express": "^5.1.0",
