@@ -158,6 +158,33 @@ try {
   };
   const loaderReferences = appearanceReferences.filter((reference) => reference.sourceFile === "zd/l.smali");
 
+  const traceFiles = ["zd/l.smali", "zd/a.smali", "zd/b.smali", "zd/m.smali", "r1/a.smali", "he/d.smali", "qd/l0.smali"];
+  const appearanceImplementationTrace = [];
+  for (const file of smaliFiles.filter((item) => traceFiles.includes(item.relative))) {
+    const source = await readFile(file.absolute, "utf8");
+    const lines = source.split(/\\r?\\n/);
+    let method = null;
+    let methodLines = [];
+    for (const line of lines) {
+      if (line.startsWith(".method ")) {
+        method = line.trim();
+        methodLines = [line];
+      } else if (method) {
+        methodLines.push(line);
+        if (line.startsWith(".end method")) {
+          appearanceImplementationTrace.push({ sourceFile: file.relative, method, source: methodLines.join("\\n") });
+          method = null;
+          methodLines = [];
+        }
+      }
+    }
+  }
+  if (!appearanceImplementationTrace.some((item) => item.sourceFile === "zd/l.smali" && item.method.includes(" c(I)V")) ||
+      !appearanceImplementationTrace.some((item) => item.sourceFile === "zd/a.smali") ||
+      !appearanceImplementationTrace.some((item) => item.sourceFile === "zd/b.smali")) {
+    throw new Error("Could not extract the appearance loader implementation trace from the decoded APK");
+  }
+
   await writeFile(
     path.join(output, "appearance-code-references.json"),
     JSON.stringify({
@@ -173,6 +200,7 @@ try {
       },
       defaultBodyAsset,
       assetLoaderReferences: loaderReferences,
+      appearanceImplementationTrace,
       references: appearanceReferences,
       note: "Static literal-reference scan only. Absence of a literal reference does not prove that the asset is unused; dynamic names and server-provided mappings may not appear as strings."
     }, null, 2)
