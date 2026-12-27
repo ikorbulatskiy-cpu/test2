@@ -82,6 +82,39 @@ if (apkInventory.extractedFileCount !== apkInventory.files.length) {
     listedFiles: apkInventory.files.length
   });
 }
+
+const catalogPath = path.join(publicDir, "web", "original-source", "apk-resource-catalog.json");
+const catalogProblems = [];
+if (!existsSync(catalogPath)) {
+  catalogProblems.push({ reason: "APK resource catalog is missing." });
+} else {
+  const catalog = JSON.parse(await readFile(catalogPath, "utf8"));
+  const inventoryByPath = new Map(apkInventory.files.map((item) => [item.path, item]));
+  if (catalog.totalIndexedFiles !== apkInventory.files.length) {
+    catalogProblems.push({
+      reason: "Catalog totalIndexedFiles does not match the APK inventory.",
+      catalogCount: catalog.totalIndexedFiles,
+      inventoryCount: apkInventory.files.length
+    });
+  }
+  if (catalog.visualAssetCount !== catalog.visualAssets.length) {
+    catalogProblems.push({
+      reason: "Catalog visualAssetCount does not match its visualAssets list.",
+      visualAssetCount: catalog.visualAssetCount,
+      listedVisualAssets: catalog.visualAssets.length
+    });
+  }
+  for (const item of catalog.visualAssets) {
+    const indexed = inventoryByPath.get(item.path);
+    if (!indexed || indexed.sha256 !== item.sha256 || indexed.bytes !== item.bytes) {
+      catalogProblems.push({ path: item.path, reason: "Visual catalog entry does not match the SHA-256 inventory." });
+    }
+  }
+  for (const item of [...catalog.animationResourceFiles, ...catalog.animatedDrawableXmlCandidates, ...catalog.animatedImageCandidates]) {
+    if (!inventoryByPath.has(item)) catalogProblems.push({ path: item, reason: "Animation catalog path is absent from the APK inventory." });
+  }
+}
+problems.push(...catalogProblems.map((item) => ({ source: "apk-resource-catalog.json", ...item })));
 problems.push(...apkInventoryProblems.map((item) => ({ source: "apk-inventory.json", ...item })));
 
 function localFileForUrl(raw, baseUrl) {
