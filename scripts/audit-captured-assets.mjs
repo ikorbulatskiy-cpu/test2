@@ -115,6 +115,21 @@ if (!existsSync(catalogPath)) {
   }
 }
 problems.push(...catalogProblems.map((item) => ({ source: "apk-resource-catalog.json", ...item })));
+
+const behaviorMapPath = path.join(publicDir, "web", "original-source", "apk-behavior-map.json");
+const behaviorMapProblems = [];
+if (!existsSync(behaviorMapPath)) {
+  behaviorMapProblems.push({ reason: "APK bytecode behavior map is missing." });
+} else {
+  const behaviorMap = JSON.parse(await readFile(behaviorMapPath, "utf8"));
+  if (!Number.isInteger(behaviorMap.smaliFilesScanned) || behaviorMap.smaliFilesScanned < 1) {
+    behaviorMapProblems.push({ reason: "No decoded APK bytecode files were scanned." });
+  }
+  if (!Array.isArray(behaviorMap.relevantClasses) || behaviorMap.classesWithRelevantReferences !== behaviorMap.relevantClasses.length) {
+    behaviorMapProblems.push({ reason: "Relevant class count does not match the behavior map." });
+  }
+}
+problems.push(...behaviorMapProblems.map((item) => ({ source: "apk-behavior-map.json", ...item })));
 problems.push(...apkInventoryProblems.map((item) => ({ source: "apk-inventory.json", ...item })));
 
 function localFileForUrl(raw, baseUrl) {
