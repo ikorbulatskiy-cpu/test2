@@ -64,6 +64,7 @@ try {
   ];
   const behaviorCounts = Object.fromEntries(behaviorPatterns.map(([name]) => [name, 0]));
   const relevantClasses = [];
+  const methodCandidates = [];
   for (const file of smaliFiles) {
     const source = await readFile(file, "utf8");
     const classMatch = source.match(/^\.class[^\n]*? (L[^;]+;)/m);
@@ -75,8 +76,13 @@ try {
         hits.push({ category: name, occurrences: matches.length });
       }
     }
-    if (hits.length) relevantClasses.push({ className: classMatch?.[1] || path.basename(file, ".smali"), file: path.relative(decoded, file).split(path.sep).join("/"), hits });
-  }
+    const className = classMatch?.[1] || path.basename(file, ".smali");
+    if (hits.length) relevantClasses.push({ className, file: path.relative(decoded, file).split(path.sep).join("/"), hits });
+    if (className === "Lru/mobstudio/andgalaxy/views/planetview/PlanetView;" || className === "Lru/mobstudio/andgalaxy/activities/AcGalaxyPlanet;" || (className.startsWith("Lru/mobstudio/andgalaxy/") && hits.length)) {
+      const methods = [...source.matchAll(/^\.method[^\n]+/gm)].map((match) => match[0].trim()).filter((method) => /(?:touch|draw|move|anim|gesture|coord|position|click|planet|user|object|scroll)/i.test(method));
+      methodCandidates.push({ className, methods });
+    }
+    }
   await writeFile(path.join(originalSource, "apk-behavior-map.json"), JSON.stringify({
     sourceArchive: "Galaxy 2.zip",
     apkEntry,
@@ -84,6 +90,9 @@ try {
     classesWithRelevantReferences: relevantClasses.length,
     referenceCounts: behaviorCounts,
     relevantClasses,
+    firstPartyClasses: relevantClasses.filter((item) => item.className.startsWith("Lru/mobstudio/andgalaxy/")),
+    planetViewReferenceClasses: relevantClasses.filter((item) => item.hits.some((hit) => hit.category === "planet_view")),
+    methodCandidates,
     note: "Static symbol map from decoded APK bytecode. It does not reconstruct full runtime logic, animation timing, server behavior or game protocol."
   }, null, 2));
 
