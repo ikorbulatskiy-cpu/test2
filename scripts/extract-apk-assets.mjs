@@ -38,20 +38,20 @@ try {
   await mkdir(originalSource, { recursive: true });
   for (const directory of await readdir(path.join(decoded, "res"), { withFileTypes: true })) {
     if (!directory.isDirectory()) continue;
-    if (!/^(layout|values(?:-[\\w-]+)?)$/.test(directory.name)) continue;
+    if (!/^(layout|values(?:-[\w-]+)?)$/.test(directory.name)) continue;
     await cp(path.join(decoded, "res", directory.name), path.join(originalSource, directory.name), { recursive: true });
   }
 
-  const sourceLayouts = path.join(decoded, "res", "layout");
+
   const layoutNames = (await readdir(sourceLayouts)).filter((name) => name.endsWith(".xml"));
   const layoutText = await Promise.all(layoutNames.map((name) => readFile(path.join(sourceLayouts, name), "utf8")));
-  const stringIds = [...new Set(layoutText.flatMap((xml) => [...xml.matchAll(/@string\\/([A-Za-z0-9_]+)/g)].map((match) => match[1])))];
-  console.log("\\n===== ORIGINAL APK RESOURCE EXTRACTION =====");
+  const stringIds = [...new Set(layoutText.flatMap((xml) => [...xml.matchAll(/@string\/([A-Za-z0-9_]+)/g)].map((match) => match[1])))];
+  console.log("\n===== ORIGINAL APK RESOURCE EXTRACTION =====");
   console.log(`Layouts preserved: ${layoutNames.length}`);
   console.log(`String references found in layouts: ${stringIds.length}`);
   for (const id of stringIds) {
     let found = false;
-    for (const directory of (await readdir(path.join(decoded, "res"), { withFileTypes: true })).filter((entry) => entry.isDirectory() && /^values(?:-[\\w-]+)?$/.test(entry.name))) {
+    for (const directory of (await readdir(path.join(decoded, "res"), { withFileTypes: true })).filter((entry) => entry.isDirectory() && /^values(?:-[\w-]+)?$/.test(entry.name))) {
       const file = path.join(decoded, "res", directory.name, "strings.xml");
       try {
         const xml = await readFile(file, "utf8");
