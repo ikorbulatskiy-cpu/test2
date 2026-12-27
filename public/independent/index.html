@@ -12,19 +12,12 @@
   <main class="login" id="app">
     <section class="empty-state" id="empty-state">
       <div class="empty-placeholder">
-        <svg class="empty-icon" viewBox="0 0 72 72" role="img" aria-label="Персонаж">
-          <defs><clipPath id="icon-clip"><path d="M18 0H54A18 18 0 0 1 72 18V54A18 18 0 0 1 54 72H18A18 0 0 1 0 54V18A18 0 0 1 18 0Z"/></clipPath></defs>
-          <g clip-path="url(#icon-clip)">
-            <circle cx="36" cy="36" r="36" fill="#414859"/>
-            <circle cx="36" cy="29" r="15" fill="#676d7a"/>
-            <path d="M36 51.5C25.987 51.5 6 56.525 6 66.5V74H66V66.5C66 56.525 46.013 51.5 36 51.5Z" fill="#676d7a"/>
-          </g>
-        </svg>
-        <p class="empty-title">Создайте нового персонажа или введите код восстановления</p>
+        <p class="empty-title">Нет персонажей</p>
+        <p class="empty-description">Создай новый или восстанови существующий</p>
       </div>
       <div class="actions">
         <button class="primary" id="create-character" type="button">Создать персонажа</button>
-        <button class="secondary" id="open-recovery" type="button">У меня есть аккаунт</button>
+        <button class="secondary" id="open-recovery" type="button">Уже есть персонаж</button>
       </div>
     </section>
 
@@ -32,22 +25,22 @@
       <h1>Мои персонажи</h1>
       <div class="character-list" id="character-list"></div>
       <div class="actions">
-        <button class="primary" id="add-character" type="button">Добавить персонажа</button>
+        <button class="primary" id="add-character" type="button">Создать персонажа</button>
       </div>
     </section>
 
     <div class="overlay" id="recovery-overlay" hidden>
       <section class="bottom-sheet" role="dialog" aria-modal="true" aria-labelledby="recovery-title">
         <button class="close" id="close-recovery" type="button" aria-label="Закрыть">×</button>
-        <h2 id="recovery-title">Добавить персонажа</h2>
+        <h2 id="recovery-title">Введите код восстановления</h2>
         <form id="recovery-form">
-          <label class="visually-hidden" for="recovery-code">Код восстановления</label>
+          <label class="visually-hidden" for="recovery-code">Введите код восстановления</label>
           <input id="recovery-code" name="recovery_code" type="password" maxlength="10"
-            minlength="10" autocomplete="one-time-code" placeholder="Код восстановления"
+            minlength="10" autocomplete="one-time-code" placeholder="Введите код восстановления"
             autocapitalize="characters" spellcheck="false" required>
-          <button class="primary continue" type="submit">Продолжить</button>
+          <button class="primary continue" type="submit">Войти</button>
         </form>
-        <button class="secondary forgot" id="forgot-code" type="button">Забыл код восстановления</button>
+        <button class="secondary forgot" id="forgot-code" type="button">Не помню код</button>
         <p class="message" id="recovery-message" role="status" aria-live="polite"></p>
       </section>
     </div>
@@ -55,7 +48,7 @@
     <div class="notice-overlay" id="registration-notice" hidden>
       <section class="notice" role="dialog" aria-modal="true" aria-labelledby="notice-title">
         <h2 id="notice-title">Создание персонажа</h2>
-        <p>В APK экран регистрации представлен встроенным WebView. Сама форма и её поля в предоставленных исходных материалах отсутствуют. Она не заменена выдуманной формой.</p>
+        <p>В APK регистрация открывается во встроенном WebView. Точный адрес перехода и сценарий открытия ещё не подтверждены.</p>
         <button class="primary" id="close-notice" type="button">Закрыть</button>
       </section>
     </div>
