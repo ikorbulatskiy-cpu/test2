@@ -33,41 +33,43 @@ try {
     }
   }
 
-  const sourceLayoutsOut = path.join(root, "public", "web", "original-source", "layout");
-  await mkdir(sourceLayoutsOut, { recursive: true });
-  for (const name of ["ac_galaxy_login.xml", "ac_galaxy_register.xml", "ac_galaxy_full.xml", "fr_planet.xml"]) {
-    const source = path.join(sourceLayouts, name);
-    try { await cp(source, path.join(sourceLayoutsOut, name)); } catch (error) {
-      if (error.code !== "ENOENT") throw error;
-    }
+  const originalSource = path.join(root, "public", "web", "original-source", "res");
+  await rm(originalSource, { recursive: true, force: true });
+  await mkdir(originalSource, { recursive: true });
+  for (const directory of await readdir(path.join(decoded, "res"), { withFileTypes: true })) {
+    if (!directory.isDirectory()) continue;
+    if (!/^(layout|values(?:-[\\w-]+)?)$/.test(directory.name)) continue;
+    await cp(path.join(decoded, "res", directory.name), path.join(originalSource, directory.name), { recursive: true });
   }
 
-  const sourceValues = path.join(decoded, "res", "values");
-  const valuesOut = path.join(root, "public", "web", "original-source", "values");
-  await mkdir(valuesOut, { recursive: true });
-  for (const name of ["strings.xml", "colors.xml", "dimens.xml"]) {
-    const source = path.join(sourceValues, name);
-    try { await cp(source, path.join(valuesOut, name)); } catch (error) {
-      if (error.code !== "ENOENT") throw error;
-    }
-  }
-
-  const stringsXml = await readFile(path.join(sourceValues, "strings.xml"), "utf8");
-  const layoutText = await Promise.all(
-    ["ac_galaxy_login.xml", "ac_galaxy_register.xml", "ac_galaxy_full.xml", "fr_planet.xml"]
-      .map((name) => readFile(path.join(sourceLayouts, name), "utf8").catch((error) => {
-        if (error.code === "ENOENT") return "";
-        throw error;
-      }))
-  );
-  const stringIds = [...new Set(layoutText.flatMap((xml) => [...xml.matchAll(/@string\/(CLIENT_TEXT_\d+)/g)].map((match) => match[1])))];
-  console.log("\n===== VERIFIED STRING RESOURCES REFERENCED BY ORIGINAL LAYOUTS =====");
+  const sourceLayouts = path.join(decoded, "res", "layout");
+  const layoutNames = (await readdir(sourceLayouts)).filter((name) => name.endsWith(".xml"));
+  const layoutText = await Promise.all(layoutNames.map((name) => readFile(path.join(sourceLayouts, name), "utf8")));
+  const stringIds = [...new Set(layoutText.flatMap((xml) => [...xml.matchAll(/@string\\/([A-Za-z0-9_]+)/g)].map((match) => match[1])))];
+  console.log("\\n===== ORIGINAL APK RESOURCE EXTRACTION =====");
+  console.log(`Layouts preserved: ${layoutNames.length}`);
+  console.log(`String references found in layouts: ${stringIds.length}`);
   for (const id of stringIds) {
-    const start = stringsXml.indexOf('<string name="' + id + '"');
-    const finish = start < 0 ? -1 : stringsXml.indexOf("</string>", start);
-    console.log(start >= 0 && finish >= 0 ? stringsXml.slice(start, finish + 9) : "String resource not found: " + id);
+    let found = false;
+    for (const directory of (await readdir(path.join(decoded, "res"), { withFileTypes: true })).filter((entry) => entry.isDirectory() && /^values(?:-[\\w-]+)?$/.test(entry.name))) {
+      const file = path.join(decoded, "res", directory.name, "strings.xml");
+      try {
+        const xml = await readFile(file, "utf8");
+        const start = xml.indexOf('name="' + id + '"');
+        if (start < 0) continue;
+        const open = xml.lastIndexOf("<string", start);
+        const close = xml.indexOf("</string>", start);
+        if (open >= 0 && close >= 0) {
+          console.log(directory.name + ": " + xml.slice(open, close + 9));
+          found = true;
+        }
+      } catch (error) {
+        if (error.code !== "ENOENT") throw error;
+      }
+    }
+    if (!found) console.log("String resource not found in values directories: " + id);
   }
-  console.log("===== END VERIFIED STRING RESOURCES =====");
+  console.log("===== END ORIGINAL APK RESOURCE EXTRACTION =====");
 
   const originalResources = path.join(root, "public", "web", "original-resources");
   await rm(originalResources, { recursive: true, force: true });
