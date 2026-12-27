@@ -55,5 +55,6 @@ test("Galaxy 9.5.42 appearance resources are extracted with source provenance", 
   assert.equal(references.assetLoaderReferences.length, 4);
   assert.ok(references.assetLoaderReferences.every((item) => Array.isArray(item.sourceContext) && item.sourceContext.length > 0));
   assert.ok(references.appearanceImplementationTrace.some((item) => item.sourceFile === "zd/l.smali" && item.method.includes(" c(I)V") && item.source.includes("Lzd/b;-><init>")));
-  assert.ok(references.appearanceImplementationTrace.some((item) => item.sourceFile === "zd/l.smali" && item.method.includes(" c(I)V")));
+  assert.ok(references.appearanceImplementationTrace.length > 0);
+  assert.ok(references.appearanceImplementationTrace.every((item) => item.source.includes('"hb/') || item.source.includes("default_body")));
 });
