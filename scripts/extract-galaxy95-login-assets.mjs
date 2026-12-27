@@ -79,19 +79,19 @@ try {
 
 
   const smaliRoots = (await readdir(decoded, { withFileTypes: true }))
-    .filter((entry) => entry.isDirectory() && /^smali(?:_classes\\d+)?$/.test(entry.name))
+    .filter((entry) => entry.isDirectory() && (entry.name === "smali" || /^smali_classes[0-9]+$/.test(entry.name)));
     .map((entry) => path.join(decoded, entry.name));
   const smaliFiles = [];
   for (const directory of smaliRoots) smaliFiles.push(...(await listFiles(directory)).filter((file) => file.relative.endsWith(".smali")));
   const appearanceReferences = [];
   for (const file of smaliFiles) {
     const source = await readFile(file.absolute, "utf8");
-    const lines = source.split(/\\r?\\n/);
+    const lines = source.split(/\r?\n/);
     let currentMethod = null;
     for (let index = 0; index < lines.length; index += 1) {
       const line = lines[index];
       if (line.startsWith(".method ")) currentMethod = line.trim();
-      if (/assets[\\\\/]hb|default_body|(?:^|["'])hb[\\\\/]/i.test(line)) {
+      if (line.includes("assets/hb") || line.includes("default_body") || line.includes("hb/")) {
         appearanceReferences.push({
           sourceFile: file.relative,
           line: index + 1,
