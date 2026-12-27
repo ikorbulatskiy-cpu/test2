@@ -85,7 +85,7 @@ async function walk(directory) {
 }
 
 await walk(decodedDir);
-rows.sort((a, b) => a.path.localeCompare(b.path));
+rows.sort((a, b) => a.path < b.path ? -1 : a.path > b.path ? 1 : 0);
 const columns = ["path", "format", "width", "height", "bytes", "sha256"];
 const csv = [columns.join(","), ...rows.map((row) => columns.map((key) => csvCell(row[key])).join(","))].join("\n") + "\n";
 await writeFile(output, csv, "utf8");
