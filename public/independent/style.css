@@ -61,6 +61,12 @@ button { cursor: pointer; }
   width: 40px;
   height: 40px;
 }
+.character-picture-slot img {
+  display: block;
+  width: 40px;
+  height: 40px;
+  object-fit: cover;
+}
 .character-name {
   margin-left: 72px;
   font-size: 16px;
