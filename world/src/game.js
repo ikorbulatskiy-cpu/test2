@@ -2,6 +2,7 @@ import { normalizeChatMessage, normalizePosition } from "./validation.js";
 
 const ROOM_LIMIT = 80;
 const MOVE_INTERVAL_MS = 60;
+const MAX_MOVE_PER_INTERVAL = 28;
 const CHAT_INTERVAL_MS = 700;
 
 export function attachGameSockets(io, pool, authenticateToken) {
@@ -37,13 +38,17 @@ export function attachGameSockets(io, pool, authenticateToken) {
         }
 
         for (const joinedRoom of socket.rooms) {
-          if (joinedRoom !== socket.id) {
-            socket.leave(joinedRoom);
-            playersByRoom.get(joinedRoom)?.delete(socket.id);
+          if (joinedRoom === socket.id) continue;
+          socket.leave(joinedRoom);
+          const oldMembers = playersByRoom.get(joinedRoom);
+          if (oldMembers?.delete(socket.id)) {
+            socket.to(joinedRoom).emit("player:left", { socketId: socket.id });
+            if (oldMembers.size === 0) playersByRoom.delete(joinedRoom);
           }
         }
 
         await socket.join(room.id);
+        socket.data.roomBounds = { width: room.width, height: room.height };
         const player = {
           accountId: socket.data.account.id,
           nickname: socket.data.account.nickname,
@@ -73,26 +78,20 @@ export function attachGameSockets(io, pool, authenticateToken) {
       const roomId = [...socket.rooms].find((room) => room !== socket.id);
       if (!roomId) return;
       const now = Date.now();
-      if (now - (lastMoveAt.get(socket.id) ?? 0) < MOVE_INTERVAL_MS) return;
-      lastMoveAt.set(socket.id, now);
+      const elapsed = now - (lastMoveAt.get(socket.id) ?? 0);
+      if (elapsed < MOVE_INTERVAL_MS) return;
 
       const members = playersByRoom.get(roomId);
       const current = members?.get(socket.id);
       if (!current) return;
+      const next = normalizePosition(position, socket.data.roomBounds);
+      if (!next) return;
+      if (Math.hypot(next.x - current.x, next.y - current.y) > MAX_MOVE_PER_INTERVAL) return;
 
-      pool.query("SELECT width, height FROM world_rooms WHERE id = $1", [roomId])
-        .then(({ rows }) => {
-          const bounds = rows[0];
-          const next = normalizePosition(position, bounds);
-          if (!next) return;
-          const dx = next.x - current.x;
-          const dy = next.y - current.y;
-          if (Math.hypot(dx, dy) > 90) return;
-          current.x = next.x;
-          current.y = next.y;
-          socket.to(roomId).emit("player:moved", { socketId: socket.id, ...next });
-        })
-        .catch(() => {});
+      lastMoveAt.set(socket.id, now);
+      current.x = next.x;
+      current.y = next.y;
+      socket.to(roomId).emit("player:moved", { socketId: socket.id, ...next });
     });
 
     socket.on("chat:send", async (rawMessage, callback = () => {}) => {
@@ -105,13 +104,13 @@ export function attachGameSockets(io, pool, authenticateToken) {
         }
         const body = normalizeChatMessage(rawMessage);
         if (!body) return callback({ ok: false, error: "INVALID_MESSAGE" });
-        lastChatAt.set(socket.id, now);
 
         const { id, nickname } = socket.data.account;
         const result = await pool.query(
           "INSERT INTO world_chat_messages (room_id, account_id, nickname, body) VALUES ($1, $2, $3, $4) RETURNING id, nickname, body, created_at",
           [roomId, id, nickname, body]
         );
+        lastChatAt.set(socket.id, now);
         const message = result.rows[0];
         io.to(roomId).emit("chat:message", message);
         callback({ ok: true, message });
