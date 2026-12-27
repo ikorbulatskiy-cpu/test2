@@ -48,7 +48,7 @@ function collectJsAssetUrls(js, baseUrl) {
   const found = new Set();
   for (const match of js.matchAll(/["']((?:\/web\/assets\/|\.\/assets\/|assets\/)[^"'\s]+)["']/g)) {
     const raw = match[1];
-    if (/%\\d|\\{\\{|\\}\\}/.test(raw)) continue;
+    if (/%\d|\{\{|\}\}/.test(raw)) continue;
     try {
       const url = new URL(raw, baseUrl);
       if (url.host === allowedHost) found.add(url.href);
