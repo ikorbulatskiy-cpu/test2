@@ -74,7 +74,6 @@ async function fetchOfficialAsset(url) {
     redirect: "follow",
     signal: AbortSignal.timeout(20000)
   });
-  const bytes = Buffer.from(await response.arrayBuffer());
   const record = {
     url,
     finalUrl: response.url,
