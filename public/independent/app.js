@@ -5,6 +5,9 @@ const recoveryForm = byId("recovery-form");
 const recoveryCode = byId("recovery-code");
 const recoveryMessage = byId("recovery-message");
 
+const REGISTER_URL = "https://galaxy.mobstudio.ru/services/?a=user_reg";
+const HELP_URL = "https://galaxy.mobstudio.ru/services/?a=mainmenu_help";
+
 async function api(path, options = {}) {
   const response = await fetch("/api/v1" + path, {
     credentials: "same-origin",
@@ -48,17 +51,26 @@ async function loadCurrentCharacters() {
     const data = await api("/characters", { method: "GET", headers: {} });
     showCharacters(data.characters || []);
   } catch {
-    // No active account session.
+    // No active local account session.
   }
 }
 
+byId("create-character").addEventListener("click", () => {
+  window.location.assign(REGISTER_URL);
+});
 byId("open-recovery").addEventListener("click", openRecovery);
+byId("forgot-code").addEventListener("click", () => {
+  window.location.assign(HELP_URL);
+});
 
-byId("recovery-form").addEventListener("submit", async (event) => {
+recoveryForm.addEventListener("submit", async (event) => {
   event.preventDefault();
   recoveryMessage.textContent = "";
   const code = recoveryCode.value.trim();
-  if (!code || code.length > 10) return;
+  if (code.length < 8) {
+    recoveryMessage.textContent = "Код восстановления содержит 10 символов";
+    return;
+  }
 
   const submit = recoveryForm.querySelector('button[type="submit"]');
   submit.disabled = true;
@@ -71,7 +83,9 @@ byId("recovery-form").addEventListener("submit", async (event) => {
     const data = await api("/characters", { method: "GET", headers: {} });
     showCharacters(data.characters || []);
   } catch (error) {
-    recoveryMessage.textContent = error.message;
+    recoveryMessage.textContent = error.message === "invalid_recovery_code"
+      ? "Код восстановления не найден."
+      : "Не удалось выполнить вход. Проверьте соединение.";
   } finally {
     submit.disabled = false;
   }
