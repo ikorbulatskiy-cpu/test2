@@ -267,6 +267,11 @@ try {
   const jsRecord = manifest.find((item) => item.url.match(/\.js(?:\?|$)/i) && item.savedAs);
   if (!cssRecord || !jsRecord) throw new Error("The official HTML did not provide both its CSS and JavaScript bundles.");
 
+  const rawOfficialBundleDir = path.join(publicDir, "web", "original-source", "official-web");
+  const rawOfficialBundlePath = path.join(rawOfficialBundleDir, path.basename(jsRecord.savedAs));
+  await mkdir(rawOfficialBundleDir, { recursive: true });
+  await copyFile(path.join(publicDir, jsRecord.savedAs), rawOfficialBundlePath);
+
   // Keep the captured bundles and assets under /web, matching the source URL layout.
   // Relative asset paths make the copied files resolve under the GitHub Pages project path.
   for (const item of manifest) {
