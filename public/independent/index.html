@@ -3,60 +3,71 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <meta name="theme-color" content="#353c4d">
-  <title>Galaxy · Персонажи</title>
+  <meta name="theme-color" content="#ffffff">
+  <title>Galaxy</title>
   <link rel="stylesheet" href="./style.css">
   <script type="module" src="./app.js"></script>
 </head>
 <body>
-  <main class="login" id="app">
-    <section class="empty-state" id="empty-state">
-      <div class="empty-placeholder">
-        <svg class="empty-icon" viewBox="0 0 72 72" role="img" aria-label="Персонаж">
-          <defs><clipPath id="icon-clip"><path d="M18 0H54A18 18 0 0 1 72 18V54A18 18 0 0 1 54 72H18A18 0 0 1 0 54V18A18 0 0 1 18 0Z"/></clipPath></defs>
-          <g clip-path="url(#icon-clip)">
-            <circle cx="36" cy="36" r="36" fill="#414859"/>
-            <circle cx="36" cy="29" r="15" fill="#676d7a"/>
-            <path d="M36 51.5C25.987 51.5 6 56.525 6 66.5V74H66V66.5C66 56.525 46.013 51.5 36 51.5Z" fill="#676d7a"/>
-          </g>
-        </svg>
-        <p class="empty-title">Создайте нового персонажа или введите код восстановления</p>
-      </div>
-      <div class="actions">
-        <button class="primary" id="create-character" type="button">Создать персонажа</button>
-        <button class="secondary" id="open-recovery" type="button">У меня есть аккаунт</button>
-      </div>
+  <main class="registration" id="app">
+    <section class="registration-step" id="registration-step">
+      <header class="step-header">
+        <div class="step-caption">Шаг 2 из 2</div>
+        <div class="progress" aria-label="Шаг 2 из 2">
+          <span class="progress-part complete"></span>
+          <span class="progress-part complete"></span>
+        </div>
+      </header>
+
+      <form class="registration-form" id="registration-form">
+        <h1>Придумай ник</h1>
+        <label class="nickname-label" for="nickname">Ник персонажа</label>
+        <input id="nickname" name="nickname" type="text" maxlength="24"
+          autocomplete="nickname" placeholder="Введите ник" autocapitalize="sentences">
+        <label class="consent" for="consent">
+          <input id="consent" name="consent" type="checkbox">
+          <span>Я согласен с правилами и условиями использования</span>
+        </label>
+        <button class="enter-button" id="register-button" type="submit">ВОЙТИ БЕЗ НИКА</button>
+        <p class="form-message" id="registration-message" role="status" aria-live="polite"></p>
+        <section class="my-characters" aria-labelledby="characters-heading">
+          <h2 id="characters-heading">МОИ ПЕРСОНАЖИ</h2>
+          <div class="character-list" id="character-list"></div>
+        </section>
+      </form>
+      <footer class="legal">
+        Продолжая, вы подтверждаете согласие с правилами использования сервиса и политикой конфиденциальности.
+      </footer>
     </section>
 
     <section class="characters-state" id="characters-state" hidden>
-      <h1>Мои персонажи</h1>
-      <div class="character-list" id="character-list"></div>
-      <div class="actions">
-        <button class="primary" id="add-character" type="button">Добавить персонажа</button>
-      </div>
+      <h1>МОИ ПЕРСОНАЖИ</h1>
+      <div class="character-list" id="signed-in-character-list"></div>
+      <button class="enter-button" id="add-character" type="button">Добавить персонажа</button>
     </section>
 
     <div class="overlay" id="recovery-overlay" hidden>
       <section class="bottom-sheet" role="dialog" aria-modal="true" aria-labelledby="recovery-title">
         <button class="close" id="close-recovery" type="button" aria-label="Закрыть">×</button>
-        <h2 id="recovery-title">Добавить персонажа</h2>
+        <h2 id="recovery-title">Мои персонажи</h2>
         <form id="recovery-form">
           <label class="visually-hidden" for="recovery-code">Код восстановления</label>
           <input id="recovery-code" name="recovery_code" type="password" maxlength="10"
             minlength="10" autocomplete="one-time-code" placeholder="Код восстановления"
             autocapitalize="characters" spellcheck="false" required>
-          <button class="primary continue" type="submit">Продолжить</button>
+          <button class="enter-button continue" type="submit">Продолжить</button>
         </form>
-        <button class="secondary forgot" id="forgot-code" type="button">Забыл код восстановления</button>
-        <p class="message" id="recovery-message" role="status" aria-live="polite"></p>
+        <button class="forgot" id="forgot-code" type="button">Забыл код восстановления</button>
+        <p class="form-message" id="recovery-message" role="status" aria-live="polite"></p>
       </section>
     </div>
 
-    <div class="notice-overlay" id="registration-notice" hidden>
-      <section class="notice" role="dialog" aria-modal="true" aria-labelledby="notice-title">
-        <h2 id="notice-title">Создание персонажа</h2>
-        <p>В APK экран регистрации представлен встроенным WebView. Сама форма и её поля в предоставленных исходных материалах отсутствуют. Она не заменена выдуманной формой.</p>
-        <button class="primary" id="close-notice" type="button">Закрыть</button>
+    <div class="code-overlay" id="recovery-result" hidden>
+      <section class="code-card" role="dialog" aria-modal="true" aria-labelledby="code-title">
+        <h2 id="code-title">Код восстановления</h2>
+        <p>Сохрани этот код. Он понадобится для повторного входа в персонажа.</p>
+        <output id="new-recovery-code"></output>
+        <button class="enter-button" id="close-code" type="button">Продолжить</button>
       </section>
     </div>
   </main>
