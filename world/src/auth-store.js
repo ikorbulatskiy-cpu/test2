@@ -28,8 +28,14 @@ export function createAuthStore(pool) {
         "INSERT INTO world_characters (account_id, display_name) VALUES ($1, $2)",
         [account.id, nickname]
       );
+      const token = createSessionToken();
+      const expiresAt = new Date(Date.now() + SESSION_DAYS * 24 * 60 * 60 * 1000);
+      await client.query(
+        "INSERT INTO world_sessions (account_id, token_hash, expires_at) VALUES ($1, $2, $3)",
+        [account.id, sha256(token), expiresAt]
+      );
       await client.query("COMMIT");
-      return { account, recoveryCode };
+      return { account, recoveryCode, token, expiresAt };
     } catch (error) {
       await client.query("ROLLBACK");
       if (error.code === "23505") {
