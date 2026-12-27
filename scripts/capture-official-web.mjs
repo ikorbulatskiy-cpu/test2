@@ -11,6 +11,18 @@ const userAgent = "Mozilla/5.0 (compatible; GalaxyWebSourceResearch/1.0)";
 
 await mkdir(sourceDir, { recursive: true });
 
+async function mapLimit(values, limit, worker) {
+  const results = new Array(values.length);
+  let cursor = 0;
+  await Promise.all(Array.from({ length: Math.min(limit, values.length) }, async () => {
+    while (cursor < values.length) {
+      const index = cursor++;
+      results[index] = await worker(values[index]);
+    }
+  }));
+  return results;
+}
+
 function localPathFor(url) {
   const parsed = new URL(url);
   if (parsed.host !== allowedHost || !parsed.pathname.startsWith("/web/")) {
@@ -46,7 +58,7 @@ function collectJsAssetUrls(js, baseUrl) {
 }
 
 async function fetchOfficialAsset(url) {
-  const response = await fetch(url, { headers: { "user-agent": userAgent } });
+  const response = await fetch(url, { headers: { "user-agent": userAgent }, signal: AbortSignal.timeout(20000) });
   const bytes = Buffer.from(await response.arrayBuffer());
   const record = {
     url,
@@ -69,7 +81,8 @@ async function fetchOfficialAsset(url) {
 try {
   const response = await fetch(pageUrl, {
     headers: { "user-agent": userAgent, "accept": "text/html,application/xhtml+xml" },
-    redirect: "follow"
+    redirect: "follow",
+    signal: AbortSignal.timeout(20000)
   });
   const originalHtml = await response.text();
   if (!response.ok) throw new Error("Official page returned HTTP " + response.status);
@@ -93,7 +106,7 @@ try {
   }
 
   const manifest = [];
-  for (const url of htmlAssetUrls) manifest.push(await fetchOfficialAsset(url));
+  manifest.push(...await mapLimit([...htmlAssetUrls], 8, fetchOfficialAsset));
 
   const cssRecord = manifest.find((item) => item.url.endsWith(".css") && item.savedAs);
   const jsRecord = manifest.find((item) => item.url.endsWith(".js") && item.savedAs);
@@ -108,10 +121,8 @@ try {
     ...collectCssUrls(css, cssRecord.url),
     ...collectJsAssetUrls(js, jsRecord.url)
   ]);
-  for (const url of nestedUrls) {
-    if (manifest.some((item) => item.url === url)) continue;
-    manifest.push(await fetchOfficialAsset(url));
-  }
+  const remainingUrls = [...nestedUrls].filter((url) => !manifest.some((item) => item.url === url));
+  manifest.push(...await mapLimit(remainingUrls, 8, fetchOfficialAsset));
 
   // Keep the official bundles and their assets under /web, matching the source URL layout.
   // Only transport URLs are upgraded to HTTPS; API paths and application code are otherwise preserved.
