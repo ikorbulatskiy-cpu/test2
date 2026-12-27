@@ -1,0 +1,47 @@
+name: Inspect original Galaxy login and appearance source
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  actions: write
+
+jobs:
+  inspect:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install APK decoder
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y apktool
+      - name: Decode original APK and collect source
+        run: |
+          set -euo pipefail
+          apktool d -f galaxy95.apk -o /tmp/galaxy-decoded
+          mkdir -p /tmp/source-audit
+          cp -a /tmp/galaxy-decoded/res/layout /tmp/source-audit/
+          cp -a /tmp/galaxy-decoded/res/values /tmp/source-audit/
+          mkdir -p /tmp/source-audit/smali
+          find /tmp/galaxy-decoded -type f -path '*/smali*/*.smali' -print0 | while IFS= read -r -d '' f; do
+            rel="${f#/tmp/galaxy-decoded/}"
+            mkdir -p "/tmp/source-audit/smali/$(dirname "$rel")"
+            cp "$f" "/tmp/source-audit/smali/$rel"
+          done
+          {
+            echo "APK: galaxy95.apk"
+            echo "Package/version: ru.mobstudio.andgalaxy 9.5.42"
+            echo
+            echo "=== Smali files mentioning appearance assets or editor concepts ==="
+            grep -RIlE 'hb/|default_body|appearance|gender|hair|body|face|skin|personage|avatar' /tmp/source-audit/smali | sed 's#^/tmp/source-audit/##' | sort
+            echo
+            echo "=== Exact resource references ==="
+            grep -RInE 'hb/|default_body|login_new_character|login_recovery|ac_galaxy_register|GalaxyWebView' /tmp/source-audit/smali | head -n 12000
+          } > /tmp/source-audit/INDEX.txt
+      - name: Upload decoded source audit
+        uses: actions/upload-artifact@v4
+        with:
+          name: galaxy-9.5.42-decoded-source
+          path: /tmp/source-audit/
+          retention-days: 7
