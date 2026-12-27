@@ -1,4 +1,5 @@
 import { existsSync } from "node:fs";
+import { createHash } from "node:crypto";
 import { mkdir, readFile, writeFile } from "node:fs/promises";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
@@ -14,6 +15,43 @@ const allowedMissing = new Set(
 const problems = [];
 const checked = new Set();
 const expectedMissing = [];
+
+const apkInventoryPath = path.join(publicDir, "web", "original-source", "apk-inventory.json");
+const apkInventory = JSON.parse(await readFile(apkInventoryPath, "utf8"));
+const apkInventoryProblems = [];
+const inventoryPaths = new Set();
+for (const item of apkInventory.files) {
+  if (inventoryPaths.has(item.path)) {
+    apkInventoryProblems.push({ path: item.path, reason: "Duplicate inventory path." });
+    continue;
+  }
+  inventoryPaths.add(item.path);
+  const file = path.join(publicDir, "web", item.path);
+  if (!existsSync(file)) {
+    apkInventoryProblems.push({ path: item.path, reason: "Extracted APK file is missing." });
+    continue;
+  }
+  const bytes = await readFile(file);
+  const sha256 = createHash("sha256").update(bytes).digest("hex");
+  if (bytes.length !== item.bytes || sha256 !== item.sha256) {
+    apkInventoryProblems.push({
+      path: item.path,
+      expectedBytes: item.bytes,
+      actualBytes: bytes.length,
+      expectedSha256: item.sha256,
+      actualSha256: sha256,
+      reason: "Extracted APK file does not match its recorded size and SHA-256."
+    });
+  }
+}
+if (apkInventory.extractedFileCount !== apkInventory.files.length) {
+  apkInventoryProblems.push({
+    reason: "Inventory file count does not match extractedFileCount.",
+    extractedFileCount: apkInventory.extractedFileCount,
+    listedFiles: apkInventory.files.length
+  });
+}
+problems.push(...apkInventoryProblems.map((item) => ({ source: "apk-inventory.json", ...item })));
 
 function localFileForUrl(raw, baseUrl) {
   const url = new URL(raw, baseUrl);
@@ -79,6 +117,8 @@ const report = {
   generatedAt: new Date().toISOString(),
   officialManifestEntries: manifest.length,
   officialAssetsSaved: manifest.filter((item) => item.savedAs).length,
+  apkInventoryFiles: apkInventory.files.length,
+  apkInventoryIntegrityProblems: apkInventoryProblems.length,
   localReferencesChecked: checked.size,
   expectedOfficial404s: [...new Map(expectedMissing.map((item) => [item.url, item])).values()],
   problems
