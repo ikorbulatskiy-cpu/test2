@@ -23,7 +23,7 @@ async function listFiles(directory, prefix = "") {
 }
 
 try {
-  execFileSync("apktool", ["d", "-f", "-s", "-o", decoded, apk], { stdio: "inherit" });
+  execFileSync("apktool", ["d", "-f", "-o", decoded, apk], { stdio: "inherit" });
   await mkdir(output, { recursive: true });
 
   const loginResources = [
