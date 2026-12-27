@@ -215,3 +215,14 @@ A deeper static pass over the captured official JavaScript resolved the movement
 The original client method `moveUser` sends `REMOVE <integer>`, where the integer is `parseInt(coordX / 2)`. This establishes the browser client's movement request form and coordinate scaling; it does not establish server-side collision, permission or pathfinding rules.
 
 These are client-side transformations directly visible in the captured JavaScript bundle. They provide a concrete specification for reproducing the visible motion, while server authority and the full semantics of other commands remain separate questions.
+
+## Verified implementation modules
+
+The repository now contains source-backed, separately tested client-data modules:
+
+- `src/galaxy-movement.js` decodes the captured `obj_move`, `obj_speed_set` and `obj_pos_set` packets and reproduces the original browser client's parabolic/linear offset interpolation.
+- `src/galaxy-visual-protocol.js` decodes the captured `num860` rating/aura records, including static image layers, animated frame records, timing arrays and sequence arrays; it also decodes the `user_view_set` visibility mask, `num900` planet metadata and `num863` user emotions.
+- `test/galaxy-movement.test.js` and `test/galaxy-visual-protocol.test.js` exercise these source-backed decoders and interpolation rules.
+- `npm test` runs the tests, and the GitHub Pages workflow runs them before extracting and publishing assets.
+
+These modules are protocol/data foundations. They are not yet wired into the visible room renderer or a live multiplayer server. That integration remains a separate implementation and verification stage.
