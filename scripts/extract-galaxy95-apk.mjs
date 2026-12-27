@@ -43,11 +43,10 @@ try {
   const decoded = path.join(tempRoot, "decoded");
   execFileSync("apktool", ["d", "-f", "-o", decoded, apkPath], { stdio: "inherit" });
 
-  const manifestPath = path.join(decoded, "AndroidManifest.xml");
-  const manifest = await readFile(manifestPath, "utf8");
-  if (!manifest.includes('package="ru.mobstudio.andgalaxy"') || !/android:versionName="9\.5\.42"/.test(manifest)) {
-    console.error("Decoded manifest header:", manifest.split("\n").slice(0, 8).join("\n"));
-    throw new Error("galaxy95.apk manifest identity mismatch; inspect the decoded header above before changing expected package/version.");
+  const packageInfo = execFileSync("aapt", ["dump", "badging", apkPath], { encoding: "utf8" });
+  const packageLine = packageInfo.split("\n").find((line) => line.startsWith("package:")) || "";
+  if (!packageLine.includes("name='ru.mobstudio.andgalaxy'") || !packageLine.includes("versionName='9.5.42'")) {
+    throw new Error(`galaxy95.apk package/version mismatch: ${packageLine || "package metadata missing"}`);
   }
 
   const assetsSource = path.join(decoded, "assets");
