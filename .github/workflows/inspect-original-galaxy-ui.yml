@@ -1,0 +1,41 @@
+name: Inspect original Galaxy UI resources
+
+on:
+  push:
+    branches:
+      - feature/restore-the-galaxy-login-and-character
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  inspect:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Install APK decoder
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y apktool unzip
+      - name: Set up Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Extract supplied APK visual resources and Android layouts
+        run: npm run assets:extract
+      - name: Upload source evidence (no deployment)
+        uses: actions/upload-artifact@v4
+        with:
+          name: galaxy-original-ui-source-evidence
+          path: |
+            public/web/original-source/res/layout/
+            public/web/original-source/res/values/
+            public/web/original-resources/
+            public/web/original-source/apk-assets/
+            public/web/original-source/apk-inventory.json
+            public/web/original-source/apk-resource-catalog.json
+            public/web/original-source/apk-behavior-map.json
+          if-no-files-found: error
+          retention-days: 7
