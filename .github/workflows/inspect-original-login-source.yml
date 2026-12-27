@@ -1,6 +1,8 @@
 name: Inspect original Galaxy login and appearance source
 
 on:
+  push:
+    branches: [audit/galaxy-login-source-trace]
   workflow_dispatch:
 
 permissions:
