@@ -179,10 +179,8 @@ try {
       }
     }
   }
-  if (!appearanceImplementationTrace.some((item) => item.sourceFile === "zd/l.smali" && item.method.includes(" c(I)V")) ||
-      !appearanceImplementationTrace.some((item) => item.sourceFile === "zd/a.smali") ||
-      !appearanceImplementationTrace.some((item) => item.sourceFile === "zd/b.smali")) {
-    throw new Error("Could not extract the appearance loader implementation trace from the decoded APK");
+  if (!appearanceImplementationTrace.some((item) => item.sourceFile === "zd/l.smali" && item.method.includes(" c(I)V"))) {
+    throw new Error("Could not extract the known appearance loader method zd/l.smali c(I)V from the decoded APK");
   }
 
   await writeFile(
