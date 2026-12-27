@@ -1,5 +1,5 @@
 import { createHash } from "node:crypto";
-import { mkdir, readFile, readdir, copyFile, writeFile } from "node:fs/promises";
+import { mkdir, readFile, readdir, writeFile } from "node:fs/promises";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 
@@ -9,8 +9,7 @@ const publicationPath = path.join(publicDir, "web", "official-source", "publicat
 const publication = JSON.parse(await readFile(publicationPath, "utf8"));
 const publishedRelative = publication.javascript.replace(/^\/+/, "");
 const publishedPath = path.join(publicDir, publishedRelative);
-const originalDir = path.join(publicDir, "web", "original-source", "official-web");
-const originalPath = path.join(originalDir, path.basename(publishedPath));
+const originalPath = path.join(publicDir, "web", "original-source", "official-web", path.basename(publishedPath));
 
 const sha256 = (value) => createHash("sha256").update(value).digest("hex");
 
@@ -23,12 +22,11 @@ async function countFiles(directory) {
   return count;
 }
 
-await mkdir(originalDir, { recursive: true });
-const originalBytes = await readFile(publishedPath);
-await copyFile(publishedPath, originalPath);
-
-let source = originalBytes.toString("utf8");
+const originalBytes = await readFile(originalPath);
+const preLocalRewriteBytes = await readFile(publishedPath);
+let source = preLocalRewriteBytes.toString("utf8");
 const originalSha256 = sha256(originalBytes);
+const preLocalRewriteSha256 = sha256(preLocalRewriteBytes);
 const rewrites = [
   {
     id: "server_pics_png_template",
@@ -68,11 +66,12 @@ const report = {
   sourceBundle: publication.javascript,
   preservedOriginalBundle: path.relative(publicDir, originalPath).split(path.sep).join("/"),
   originalSha256,
+  preLocalRewriteSha256,
   publishedSha256,
   localAssetBase: "./web/original-source/apk-assets/",
   rewrites,
   assetDirectories,
-  note: "The original bundle is preserved byte-for-byte. The published bundle changes only the two server_pics URL templates so avatar, aura and rating images use the extracted APK files locally."
+  note: "The raw official JavaScript response is preserved byte-for-byte. The published bundle also has the capture pipeline path normalization and changes only the two server_pics URL templates so avatar, aura and rating images use the extracted APK files locally."
 };
 await writeFile(
   path.join(publicDir, "web", "original-source", "client-asset-rewrites.json"),
