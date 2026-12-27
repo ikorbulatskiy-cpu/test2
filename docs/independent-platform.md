@@ -1,27 +1,27 @@
 # Independent platform foundation
 
-This document describes the first-party backend. It is separate from the captured official web client and makes no requests to Mobstudio.
+This document describes the first-party backend and its separate login page. It makes no requests to Mobstudio.
 
-## Implemented in this branch
+## Implemented
 
-- `GET /api/v1/status`: reports the independent API status.
-- `POST /api/v1/accounts`: creates an account using a unique username and password.
-- `POST /api/v1/sessions`: verifies credentials and creates an opaque 30-day session.
-- `DELETE /api/v1/sessions/current`: revokes the current session.
-- `GET /api/v1/account`: returns the signed-in account.
-- `GET /api/v1/characters`: lists characters owned by the signed-in account.
-- `POST /api/v1/characters`: creates another character for the signed-in account.
+- `GET /api/v1/status`: independent API status.
+- `POST /api/v1/accounts`: account registration using a unique username and password.
+- `POST /api/v1/sessions`: account login.
+- `POST /api/v1/sessions/recovery`: sign in using a character recovery code.
+- `DELETE /api/v1/sessions/current`: revoke the current session.
+- `GET /api/v1/account`: return the signed-in account.
+- `GET /api/v1/characters`: list characters owned by the signed-in account.
+- `POST /api/v1/characters`: create a character and issue its recovery code once.
 
-Passwords are stored as salted scrypt hashes. Session tokens are random, stored only as SHA-256 hashes, and sent in HttpOnly, SameSite=Lax cookies. Production mode also marks cookies Secure. SQL uses parameterized queries.
+Passwords are stored as salted scrypt hashes. Session and recovery codes are stored as SHA-256 hashes. Session cookies are HttpOnly and SameSite=Lax; production mode also marks them Secure.
 
-## Account rules currently implemented
+## Source-backed login screen
 
-- Username: 3-24 Latin letters, digits or underscores; stored lowercase.
-- Password: 8-128 characters.
-- Character: first name, last name and gender are required; appearance and starting clothing are JSON objects.
-- One account can own multiple characters.
+The independent page is available at `/independent/`. Its entry screen and recovery sheet follow the verified Android layout `ac_galaxy_login.xml`: empty-state message, create-character action, existing-account action, character-list heading, add-character action, recovery-code input limited to 10 characters, Continue and Forgot recovery code labels.
 
-These are the current independent platform rules, not claims about the private Mobstudio backend.
+The original Android registration activity contains only a WebView container. The actual registration form and its fields are not present in the supplied APK. The page therefore does not fabricate a registration form. The create-character action explains this limitation until source material for that form is available.
+
+The original APK states a 10-character recovery-code limit. The independent platform currently issues 10-character uppercase alphanumeric codes; this alphabet is an explicit first-party implementation choice, not a claim about the original server.
 
 ## Database setup
 
@@ -34,15 +34,11 @@ npm test
 npm start
 ```
 
-The migration runner creates a `schema_migrations` table and applies numbered SQL migrations once. It does not modify any other database schema.
+The migration runner creates a `schema_migrations` table and applies numbered SQL migrations once. Migration 001 creates account/character tables; migration 002 adds a hashed recovery-code column. Both are additive.
 
-## API limitations
+## Limitations
 
-- Account routes return HTTP 503 until `DATABASE_URL` is configured and the database is reachable.
-- There is no account-recovery flow, email/phone verification, character deletion, character selection state, or web registration interface yet.
-- Rate limiting, abuse monitoring, moderation and operational backup policy are not implemented yet.
-- The API foundation does not implement planets, room membership, presence or chat.
-
-## Source and behavior limits
-
-Public Galaxy materials establish user-facing concepts, but they do not disclose the original server implementation or its complete rules. The independent platform uses its own explicit data model. It does not impersonate Mobstudio services or reuse private server protocols.
+- Account routes return HTTP 503 until PostgreSQL is configured and reachable.
+- Registration UI is not implemented because the actual form is not present in the APK.
+- Recovery-code recovery, rate limiting, moderation, planets, rooms, presence and chat are not implemented yet.
+- The API does not contact or impersonate Mobstudio services.
