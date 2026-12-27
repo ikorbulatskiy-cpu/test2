@@ -108,6 +108,53 @@ try {
       if (line.startsWith(".end method")) currentMethod = null;
     }
   }
+  const orderedKeys = appearanceReferences
+    .filter((reference) => reference.sourceFile === "he/d.smali" && reference.method?.includes("<clinit>") && reference.sourceLine.includes("const-string"))
+    .map((reference) => ({
+      assetKey: reference.sourceLine.match(/"([^"]+)"/)?.[1],
+      sourceLine: reference.line,
+      sourceMethod: reference.method
+    }))
+    .filter((reference) => reference.assetKey);
+  if (orderedKeys.length !== 141) {
+    throw new Error("Expected 141 ordered appearance resource keys in he/d.smali, found " + orderedKeys.length);
+  }
+  const orderedAppearanceAssets = orderedKeys.map((reference, index) => {
+    const prefix = reference.assetKey.slice("hb/".length);
+    const candidates = appearanceManifest.filter((item) => path.posix.basename(item.sourceEntry).startsWith(prefix));
+    if (candidates.length !== 1) {
+      throw new Error("Expected one APK asset for " + reference.assetKey + ", found " + candidates.length);
+    }
+    return {
+      order: index + 1,
+      assetKey: reference.assetKey,
+      sourceEntry: candidates[0].sourceEntry,
+      output: candidates[0].output,
+      width: candidates[0].width,
+      height: candidates[0].height,
+      bytes: candidates[0].bytes,
+      sha256: candidates[0].sha256,
+      sourceFile: "he/d.smali",
+      sourceLine: reference.sourceLine,
+      sourceMethod: reference.sourceMethod
+    };
+  });
+  const defaultBodyMatches = appearanceManifest.filter((item) => path.posix.basename(item.sourceEntry) === "default_body.png");
+  const defaultBodyReferences = appearanceReferences.filter((reference) =>
+    reference.sourceFile === "qd/l0.smali" && reference.sourceLine.includes("hb/default_body.png")
+  );
+  if (defaultBodyMatches.length !== 1 || defaultBodyReferences.length !== 1) {
+    throw new Error("Could not uniquely verify the separate default_body.png resource reference");
+  }
+  const defaultBodyAsset = {
+    ...defaultBodyMatches[0],
+    assetKey: "hb/default_body.png",
+    sourceFile: defaultBodyReferences[0].sourceFile,
+    sourceLine: defaultBodyReferences[0].line,
+    sourceMethod: defaultBodyReferences[0].method
+  };
+  const loaderReferences = appearanceReferences.filter((reference) => reference.sourceFile === "zd/l.smali");
+
   await writeFile(
     path.join(output, "appearance-code-references.json"),
     JSON.stringify({
@@ -116,6 +163,13 @@ try {
       version: "9.5.42",
       scannedSmaliFiles: smaliFiles.length,
       matchingReferences: appearanceReferences.length,
+      orderedAppearanceResourceTable: {
+        sourceFile: "he/d.smali",
+        sourceMethod: "<clinit>",
+        entries: orderedAppearanceAssets
+      },
+      defaultBodyAsset,
+      assetLoaderReferences: loaderReferences,
       references: appearanceReferences,
       note: "Static literal-reference scan only. Absence of a literal reference does not prove that the asset is unused; dynamic names and server-provided mappings may not appear as strings."
     }, null, 2)
@@ -124,17 +178,28 @@ try {
   const escapeHtml = (value) => value.replace(/[&<>"']/g, (character) => ({
     "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
   })[character]);
-  const cards = appearanceManifest.map((item) => {
+  const galleryAssets = [...orderedAppearanceAssets, { ...defaultBodyAsset, order: null }];
+  const cards = galleryAssets.map((item) => {
     const relative = item.output.slice("independent/assets/appearance/".length);
     const label = relative.split("/").pop();
-    return '<figure><img loading="lazy" src="./' + relative.split("/").map(encodeURIComponent).join("/") + '" alt="' + escapeHtml(label) + '"><figcaption>' + escapeHtml("assets/hb/" + relative) + '<br>' + item.width + ' × ' + item.height + ' px<br>' + item.bytes + ' bytes<br>' + item.sha256 + '</figcaption></figure>';
+    const orderLabel = item.order ? "Original resource table #" + item.order : "Separate default body";
+    return '<figure><img loading="lazy" src="./' + relative.split("/").map(encodeURIComponent).join("/") + '" alt="' + escapeHtml(label) + '"><figcaption>' + escapeHtml(orderLabel) + '<br>' + escapeHtml(item.assetKey || ("assets/hb/" + relative)) + '<br>' + item.width + ' × ' + item.height + ' px<br>' + item.bytes + ' bytes<br>' + item.sha256 + '</figcaption></figure>';
   }).join("\n");
   const gallery = '<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Galaxy 9.5.42 appearance asset audit</title><style>body{font:14px system-ui;margin:20px;background:#f4f4f4}h1{font-size:20px}main{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:12px}figure{margin:0;padding:10px;background:white;border:1px solid #ddd;overflow-wrap:anywhere}img{display:block;width:100%;height:160px;object-fit:contain;background:#eee}figcaption{font-size:11px;margin-top:8px}</style><h1>Galaxy 9.5.42 assets/hb: ' + appearanceManifest.length + ' files</h1><p>Source file names and SHA-256 values are preserved. No semantic labels or selector order are inferred.</p><main>' + cards + '</main></html>';
   await writeFile(path.join(appearanceOutput, "index.html"), gallery);
 
   await writeFile(
     path.join(output, "source-manifest.json"),
-    JSON.stringify({ login: loginManifest, appearance: appearanceManifest }, null, 2)
+    JSON.stringify({
+      login: loginManifest,
+      appearance: appearanceManifest,
+      appearanceOrder: {
+        sourceFile: "he/d.smali",
+        sourceMethod: "<clinit>",
+        entries: orderedAppearanceAssets,
+        defaultBody: defaultBodyAsset
+      }
+    }, null, 2)
   );
   console.log("Extracted and verified Galaxy 9.5.42 resources:", {
     loginImages: loginManifest.length,
