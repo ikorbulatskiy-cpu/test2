@@ -13,13 +13,15 @@ export function createAuthStore(pool) {
     }
 
     const recoveryCode = createRecoveryCode();
+    const normalizedCode = recoveryCode.replaceAll("-", "").toUpperCase();
     const recoveryHash = await hashRecoveryCode(recoveryCode);
+    const recoveryLookup = sha256(normalizedCode);
     const client = await pool.connect();
     try {
       await client.query("BEGIN");
       const accountResult = await client.query(
-        "INSERT INTO world_accounts (nickname, recovery_hash) VALUES ($1, $2) RETURNING id, nickname",
-        [nickname, recoveryHash]
+        "INSERT INTO world_accounts (nickname, recovery_hash, recovery_lookup) VALUES ($1, $2, $3) RETURNING id, nickname",
+        [nickname, recoveryHash, recoveryLookup]
       );
       const account = accountResult.rows[0];
       await client.query(
@@ -42,19 +44,16 @@ export function createAuthStore(pool) {
   }
 
   async function createSession(rawCode) {
-    if (typeof rawCode !== "string" || rawCode.replaceAll("-", "").length !== 20) return null;
-    const candidate = rawCode.trim().toUpperCase();
+    if (typeof rawCode !== "string") return null;
+    const candidate = rawCode.trim().replaceAll("-", "").toUpperCase();
+    if (!/^[23456789ABCDEFGHJKLMNPQRSTUVWXYZ]{20}$/.test(candidate)) return null;
+
     const { rows } = await pool.query(
-      "SELECT id, nickname, recovery_hash FROM world_accounts WHERE recovery_hash IS NOT NULL"
+      "SELECT id, nickname, recovery_hash FROM world_accounts WHERE recovery_lookup = $1",
+      [sha256(candidate)]
     );
-    let account = null;
-    for (const row of rows) {
-      if (await verifyRecoveryCode(candidate, row.recovery_hash)) {
-        account = row;
-        break;
-      }
-    }
-    if (!account) return null;
+    const account = rows[0];
+    if (!account || !(await verifyRecoveryCode(candidate, account.recovery_hash))) return null;
 
     const token = createSessionToken();
     const expiresAt = new Date(Date.now() + SESSION_DAYS * 24 * 60 * 60 * 1000);
