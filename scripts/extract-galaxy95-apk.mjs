@@ -6,6 +6,8 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
+const EXPECTED_APK_SHA256 = "6912f35999e96c910f63d082d18c458c064c04e9";
+const EXPECTED_APK_BYTES = 8680223;
 const apkPath = path.join(root, "galaxy95.apk");
 const outputRoot = path.join(root, "public", "web", "original-source", "galaxy95");
 const tempRoot = await mkdtemp(path.join(os.tmpdir(), "galaxy95-decode-"));
@@ -32,6 +34,12 @@ async function inventory(directory, prefix = "") {
 }
 
 try {
+  const apkBytes = await readFile(apkPath);
+  const apkSha256 = createHash("sha256").update(apkBytes).digest("hex");
+  if (apkBytes.length !== EXPECTED_APK_BYTES || apkSha256 !== EXPECTED_APK_SHA256) {
+    throw new Error(`Unexpected galaxy95.apk file: ${apkBytes.length} bytes, SHA-256 ${apkSha256}`);
+  }
+
   const decoded = path.join(tempRoot, "decoded");
   execFileSync("apktool", ["d", "-f", "-o", decoded, apkPath], { stdio: "inherit" });
 
@@ -83,6 +91,8 @@ try {
     source: "galaxy95.apk",
     package: "ru.mobstudio.andgalaxy",
     versionName: "9.5.42",
+    apkBytes: apkBytes.length,
+    apkSha256,
     decodedSmaliFileCount: smaliFiles.length,
     firstPartyClassesWithRelevantMethods: classes,
     extractedFileCount: files.length,
