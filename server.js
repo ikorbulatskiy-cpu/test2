@@ -31,6 +31,9 @@ app.use((error, _req, res, _next) => {
   console.error("Request failed:", error.message);
   res.status(500).json({ error: "internal_server_error" });
 });
+app.get("/", (_req, res) => {
+  res.sendFile(path.join(root, "public", "independent", "index.html"));
+});
 app.use(express.static(path.join(root, "public"), {
   extensions: ["html"],
   index: "index.html"
