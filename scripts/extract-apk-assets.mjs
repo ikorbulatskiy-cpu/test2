@@ -6,6 +6,7 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
+const publicDirForCatalog = () => path.join(root, "public");
 const archive = path.join(root, "Galaxy 2.zip");
 const originalSource = path.join(root, "public", "web", "original-source");
 const apkAssetsOutput = path.join(originalSource, "apk-assets");
@@ -98,7 +99,7 @@ try {
   await rm(originalResources, { recursive: true, force: true });
   await mkdir(originalResources, { recursive: true });
   for (const directory of await readdir(path.join(decoded, "res"), { withFileTypes: true })) {
-    if (!directory.isDirectory() || !/^(drawable|mipmap)/.test(directory.name)) continue;
+    if (!directory.isDirectory() || /^(layout|values(?:-[\w-]+)?)$/.test(directory.name)) continue;
     await cp(path.join(decoded, "res", directory.name), path.join(originalResources, directory.name), { recursive: true });
   }
 
@@ -122,6 +123,55 @@ try {
     extractedFileCount: inventory.length,
     files: inventory
   }, null, 2));
+
+  const imageExtensions = new Set([".png", ".webp", ".gif", ".jpg", ".jpeg", ".svg"]);
+  const byFirstDirectory = (items, prefix) => {
+    const counts = {};
+    for (const item of items) {
+      const relative = item.path.slice(prefix.length);
+      const group = relative.includes("/") ? relative.split("/")[0] : "[root]";
+      counts[group] = (counts[group] || 0) + 1;
+    }
+    return Object.fromEntries(Object.entries(counts).sort(([a], [b]) => a.localeCompare(b)));
+  };
+  const apkAssetFiles = inventory.filter((item) => item.path.startsWith("original-source/apk-assets/"));
+  const androidResourceFiles = inventory.filter((item) =>
+    item.path.startsWith("original-source/res/") || item.path.startsWith("original-resources/")
+  );
+  const visualFiles = inventory.filter((item) => imageExtensions.has(path.extname(item.path).toLowerCase()));
+  const animationResourceFiles = androidResourceFiles.filter((item) =>
+    /(?:^|\/)(?:anim|animator)(?:-[^/]+)?\//.test(item.path)
+  );
+  const drawableXmlFiles = androidResourceFiles.filter((item) =>
+    /\.xml$/i.test(item.path) && /(?:^|\/)(?:drawable|drawable-[^/]+)\//.test(item.path)
+  );
+  const animatedDrawableFiles = [];
+  for (const item of drawableXmlFiles) {
+    const file = path.join(publicDirForCatalog(), "web", item.path);
+    const xml = await readFile(file, "utf8");
+    if (/<(?:animated-vector|animation-list|animated-selector|objectAnimator|set|translate|rotate|scale|alpha)\b/i.test(xml)) {
+      animatedDrawableFiles.push(item.path);
+    }
+  }
+  const catalog = {
+    sourceArchive: "Galaxy 2.zip",
+    apkEntry,
+    totalIndexedFiles: inventory.length,
+    apkAssetFiles: apkAssetFiles.length,
+    androidResourceFiles: androidResourceFiles.length,
+    visualAssetCount: visualFiles.length,
+    apkAssetDirectories: byFirstDirectory(apkAssetFiles, "original-source/apk-assets/"),
+    androidResourceDirectories: {
+      decodedLayoutAndValues: byFirstDirectory(inventory.filter((item) => item.path.startsWith("original-source/res/")), "original-source/res/"),
+      otherResourceTypes: byFirstDirectory(inventory.filter((item) => item.path.startsWith("original-resources/")), "original-resources/")
+    },
+    visualAssets: visualFiles,
+    animationResourceFiles: animationResourceFiles.map((item) => item.path),
+    animatedDrawableXmlCandidates: animatedDrawableFiles,
+    animatedImageCandidates: visualFiles.filter((item) => [".gif", ".webp"].includes(path.extname(item.path).toLowerCase())).map((item) => item.path),
+    note: "A file extension or drawable XML reference is only a source candidate. Runtime animation timing, frame selection and character movement are not inferred by this catalog."
+  };
+  await writeFile(path.join(originalSource, "apk-resource-catalog.json"), JSON.stringify(catalog, null, 2));
   console.log("Extracted original APK assets and decoded Android layouts for source verification.");
   console.log("SHA-256 inventory written. Files indexed:", inventory.length);
 } finally {
