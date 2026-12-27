@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#17202b">
+  <title>Galaxy · Персонажи</title>
+  <link rel="stylesheet" href="./style.css">
+  <script type="module" src="./app.js"></script>
+</head>
+<body>
+  <main class="login" id="app">
+    <section class="empty-state" id="empty-state">
+      <div class="empty-placeholder">
+        <p class="empty-title">Создайте нового персонажа или введите код восстановления</p>
+      </div>
+      <div class="actions">
+        <button class="primary" id="create-character" type="button">Создать персонажа</button>
+        <button class="secondary" id="open-recovery" type="button">У меня есть аккаунт</button>
+      </div>
+    </section>
+
+    <section class="characters-state" id="characters-state" hidden>
+      <h1>Мои персонажи</h1>
+      <div class="character-list" id="character-list"></div>
+      <div class="actions">
+        <button class="primary" id="add-character" type="button">Добавить персонажа</button>
+      </div>
+    </section>
+
+    <div class="overlay" id="recovery-overlay" hidden>
+      <section class="bottom-sheet" role="dialog" aria-modal="true" aria-labelledby="recovery-title">
+        <button class="close" id="close-recovery" type="button" aria-label="Закрыть">×</button>
+        <h2 id="recovery-title">Добавить персонажа</h2>
+        <form id="recovery-form">
+          <label class="visually-hidden" for="recovery-code">Код восстановления</label>
+          <input id="recovery-code" name="recovery_code" type="password" maxlength="10"
+            minlength="10" autocomplete="one-time-code" placeholder="Код восстановления"
+            autocapitalize="characters" spellcheck="false" required>
+          <button class="primary continue" type="submit">Продолжить</button>
+        </form>
+        <button class="secondary forgot" id="forgot-code" type="button">Забыл код восстановления</button>
+        <p class="message" id="recovery-message" role="status" aria-live="polite"></p>
+      </section>
+    </div>
+
+    <div class="notice-overlay" id="registration-notice" hidden>
+      <section class="notice" role="dialog" aria-modal="true" aria-labelledby="notice-title">
+        <h2 id="notice-title">Создание персонажа</h2>
+        <p>В APK экран регистрации представлен встроенным WebView. Сама форма и её поля в предоставленных исходных материалах отсутствуют. Она не заменена выдуманной формой.</p>
+        <button class="primary" id="close-notice" type="button">Закрыть</button>
+      </section>
+    </div>
+  </main>
+</body>
+</html>
