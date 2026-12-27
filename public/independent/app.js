@@ -83,9 +83,11 @@ recoveryForm.addEventListener("submit", async (event) => {
     const data = await api("/characters", { method: "GET", headers: {} });
     showCharacters(data.characters || []);
   } catch (error) {
-    recoveryMessage.textContent = error.message === "invalid_recovery_code"
-      ? "Код восстановления не найден."
-      : "Не удалось выполнить вход. Проверьте соединение.";
+    if (error.message === "invalid_recovery_code_format") {
+      recoveryMessage.textContent = "Код восстановления содержит 10 символов";
+    } else {
+      recoveryMessage.textContent = "";
+    }
   } finally {
     submit.disabled = false;
   }
