@@ -37,7 +37,7 @@ for (const resource of resources) {
   });
 }
 
-const archiveEntries = execFileSync("unzip", ["-Z1", apk], { encoding: "utf8" }).split(/\\r?\\n/).filter(Boolean);
+const archiveEntries = execFileSync("unzip", ["-Z1", apk], { encoding: "utf8" }).split(/\r?\n/).filter(Boolean);
 const appearanceEntries = archiveEntries
   .filter((entry) => entry.startsWith("assets/hb/") && !entry.endsWith("/"))
   .sort((a, b) => a.localeCompare(b));
