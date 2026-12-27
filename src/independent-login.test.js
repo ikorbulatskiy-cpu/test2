@@ -33,8 +33,8 @@ test("Galaxy 9.5.42 appearance resources are extracted with source provenance", 
   const manifest = JSON.parse(await readFile(new URL("source-manifest.json", assetsRoot), "utf8"));
   const references = JSON.parse(await readFile(new URL("appearance-code-references.json", assetsRoot), "utf8"));
   const gallery = await readFile(new URL("appearance/index.html", assetsRoot), "utf8");
-  assert.match(gallery, /Galaxy 9\\.5\\.42 assets\\/hb: 142 files/);
-  assert.doesNotMatch(gallery, /\\\\n<figure>/);
+  assert.match(gallery, /Galaxy 9\.5\.42 assets\/hb: 142 files/);
+  assert.doesNotMatch(gallery, /\\n<figure>/);
   assert.equal(manifest.login.length, 2);
   assert.equal(manifest.appearance.length, 142);
   assert.equal(manifest.appearanceOrder.entries.length, 141);
