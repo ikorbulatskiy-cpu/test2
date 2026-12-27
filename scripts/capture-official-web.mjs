@@ -80,13 +80,23 @@ async function fetchOfficialAsset(url) {
     finalUrl: response.url,
     status: response.status,
     contentType: response.headers.get("content-type"),
-    bytes: bytes.length,
+    bytes: 0,
     savedAs: null
   };
+  const finalUrl = new URL(response.url);
+  if (finalUrl.host !== allowedHost || !finalUrl.pathname.startsWith("/web/")) {
+    await response.body?.cancel();
+    record.status = "rejected-redirect";
+    console.warn("Official asset redirect rejected:", url, "=>", response.url);
+    return record;
+  }
   if (!response.ok) {
+    await response.body?.cancel();
     console.warn("Official asset was not saved:", response.status, url);
     return record;
   }
+  const bytes = Buffer.from(await response.arrayBuffer());
+  record.bytes = bytes.length;
   const destination = localPathFor(url);
   await mkdir(path.dirname(destination), { recursive: true });
   await writeFile(destination, bytes);
@@ -100,8 +110,13 @@ try {
     redirect: "follow",
     signal: AbortSignal.timeout(20000)
   });
-  const originalHtml = await response.text();
+  const finalPageUrl = new URL(response.url);
+  if (finalPageUrl.host !== allowedHost || !finalPageUrl.pathname.startsWith("/web/")) {
+    await response.body?.cancel();
+    throw new Error("Official page redirected outside the allowed /web/ origin: " + response.url);
+  }
   if (!response.ok) throw new Error("Official page returned HTTP " + response.status);
+  const originalHtml = await response.text();
 
   await writeFile(path.join(sourceDir, "index.html"), originalHtml);
   await writeFile(path.join(sourceDir, "capture.json"), JSON.stringify({
