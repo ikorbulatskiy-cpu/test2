@@ -26,4 +26,11 @@ jobs:
       - run: npm run assets:extract
       - name: Extract and verify the primary Galaxy 9.5.42 APK
         run: npm run assets:extract:95
+      - name: Preserve decoded APK evidence for review
+        uses: actions/upload-artifact@v4
+        with:
+          name: galaxy95-apk-analysis
+          path: public/web/original-source/galaxy95/
+          if-no-files-found: error
+          retention-days: 7
       - run: node scripts/inspect-apk-login-resources.mjs
