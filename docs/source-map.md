@@ -145,3 +145,9 @@ The official news page states:
 - On 24 September 2025, WatsUp posts changed to a seven-day retention period. The FAQ separately states that messages are stored for seven days; these statements refer to their respective product areas and should not be conflated.
 
 These release notes are evidence of product features and dated changes, not implementation specifications. They do not establish the web client's exact DOM, API payloads or server protocol.
+
+## Official browser session storage reference
+
+The official privacy policy states that the browser version uses cookies to store authorization data as part of the service's security policy: https://www.in-galaxy.com/privacy
+
+This confirms the existence and purpose of browser-side authorization cookies at a high level. The public policy does not specify cookie names, formats, expiration, refresh rules, CSRF protections or the server-side validation flow. Those details remain unknown and must not be guessed or replaced with a homemade session scheme.
