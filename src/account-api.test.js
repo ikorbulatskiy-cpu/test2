@@ -91,3 +91,58 @@ test("recovery-code login rejects invalid code lengths before database access", 
     assert.equal((await response.json()).error, "invalid_recovery_code_format");
   });
 });
+
+
+test("nickname registration creates a character, recovery code and session", async () => {
+  const statements = [];
+  const client = {
+    query: async (sql, values) => {
+      statements.push({ sql, values });
+      if (sql.includes("INSERT INTO accounts")) return { rows: [{ id: 41, username: "guest_internal" }] };
+      if (sql.includes("INSERT INTO characters")) {
+        return { rows: [{
+          id: 52, first_name: values[1], last_name: "", gender: "unspecified",
+          appearance: {}, starting_clothing: {}, money: 0, level: 1, experience: 0,
+          created_at: "2026-12-27T00:00:00.000Z"
+        }] };
+      }
+      return { rows: [], rowCount: 1 };
+    },
+    release: () => {}
+  };
+  const pool = { connect: async () => client };
+  const app = express();
+  app.use(express.json());
+  app.use("/api/v1", createAccountApi({ pool, secureCookies: false }));
+  await withServer(app, async (base) => {
+    const response = await fetch(base + "/api/v1/characters/register", {
+      method: "POST",
+      headers: { "content-type": "application/json" },
+      body: JSON.stringify({ nickname: "Тестовый герой" })
+    });
+    assert.equal(response.status, 201);
+    const body = await response.json();
+    assert.equal(body.character.first_name, "Тестовый герой");
+    assert.match(body.recovery_code, /^[A-Z0-9]{10}$/);
+    assert.match(response.headers.get("set-cookie"), /HttpOnly/);
+    assert.deepEqual(statements.map((item) => item.sql.trim().split(/\\s+/).slice(0, 2).join(" ")), [
+      "BEGIN", "INSERT INTO", "INSERT INTO", "INSERT INTO", "COMMIT"
+    ]);
+  });
+});
+
+test("nickname registration rejects names longer than 24 characters", async () => {
+  const pool = { connect: async () => { throw new Error("database should not be queried"); } };
+  const app = express();
+  app.use(express.json());
+  app.use("/api/v1", createAccountApi({ pool }));
+  await withServer(app, async (base) => {
+    const response = await fetch(base + "/api/v1/characters/register", {
+      method: "POST",
+      headers: { "content-type": "application/json" },
+      body: JSON.stringify({ nickname: "x".repeat(25) })
+    });
+    assert.equal(response.status, 400);
+    assert.equal((await response.json()).error, "invalid_nickname");
+  });
+});
