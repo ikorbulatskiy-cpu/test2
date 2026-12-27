@@ -37,6 +37,15 @@ test("Galaxy 9.5.42 appearance resources are extracted with source provenance", 
   assert.doesNotMatch(gallery, /\\\\n<figure>/);
   assert.equal(manifest.login.length, 2);
   assert.equal(manifest.appearance.length, 142);
+  assert.equal(manifest.appearanceOrder.entries.length, 141);
+  assert.equal(manifest.appearanceOrder.entries[0].assetKey, "hb/7_");
+  assert.equal(manifest.appearanceOrder.entries[84].assetKey, "hb/b52_");
+  assert.ok(manifest.appearanceOrder.entries.every((entry) =>
+    manifest.appearance.some((asset) => asset.sourceEntry === entry.sourceEntry && asset.sha256 === entry.sha256)
+  ));
+  assert.equal(manifest.appearanceOrder.defaultBody.assetKey, "hb/default_body.png");
+  assert.match(gallery, /Original resource table #141/);
+  assert.match(gallery, /Separate default body/);
   assert.ok(manifest.appearance.every((item) => item.sourceEntry.startsWith("assets/hb/") && /^[a-f0-9]{64}$/.test(item.sha256) && item.width > 0 && item.height > 0 && item.colorType === 6));
   assert.equal(references.version, "9.5.42");
   assert.ok(references.scannedSmaliFiles > 0);
