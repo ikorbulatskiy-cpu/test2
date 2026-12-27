@@ -28,7 +28,6 @@ button { cursor: pointer; }
 }
 .empty-state { min-height: 100vh; min-height: 100dvh; display: flex; flex-direction: column; }
 .empty-placeholder { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 24px 16px; }
-.empty-icon { width: 72px; height: 72px; margin-bottom: 40px; flex: 0 0 auto; }
 .empty-title {
   max-width: 260px;
   margin: 0;
@@ -37,6 +36,14 @@ button { cursor: pointer; }
   font-size: 16px;
   line-height: 1.4;
   font-weight: 600;
+}
+.empty-description {
+  max-width: 280px;
+  margin: 8px 0 0;
+  color: rgba(255,255,255,.72);
+  text-align: center;
+  font-size: 14px;
+  line-height: 1.4;
 }
 .actions {
   border-top: 1px solid var(--divider);
