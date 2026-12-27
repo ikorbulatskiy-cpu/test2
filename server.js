@@ -25,7 +25,7 @@ app.get("/health", (_req, res) => {
     databaseConfigured: Boolean(pool)
   });
 });
-app.use("/api/v1", createPlatformApi());
+app.use("/api/v1", createPlatformApi({ pool }));
 app.use("/api/v1", createAccountApi({ pool }));
 app.use((error, _req, res, _next) => {
   console.error("Request failed:", error.message);
