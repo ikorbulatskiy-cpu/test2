@@ -1,3 +1,4 @@
+import { createHash } from "node:crypto";
 import { mkdir, readFile, writeFile } from "node:fs/promises";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
@@ -105,6 +106,109 @@ async function fetchOfficialAsset(url) {
   return record;
 }
 
+async function captureExternalFonts(originalHtml) {
+  const links = [...originalHtml.matchAll(/href\\s*=\\s*["'](https:\\/\\/fonts\\.googleapis\\.com\\/[^"']+)["']/gi)]
+    .map((match) => match[1]);
+  const fontDir = path.join(publicDir, "web", "external-fonts");
+  const records = [];
+  const replacements = new Map();
+  await mkdir(path.join(fontDir, "fonts"), { recursive: true });
+
+  for (const stylesheetUrl of [...new Set(links)]) {
+    const parsedStylesheetUrl = new URL(stylesheetUrl);
+    if (parsedStylesheetUrl.protocol !== "https:" || parsedStylesheetUrl.host !== "fonts.googleapis.com" ||
+        !(parsedStylesheetUrl.pathname.startsWith("/css") || parsedStylesheetUrl.pathname.startsWith("/icon"))) {
+      throw new Error("Unexpected external font stylesheet URL: " + stylesheetUrl);
+    }
+
+    const fileName = parsedStylesheetUrl.pathname.startsWith("/icon") ? "material-icons.css" : "roboto.css";
+    const response = await fetch(stylesheetUrl, {
+      headers: {
+        "user-agent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 Chrome/131.0.0.0 Safari/537.36",
+        "accept": "text/css,*/*;q=0.1"
+      },
+      redirect: "follow",
+      signal: AbortSignal.timeout(20000)
+    });
+    const finalUrl = new URL(response.url);
+    if (!response.ok || finalUrl.protocol !== "https:" || finalUrl.host !== "fonts.googleapis.com" ||
+        !(finalUrl.pathname.startsWith("/css") || finalUrl.pathname.startsWith("/icon"))) {
+      await response.body?.cancel();
+      throw new Error("Google Fonts stylesheet fetch failed or redirected unexpectedly: " + response.status + " " + response.url);
+    }
+    const originalCss = await response.text();
+    const fontUrls = new Set();
+    for (const match of originalCss.matchAll(/url\\(\\s*(['"]?)([^)'"]+)\\1\\s*\\)/gi)) {
+      const raw = match[2].trim();
+      if (!raw || raw.startsWith("data:")) continue;
+      const fontUrl = new URL(raw, response.url);
+      if (fontUrl.protocol !== "https:" || fontUrl.host !== "fonts.gstatic.com" || !fontUrl.pathname.startsWith("/s/")) {
+        throw new Error("Unexpected URL inside Google Fonts stylesheet: " + fontUrl.href);
+      }
+      fontUrls.add(fontUrl.href);
+    }
+
+    const fontUrlMap = new Map();
+    for (const fontUrl of fontUrls) {
+      const fontResponse = await fetch(fontUrl, {
+        headers: { "user-agent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 Chrome/131.0.0.0 Safari/537.36" },
+        redirect: "follow",
+        signal: AbortSignal.timeout(20000)
+      });
+      const finalFontUrl = new URL(fontResponse.url);
+      if (!fontResponse.ok || finalFontUrl.protocol !== "https:" || finalFontUrl.host !== "fonts.gstatic.com" ||
+          !finalFontUrl.pathname.startsWith("/s/")) {
+        await fontResponse.body?.cancel();
+        throw new Error("Google font file fetch failed or redirected unexpectedly: " + fontResponse.status + " " + fontResponse.url);
+      }
+      const bytes = Buffer.from(await fontResponse.arrayBuffer());
+      const sha256 = createHash("sha256").update(bytes).digest("hex");
+      const extension = path.extname(finalFontUrl.pathname) || ".bin";
+      const savedAs = path.posix.join("web", "external-fonts", "fonts", sha256 + extension);
+      const destination = path.join(publicDir, savedAs);
+      await mkdir(path.dirname(destination), { recursive: true });
+      await writeFile(destination, bytes);
+      const localUrl = "./fonts/" + sha256 + extension;
+      fontUrlMap.set(fontUrl, localUrl);
+      fontUrlMap.set(finalFontUrl.href, localUrl);
+      records.push({
+        url: fontUrl,
+        finalUrl: finalFontUrl.href,
+        status: fontResponse.status,
+        contentType: fontResponse.headers.get("content-type"),
+        bytes: bytes.length,
+        sha256,
+        savedAs
+      });
+    }
+
+    const localCss = originalCss.replace(/url\\(\\s*(['"]?)([^)'"]+)\\1\\s*\\)/gi, (whole, quote, raw) => {
+      if (raw.trim().startsWith("data:")) return whole;
+      const resolved = new URL(raw.trim(), response.url).href;
+      const localUrl = fontUrlMap.get(resolved);
+      if (!localUrl) throw new Error("Google Fonts CSS contains an uncaptured font URL: " + resolved);
+      return 'url("' + localUrl + '")';
+    });
+    const cssBytes = Buffer.from(localCss, "utf8");
+    const cssPath = path.join(fontDir, fileName);
+    await writeFile(cssPath, cssBytes);
+    records.push({
+      url: stylesheetUrl,
+      finalUrl: response.url,
+      status: response.status,
+      contentType: response.headers.get("content-type"),
+      bytes: cssBytes.length,
+      sha256: createHash("sha256").update(cssBytes).digest("hex"),
+      savedAs: path.relative(publicDir, cssPath).split(path.sep).join("/")
+    });
+    replacements.set(stylesheetUrl, "./web/external-fonts/" + fileName);
+  }
+
+  let html = originalHtml;
+  for (const [sourceUrl, localUrl] of replacements) html = html.replaceAll(sourceUrl, localUrl);
+  return { html, records };
+}
+
 try {
   const response = await fetch(pageUrl, {
     headers: { "user-agent": userAgent, "accept": "text/html,application/xhtml+xml" },
@@ -128,6 +232,9 @@ try {
     capturedAt: new Date().toISOString()
   }, null, 2));
   console.log("Official page capture:", response.status, response.url, "bytes:", Buffer.byteLength(originalHtml));
+
+  const externalFonts = await captureExternalFonts(originalHtml);
+  await writeFile(path.join(sourceDir, "external-fonts.json"), JSON.stringify(externalFonts.records, null, 2));
 
   const discovered = new Set();
   for (const match of originalHtml.matchAll(/(?:src|href)\s*=\s*["']([^"'#]+)["']/gi)) {
@@ -171,7 +278,7 @@ try {
     await writeFile(file, source);
   }
 
-  let publishedHtml = originalHtml;
+  let publishedHtml = externalFonts.html;
   publishedHtml = publishedHtml.replace(/(href|src)=(["'])\/web\//g, "$1=$2./web/");
   publishedHtml = publishedHtml.replace(/(href|src)=(["'])([^"']+\.(?:css|js))\2/g, (all, attr, quote, file) => {
     if (/^(?:https?:|\/|\.\/)/.test(file)) return all;
@@ -189,8 +296,9 @@ try {
     sameOriginAssetsFound: manifest.length,
     sameOriginAssetsSaved: manifest.filter((item) => item.savedAs).length,
     discovery: "Recursive traversal of same-origin CSS url()/@import and static JavaScript asset/chunk references.",
+    externalFontFilesSaved: externalFonts.records.filter((item) => item.savedAs && item.savedAs.endsWith(".woff2")).length,
     transportUpgrade: "http://galaxy.mobstudio.ru/ to https://galaxy.mobstudio.ru/",
-    note: "Original Mobstudio HTML/CSS/JavaScript and statically discoverable same-origin resources are published. Dynamic API responses, runtime-selected URLs, server-side behavior and browser CORS behavior are not mirrored."
+    note: "Original Mobstudio HTML/CSS/JavaScript, statically discoverable same-origin resources, and the Google Fonts stylesheets/font files explicitly linked by the captured HTML are published. Dynamic API responses, runtime-selected URLs, server-side behavior and browser CORS behavior are not mirrored."
   }, null, 2));
   console.log("Published captured official entry page. Assets saved:", manifest.filter((item) => item.savedAs).length, "of", manifest.length);
 } catch (error) {
