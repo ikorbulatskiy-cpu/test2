@@ -38,9 +38,12 @@ app.get("/health", async (_req, res) => {
 app.post("/api/accounts", async (req, res) => {
   try {
     const result = await auth.createAccount(req.body?.nickname);
+    const session = await auth.createSession(result.recoveryCode);
     res.status(201).json({
       account: result.account,
       recoveryCode: result.recoveryCode,
+      token: session.token,
+      expiresAt: session.expiresAt,
       warning: "Save this recovery code now. It is shown only once."
     });
   } catch (error) {
