@@ -39,7 +39,7 @@ The browser implementation translates these source labels into Russian. The reco
 
 ## Original web assets and bridge
 
-The APK contains 440 files under assets/, including:
+The APK contains 445 files under assets/, including:
 - browser_ios.js
 - browser_new.css
 - jquery.js
@@ -83,13 +83,13 @@ The capture script scans the official JavaScript bundle for literal static asset
 
 ## Latest captured asset audit
 
-The successful preview artifact for commit `e0d5aa5a09157b0e569e0dd976e97220c0bbec31` reports 106 discovered official web asset URLs, of which 103 were saved. The earlier, broader JavaScript scan produced 241 entries because it mistook bundled locale-module names for URLs; that matcher was narrowed and the resulting artifact was checked. The remaining three official URLs returned HTTP 404 during that build:
+The successful preview artifact for commit `e3a741584fd6fb619fca823a7a2f543d080ca71b` reports 106 discovered official web asset URLs, of which 103 were saved. The earlier, broader JavaScript scan produced 241 entries because it mistook bundled locale-module names for URLs; that matcher was narrowed and the resulting artifact was checked. The same artifact contains 1,300 inventory-tracked APK files, 12 captured external font resources, and an asset audit with zero integrity or missing-reference problems. The three remaining HTTP 404 responses are listed below and are explicitly recorded as expected official 404s. The remaining three official URLs returned HTTP 404 during that build:
 
 - `/web/assets/themes/polygons/bg.png`
 - `/web/assets/appstore@2x.png`
 - `/web/assets/googleplay@2x.png`
 
-The supplied APK asset directory also does not contain files with the two exact store-icon paths. The similarly named `themes/polygons_1/bg.png` and `themes/polygons_2/bg.png` are different paths; they are not substituted for the missing `themes/polygons/bg.png` without source evidence.
+The supplied APK asset directory also does not contain files with the two exact store-icon paths. The similarly named `themes/polygons_1/bg.png` and `themes/polygons_2/bg.png` are different paths; they are not substituted for the missing `themes/polygons/bg.png` without source evidence. The final Pages artifact for this commit completed both build and deploy jobs successfully.
 
 ## Remaining source boundary
 
