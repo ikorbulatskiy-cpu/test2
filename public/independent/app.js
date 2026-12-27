@@ -100,9 +100,9 @@ registrationForm.addEventListener("submit", async (event) => {
     byId("new-recovery-code").textContent = data.recovery_code;
     registrationResult.hidden = false;
     registrationMessage.textContent = "";
-    for (const field of registrationForm.querySelectorAll("input, button")) {
-      if (field.id !== "registration-done" && field.id !== "registration-back") field.disabled = true;
-    }
+    for (const field of registrationForm.querySelectorAll("input")) field.disabled = true;
+    submit.hidden = true;
+    byId("registration-back").hidden = true;
   } catch (error) {
     const messages = {
       invalid_nickname: "Никнейм должен содержать от 1 до 24 символов.",
