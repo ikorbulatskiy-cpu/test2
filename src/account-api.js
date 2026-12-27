@@ -111,8 +111,8 @@ export function createAccountApi({ pool, secureCookies = process.env.NODE_ENV ==
     const client = await pool.connect();
     try {
       const nickname = typeof req.body?.nickname === "string" ? req.body.nickname.trim() : "";
-      if (!nickname || nickname.length > 24) {
-        return res.status(400).json({ error: "invalid_nickname", requirements: "1-24 characters" });
+      if (nickname.length > 24) {
+        return res.status(400).json({ error: "invalid_nickname", requirements: "0-24 characters" });
       }
 
       const accountUsername = "guest_" + randomBytes(8).toString("hex");
