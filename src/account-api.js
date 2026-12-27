@@ -110,7 +110,7 @@ export function createAccountApi({ pool, secureCookies = process.env.NODE_ENV ==
   router.post("/sessions/recovery", async (req, res, next) => {
     try {
       const code = typeof req.body?.recovery_code === "string" ? req.body.recovery_code.trim().toUpperCase() : "";
-      if (!/^[A-Z0-9]{10}$/.test(code)) return res.status(400).json({ error: "invalid_recovery_code_format" });
+      if (!/^[A-Z0-9]{8,10}$/.test(code)) return res.status(400).json({ error: "invalid_recovery_code_format" });
       const result = await pool.query(
         "SELECT a.id, a.username, c.id AS character_id FROM characters c JOIN accounts a ON a.id = c.account_id WHERE c.recovery_code_hash = $1",
         [hashSessionToken(code)]
