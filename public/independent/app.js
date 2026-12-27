@@ -83,11 +83,8 @@ recoveryForm.addEventListener("submit", async (event) => {
     const data = await api("/characters", { method: "GET", headers: {} });
     showCharacters(data.characters || []);
   } catch (error) {
-    if (error.message === "invalid_recovery_code_format") {
-      recoveryMessage.textContent = "Код восстановления содержит 10 символов";
-    } else {
-      recoveryMessage.textContent = "";
-    }
+    // The local API's format rejection is not the same condition as the APK's
+    // client-side minimum-length error, so no unverified copy is shown.
   } finally {
     submit.disabled = false;
   }
