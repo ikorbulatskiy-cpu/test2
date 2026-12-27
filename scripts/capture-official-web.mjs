@@ -46,9 +46,9 @@ function collectCssUrls(css, baseUrl) {
 
 function collectJsAssetUrls(js, baseUrl) {
   const found = new Set();
-  for (const match of js.matchAll(/["'](\/web\/assets\/[^"'\s]+)["']/g)) {
+  for (const match of js.matchAll(/["']((?:\/web\/assets\/|\.\/assets\/|assets\/)[^"'\s]+)["']/g)) {
     const raw = match[1];
-    if (raw.includes("%1") || raw.includes("%2") || raw.includes("{{") || raw.includes("}}")) continue;
+    if (/%\\d|\\{\\{|\\}\\}/.test(raw)) continue;
     try {
       const url = new URL(raw, baseUrl);
       if (url.host === allowedHost) found.add(url.href);
