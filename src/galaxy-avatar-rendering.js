@@ -36,7 +36,7 @@ export function getGalaxyImageDrawGeometry({
   imageHeight,
   canvasWidth,
   canvasHeight,
-  pixelRatio = 1,
+  pixelRatio,
   cut = null
 }) {
   const sourceWidth = cut ? cut.dw : imageWidth;
