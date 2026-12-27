@@ -1,0 +1,33 @@
+name: Analyze Galaxy 9.5.42 APK
+
+on:
+  push:
+    branches:
+      - "analysis/**"
+
+permissions:
+  contents: read
+
+jobs:
+  analyze:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Install APKTool
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y apktool
+      - name: Decode Galaxy 9.5.42 APK
+        run: apktool d -f -o /tmp/galaxy95-decoded galaxy95.apk
+      - name: Inventory app source
+        run: node scripts/analyze-galaxy95-apk.mjs /tmp/galaxy95-decoded
+      - name: Upload source inventory
+        uses: actions/upload-artifact@v4
+        with:
+          name: galaxy-9.5.42-source-inventory
+          path: analysis-output/
+          if-no-files-found: error
+          retention-days: 14
