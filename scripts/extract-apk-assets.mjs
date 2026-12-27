@@ -60,8 +60,8 @@ try {
         throw error;
       }))
   );
-  const stringIds = [...new Set(layoutText.flatMap((xml) => [...xml.matchAll(/@string\\/(CLIENT_TEXT_\\d+)/g)].map((match) => match[1])))];
-  console.log("\\n===== VERIFIED STRING RESOURCES REFERENCED BY ORIGINAL LAYOUTS =====");
+  const stringIds = [...new Set(layoutText.flatMap((xml) => [...xml.matchAll(/@string\/(CLIENT_TEXT_\d+)/g)].map((match) => match[1])))];
+  console.log("\n===== VERIFIED STRING RESOURCES REFERENCED BY ORIGINAL LAYOUTS =====");
   for (const id of stringIds) {
     const start = stringsXml.indexOf('<string name="' + id + '"');
     const finish = start < 0 ? -1 : stringsXml.indexOf("</string>", start);
