@@ -162,7 +162,7 @@ try {
   for (const file of smaliFiles) {
     const source = await readFile(file.absolute, "utf8");
     if (!source.includes('"hb/') && !source.includes("default_body")) continue;
-    const lines = source.split(/\\r?\\n/);
+    const lines = source.split(/\r?\n/);
     let method = null;
     let methodLines = [];
     for (const line of lines) {
@@ -172,7 +172,7 @@ try {
       } else if (method) {
         methodLines.push(line);
         if (line.startsWith(".end method")) {
-          const methodSource = methodLines.join("\\n");
+          const methodSource = methodLines.join("\n");
           if (methodSource.includes('"hb/') || methodSource.includes("default_body")) {
             appearanceImplementationTrace.push({ sourceFile: file.relative, method, source: methodSource });
           }
