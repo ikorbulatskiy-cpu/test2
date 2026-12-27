@@ -230,6 +230,27 @@ if (!existsSync(localRewritePath)) {
   }
 }
 problems.push(...localRewriteProblems.map((item) => ({ source: "client-asset-rewrites.json", ...item })));
+const auxiliaryManifestPath = path.join(publicDir, "web", "official-source", "auxiliary-pages", "capture-manifest.json");
+const auxiliaryProblems = [];
+let auxiliary = null;
+if (!existsSync(auxiliaryManifestPath)) {
+  auxiliaryProblems.push({ reason: "Optional public-page capture manifest is missing." });
+} else {
+  auxiliary = JSON.parse(await readFile(auxiliaryManifestPath, "utf8"));
+  if (auxiliary.method !== "GET" || auxiliary.cookiesSent !== false || auxiliary.formsSubmitted !== false) {
+    auxiliaryProblems.push({ reason: "Auxiliary source capture must remain GET-only, without cookies or form submissions." });
+  }
+  for (const item of auxiliary.results || []) {
+    if (item.saved && item.file) {
+      const savedPath = path.join(publicDir, "web", "official-source", "auxiliary-pages", item.file);
+      if (!existsSync(savedPath)) auxiliaryProblems.push({ file: item.file, reason: "Captured auxiliary page file is missing." });
+      else if (createHash("sha256").update(await readFile(savedPath)).digest("hex") !== item.sha256) {
+        auxiliaryProblems.push({ file: item.file, reason: "Captured auxiliary page SHA-256 does not match the manifest." });
+      }
+    }
+  }
+}
+problems.push(...auxiliaryProblems.map((item) => ({ source: "auxiliary-pages/capture-manifest.json", ...item })));
 
 const report = {
   generatedAt: new Date().toISOString(),
@@ -240,6 +261,8 @@ const report = {
   externalFontResources: externalFonts.length,
   externalFontIntegrityProblems: externalFontProblems.length,
   localAvatarAssetIntegrityProblems: localRewriteProblems.length,
+  auxiliaryCaptureIntegrityProblems: auxiliaryProblems.length,
+  auxiliaryCaptureResults: auxiliary?.results || [],
   localAvatarAssetDirectories: localRewriteReport?.assetDirectories || {},
   localReferencesChecked: checked.size,
   expectedOfficial404s: [...new Map(expectedMissing.map((item) => [item.url, item])).values()],
