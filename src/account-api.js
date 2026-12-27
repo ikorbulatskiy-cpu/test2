@@ -108,13 +108,12 @@ export function createAccountApi({ pool, secureCookies = process.env.NODE_ENV ==
   });
 
   router.post("/characters/register", async (req, res, next) => {
+    const nickname = typeof req.body?.nickname === "string" ? req.body.nickname.trim() : "";
+    if (nickname.length > 24) {
+      return res.status(400).json({ error: "invalid_nickname", requirements: "0-24 characters" });
+    }
     const client = await pool.connect();
     try {
-      const nickname = typeof req.body?.nickname === "string" ? req.body.nickname.trim() : "";
-      if (nickname.length > 24) {
-        return res.status(400).json({ error: "invalid_nickname", requirements: "0-24 characters" });
-      }
-
       const accountUsername = "guest_" + randomBytes(8).toString("hex");
       const passwordHash = await hashPassword(randomBytes(32).toString("hex"));
       const recoveryCode = createRecoveryCode();
