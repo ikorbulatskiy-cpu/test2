@@ -97,7 +97,7 @@ try {
     for (let index = 0; index < lines.length; index += 1) {
       const line = lines[index];
       if (line.startsWith(".method ")) currentMethod = line.trim();
-      if (line.includes("assets/hb") || line.includes("default_body") || line.includes("hb/")) {
+      if (line.includes("assets/hb") || line.includes("default_body") || (line.includes("const-string") && line.includes("hb/"))) {
         appearanceReferences.push({
           sourceFile: file.relative,
           line: index + 1,
