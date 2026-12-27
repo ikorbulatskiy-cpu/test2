@@ -94,3 +94,21 @@ The supplied APK asset directory also does not contain files with the two exact 
 ## Remaining source boundary
 
 The official web bundle references server APIs, dynamically selected browser scripts/styles, user pictures, object views, theme previews and a server-provided WebSocket destination. These are remote service resources, not static files embedded in the entry HTML. The current repository does not contain the Mobstudio server implementation or its data. A static mirror cannot reproduce those services by copying the public HTML bundle alone.
+
+## Original client protocol references found by static inspection
+
+The following command strings and client transitions were found in the captured JavaScript bundle. They document client behavior only; they are not a server implementation and have not been sent to the live service.
+
+- Initial socket identification: `:<locale> IDENT <kbv> -2 4030 1 2 :GALA`.
+- Recovery-code authentication request: `RECOVER <code>`.
+- Saved-account authentication request: `USER <id> <password> <nick> <authCode>`.
+- Post-authentication client requests: `FWLISTVER`, `ADDONS`, `MYADDONS`, `PHONE`.
+- Room/channel entry uses `JOIN`.
+- Private chat sends `PRIVMSG 0 <targetUserId> :<escaped text>`.
+- The client treats `num999` as a signed-in response marker in the inspected code path.
+
+The captured client appends CRLF to outgoing socket messages and parses server responses using IRC-like command framing. The actual command validation, authentication, user database, channel membership, moderation, persistence, presence and message delivery are implemented remotely and are not present in the supplied APK or static web bundle.
+
+## Native application bridge boundary
+
+The APK's `browser_ios.js` references the `galaBrowser` native bridge for actions such as registration, posting, joining the game, recovery and socket transport. Those bridge methods are supplied by the official mobile application container. Extracting the JavaScript does not extract the native iOS/Android implementation. The web capture therefore preserves the original references and does not replace them with guessed browser behavior.
