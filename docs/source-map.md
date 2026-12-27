@@ -52,7 +52,7 @@ The APK does not contain a standalone HTML registration site or a drop-in browse
 
 ## Build behavior
 
-The GitHub Pages build extracts the complete assets/ directory from Galaxy-10.0.13.apk inside Galaxy 2.zip into public/web/assets. It also places browser_new.css at the path expected by the web page.
+The GitHub Pages build preserves the APK's complete assets/ directory separately at public/web/original-source/apk-assets, Android layout/value resources at public/web/original-source/res, and drawable/mipmap resources at public/web/original-resources. APK resources are not merged into the official web asset directory: the APK and web bundle contain overlapping filenames, so merging them would overwrite one source with another. The official web bundle's own resources remain under public/web/assets.
 
 ## Official web bundle: references verified in the captured JavaScript
 
@@ -83,7 +83,7 @@ The capture script scans the official JavaScript bundle for literal static asset
 
 ## Latest captured asset audit
 
-The successful GitHub Pages artifact for commit `f8a2496511b513fe4436dd88ef6a4c6fb464d4c6` reports 106 discovered official web asset URLs, of which 103 were saved. The remaining three official URLs returned HTTP 404 during that build:
+The successful preview artifact for commit `e0d5aa5a09157b0e569e0dd976e97220c0bbec31` reports 106 discovered official web asset URLs, of which 103 were saved. The earlier, broader JavaScript scan produced 241 entries because it mistook bundled locale-module names for URLs; that matcher was narrowed and the resulting artifact was checked. The remaining three official URLs returned HTTP 404 during that build:
 
 - `/web/assets/themes/polygons/bg.png`
 - `/web/assets/appstore@2x.png`
@@ -115,7 +115,7 @@ The APK's `browser_ios.js` references the `galaBrowser` native bridge for action
 
 ## Publicly documented Galaxy behavior (official FAQ, checked 2026-12-27)
 
-Official reference: https://in-galaxy.com/faq
+Official reference: https://web.in-galaxy.com/faq
 
 The FAQ describes the following product rules and features. These are documented product facts, not inferred server implementation details:
 
@@ -133,3 +133,15 @@ The store listing also describes Planets/chat rooms, private messages, character
 ## Source boundaries and implementation status
 
 These public sources establish user-facing product behavior only. They do not reveal the private server code, database schema, complete request/response contract, anti-abuse rules, authorization checks, or all runtime asset URLs. No server behavior should be implemented from these descriptions alone. The static APK/web bundle analysis above remains the only source for the protocol strings documented in this file.
+
+## Official update history checked 2026-12-27
+
+Official update history: https://in-galaxy.com/news
+
+The official news page states:
+- On 11 February 2026, Android version 10.0 introduced updated navigation, moved the chat input panel below the planet, a full-screen main menu, a night chat theme, color themes, a new Home section, and new smileys/emotions. This is specifically an Android release note and must not be assumed to describe the web layout.
+- On 14 July 2026, 29 new stickers were added to private messages.
+- On 13 December 2024, the private-message service was updated with messages appearing without page reload, a typing status, recently used smileys/stickers and a page for all dialogue photos.
+- On 24 September 2025, WatsUp posts changed to a seven-day retention period. The FAQ separately states that messages are stored for seven days; these statements refer to their respective product areas and should not be conflated.
+
+These release notes are evidence of product features and dated changes, not implementation specifications. They do not establish the web client's exact DOM, API payloads or server protocol.
