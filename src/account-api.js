@@ -1,3 +1,4 @@
+import { randomBytes } from "node:crypto";
 import { Router } from "express";
 import { createSessionToken, hashPassword, hashSessionToken, verifyPassword } from "./account-security.js";
 
@@ -31,6 +32,12 @@ function validUsername(value) {
 
 function validPassword(value) {
   return typeof value === "string" && value.length >= 8 && value.length <= 128;
+}
+
+function createRecoveryCode() {
+  const alphabet = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
+  const bytes = randomBytes(10);
+  return [...bytes].map((byte) => alphabet[byte % alphabet.length]).join("");
 }
 
 function validCharacter(value) {
@@ -100,6 +107,28 @@ export function createAccountApi({ pool, secureCookies = process.env.NODE_ENV ==
     }
   });
 
+  router.post("/sessions/recovery", async (req, res, next) => {
+    try {
+      const code = typeof req.body?.recovery_code === "string" ? req.body.recovery_code.trim().toUpperCase() : "";
+      if (!/^[A-Z0-9]{10}$/.test(code)) return res.status(400).json({ error: "invalid_recovery_code_format" });
+      const result = await pool.query(
+        "SELECT a.id, a.username, c.id AS character_id FROM characters c JOIN accounts a ON a.id = c.account_id WHERE c.recovery_code_hash = $1",
+        [hashSessionToken(code)]
+      );
+      const account = result.rows[0];
+      if (!account) return res.status(401).json({ error: "invalid_recovery_code" });
+      const token = createSessionToken();
+      await pool.query(
+        "INSERT INTO account_sessions (account_id, token_hash, expires_at) VALUES ($1, $2, NOW() + INTERVAL '30 days')",
+        [account.id, hashSessionToken(token)]
+      );
+      setSessionCookie(res, token, secureCookies);
+      return res.json({ account: { id: account.id, username: account.username }, character_id: account.character_id });
+    } catch (error) {
+      next(error);
+    }
+  });
+
   router.post("/sessions", async (req, res, next) => {
     try {
       const { username, password } = req.body || {};
@@ -160,13 +189,14 @@ export function createAccountApi({ pool, secureCookies = process.env.NODE_ENV ==
       }
       const appearance = input.appearance && typeof input.appearance === "object" && !Array.isArray(input.appearance) ? input.appearance : {};
       const startingClothing = input.starting_clothing && typeof input.starting_clothing === "object" && !Array.isArray(input.starting_clothing) ? input.starting_clothing : {};
+      const recoveryCode = createRecoveryCode();
       const result = await pool.query(
-        `INSERT INTO characters (account_id, first_name, last_name, gender, appearance, starting_clothing)
-         VALUES ($1, $2, $3, $4, $5::jsonb, $6::jsonb)
+        `INSERT INTO characters (account_id, first_name, last_name, gender, appearance, starting_clothing, recovery_code_hash)
+         VALUES ($1, $2, $3, $4, $5::jsonb, $6::jsonb, $7)
          RETURNING id, first_name, last_name, gender, appearance, starting_clothing, money, level, experience, created_at`,
-        [req.account.id, input.first_name.trim(), input.last_name.trim(), input.gender.trim(), JSON.stringify(appearance), JSON.stringify(startingClothing)]
+        [req.account.id, input.first_name.trim(), input.last_name.trim(), input.gender.trim(), JSON.stringify(appearance), JSON.stringify(startingClothing), hashSessionToken(recoveryCode)]
       );
-      res.status(201).json({ character: publicCharacter(result.rows[0]) });
+      res.status(201).json({ character: publicCharacter(result.rows[0]), recovery_code: recoveryCode });
     } catch (error) {
       next(error);
     }
