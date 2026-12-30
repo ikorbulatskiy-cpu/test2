@@ -91,10 +91,17 @@ export function createAccountApi({ pool, secureCookies = process.env.NODE_ENV ==
     }
   }
 
-  const limitRecovery = createRateLimitMiddleware({ pool, namespace: "recovery-login", limit: 5, windowSeconds: 15 * 60 });
-  const limitCreation = createRateLimitMiddleware({ pool, namespace: "quick-create", limit: 5, windowSeconds: 60 * 60 });
-  const limitAccountCreation = createRateLimitMiddleware({ pool, namespace: "account-create", limit: 5, windowSeconds: 60 * 60 });
-  const limitLogin = createRateLimitMiddleware({ pool, namespace: "password-login", limit: 10, windowSeconds: 15 * 60 });
+  const skipInvalid = (limiter, isValid) => (req, res, next) =>
+    isValid(req) ? limiter(req, res, next) : next();
+  const noRateLimit = (_req, _res, next) => next();
+  const limitRecovery = pool ? skipInvalid(createRateLimitMiddleware({ pool, namespace: "recovery-login", limit: 5, windowSeconds: 15 * 60 }),
+    (req) => typeof req.body?.recovery_code === "string" && /^[A-Z0-9]{11}$/i.test(req.body.recovery_code.trim())) : noRateLimit;
+  const limitCreation = pool ? skipInvalid(createRateLimitMiddleware({ pool, namespace: "quick-create", limit: 5, windowSeconds: 60 * 60 }),
+    (req) => typeof req.body?.nickname === "string" && req.body.nickname.trim().length > 0) : noRateLimit;
+  const limitAccountCreation = pool ? skipInvalid(createRateLimitMiddleware({ pool, namespace: "account-create", limit: 5, windowSeconds: 60 * 60 }),
+    (req) => validUsername(req.body?.username) && validPassword(req.body?.password)) : noRateLimit;
+  const limitLogin = pool ? skipInvalid(createRateLimitMiddleware({ pool, namespace: "password-login", limit: 10, windowSeconds: 15 * 60 }),
+    (req) => typeof req.body?.username === "string" && typeof req.body?.password === "string") : noRateLimit;
 
   router.post("/characters/quick-create", limitCreation, async (req, res, next) => {
     const nickname = typeof req.body?.nickname === "string" ? req.body.nickname.trim() : "";
