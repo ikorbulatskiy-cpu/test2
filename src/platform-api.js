@@ -17,8 +17,10 @@ export function createPlatformApi({ pool } = {}) {
         characters: databaseReady ? "implemented" : "database_not_configured",
         persistence: databaseReady ? "configured" : "not_configured",
         planets: "not_implemented",
-        rooms: "not_implemented",
-        chat: "not_implemented"
+        rooms: databaseReady ? "implemented" : "database_not_configured",
+        presence: databaseReady ? "polling" : "database_not_configured",
+        movement: databaseReady ? "implemented" : "database_not_configured",
+        chat: databaseReady ? "implemented" : "database_not_configured"
       }
     });
   });
