@@ -1,0 +1,25 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#dceaf5">
+<title>Главная комната</title>
+<link rel="stylesheet" href="./room.css">
+</head>
+<body>
+<main class="game">
+<header class="topbar"><strong id="room-name">Главная комната</strong><button id="profile-open" type="button">Профиль</button></header>
+<section id="room-stage" class="room-stage" aria-label="Игровая комната"><div class="stage-hint">Нажми на место в комнате, чтобы переместить персонажа</div><div id="players" class="players"></div></section>
+<section class="chat">
+<div class="chat-heading"><span>Чат комнаты</span><span id="online-count">0 онлайн</span></div>
+<div id="messages" class="messages" aria-live="polite"></div>
+<form id="message-form" class="message-form"><input id="message-input" maxlength="500" placeholder="Написать сообщение…" autocomplete="off"><button type="submit">Отправить</button></form>
+</section>
+</main>
+<section id="profile-dialog" class="overlay" hidden role="dialog" aria-modal="true" aria-labelledby="profile-title">
+<div class="profile-card"><button id="profile-close" class="close" type="button" aria-label="Закрыть">×</button><h2 id="profile-title">Информация о персонаже</h2><p id="character-name"></p><div class="recovery"><span>Код восстановления</span><strong id="profile-code">Недоступен в этой сессии</strong></div><p class="profile-note">Сохраните код в надёжном месте. Он нужен для повторного входа.</p><button id="logout" class="logout" type="button">Выйти</button></div>
+</section>
+<script src="./room.js" defer></script>
+</body>
+</html>

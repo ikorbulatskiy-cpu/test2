@@ -1,6 +1,7 @@
 import { randomBytes } from "node:crypto";
 import { Router } from "express";
 import { createSessionToken, hashPassword, hashSessionToken, verifyPassword } from "./account-security.js";
+import { createRateLimitMiddleware } from "./rate-limit.js";
 
 const SESSION_COOKIE = "galaxy_session";
 const SESSION_TTL_SECONDS = 60 * 60 * 24 * 30;
@@ -36,7 +37,7 @@ function validPassword(value) {
 
 function createRecoveryCode() {
   const alphabet = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
-  const bytes = randomBytes(10);
+  const bytes = randomBytes(11);
   return [...bytes].map((byte) => alphabet[byte % alphabet.length]).join("");
 }
 
@@ -90,7 +91,68 @@ export function createAccountApi({ pool, secureCookies = process.env.NODE_ENV ==
     }
   }
 
-  router.post("/accounts", async (req, res, next) => {
+  const skipInvalid = (limiter, isValid) => (req, res, next) =>
+    isValid(req) ? limiter(req, res, next) : next();
+  const noRateLimit = (_req, _res, next) => next();
+  const limitRecovery = pool ? skipInvalid(createRateLimitMiddleware({ pool, namespace: "recovery-login", limit: 5, windowSeconds: 15 * 60 }),
+    (req) => typeof req.body?.recovery_code === "string" && /^[A-Z0-9]{11}$/i.test(req.body.recovery_code.trim())) : noRateLimit;
+  const limitCreation = pool ? skipInvalid(createRateLimitMiddleware({ pool, namespace: "quick-create", limit: 5, windowSeconds: 60 * 60 }),
+    (req) => typeof req.body?.nickname === "string" && req.body.nickname.trim().length > 0) : noRateLimit;
+  const limitAccountCreation = pool ? skipInvalid(createRateLimitMiddleware({ pool, namespace: "account-create", limit: 5, windowSeconds: 60 * 60 }),
+    (req) => validUsername(req.body?.username) && validPassword(req.body?.password)) : noRateLimit;
+  const limitLogin = pool ? skipInvalid(createRateLimitMiddleware({ pool, namespace: "password-login", limit: 10, windowSeconds: 15 * 60 }),
+    (req) => typeof req.body?.username === "string" && typeof req.body?.password === "string") : noRateLimit;
+
+  router.post("/characters/quick-create", limitCreation, async (req, res, next) => {
+    const nickname = typeof req.body?.nickname === "string" ? req.body.nickname.trim() : "";
+    const gender = req.body?.gender;
+    const presetIndex = Number(req.body?.preset_index ?? 0);
+    if (!nickname || nickname.length > 24 || Array.from(nickname).some((character) => { const code = character.charCodeAt(0); return code < 32 || code === 127; })) {
+      return res.status(400).json({ error: "invalid_nickname" });
+    }
+    if (!["male", "female"].includes(gender)) {
+      return res.status(400).json({ error: "invalid_gender" });
+    }
+    if (!Number.isInteger(presetIndex) || presetIndex < 0 || presetIndex > 2) {
+      return res.status(400).json({ error: "invalid_appearance" });
+    }
+    const client = await pool.connect();
+    try {
+      const accountUsername = "char_" + randomBytes(10).toString("hex").slice(0, 19);
+      const passwordHash = await hashPassword(randomBytes(32).toString("base64url"));
+      const recoveryCode = createRecoveryCode();
+      const sessionToken = createSessionToken();
+      await client.query("BEGIN");
+      const accountResult = await client.query(
+        "INSERT INTO accounts (username, password_hash) VALUES ($1, $2) RETURNING id, username",
+        [accountUsername, passwordHash]
+      );
+      const account = accountResult.rows[0];
+      const characterResult = await client.query(
+        `INSERT INTO characters (account_id, first_name, last_name, gender, appearance, starting_clothing, recovery_code_hash)
+         VALUES ($1, $2, '', $3, $4::jsonb, '{}'::jsonb, $5)
+         RETURNING id, first_name, last_name, gender, appearance, starting_clothing, money, level, experience, created_at`,
+        [account.id, nickname, gender, JSON.stringify({ preset_index: presetIndex }), hashSessionToken(recoveryCode)]
+      );
+      await client.query(
+        "INSERT INTO account_sessions (account_id, token_hash, expires_at) VALUES ($1, $2, NOW() + INTERVAL '30 days')",
+        [account.id, hashSessionToken(sessionToken)]
+      );
+      await client.query("COMMIT");
+      setSessionCookie(res, sessionToken, secureCookies);
+      return res.status(201).json({
+        character: publicCharacter(characterResult.rows[0]),
+        recovery_code: recoveryCode
+      });
+    } catch (error) {
+      await client.query("ROLLBACK").catch(() => {});
+      return next(error);
+    } finally {
+      client.release();
+    }
+  });
+
+  router.post("/accounts", limitAccountCreation, async (req, res, next) => {
     try {
       const { username, password } = req.body || {};
       if (!validUsername(username)) return res.status(400).json({ error: "invalid_username", requirements: "3-24 letters, digits or underscores" });
@@ -107,10 +169,10 @@ export function createAccountApi({ pool, secureCookies = process.env.NODE_ENV ==
     }
   });
 
-  router.post("/sessions/recovery", async (req, res, next) => {
+  router.post("/sessions/recovery", limitRecovery, async (req, res, next) => {
     try {
       const code = typeof req.body?.recovery_code === "string" ? req.body.recovery_code.trim().toUpperCase() : "";
-      if (!/^[A-Z0-9]{10}$/.test(code)) return res.status(400).json({ error: "invalid_recovery_code_format" });
+      if (!/^[A-Z0-9]{11}$/.test(code)) return res.status(400).json({ error: "invalid_recovery_code_format" });
       const result = await pool.query(
         "SELECT a.id, a.username, c.id AS character_id FROM characters c JOIN accounts a ON a.id = c.account_id WHERE c.recovery_code_hash = $1",
         [hashSessionToken(code)]
@@ -129,7 +191,7 @@ export function createAccountApi({ pool, secureCookies = process.env.NODE_ENV ==
     }
   });
 
-  router.post("/sessions", async (req, res, next) => {
+  router.post("/sessions", limitLogin, async (req, res, next) => {
     try {
       const { username, password } = req.body || {};
       if (typeof username !== "string" || typeof password !== "string") {

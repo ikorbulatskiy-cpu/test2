@@ -14,8 +14,8 @@
   <h1>Выбери свой пол</h1>
   <p class="description">Внешний вид можно изменить в любой<br class="wide-break"> момент</p>
   <div class="gender-row" aria-label="Выбор пола">
-    <div class="gender gender-female"><span class="radio"></span><span>Женский</span></div>
-    <div class="gender gender-male"><span class="radio selected"></span><span>Мужской</span></div>
+    <div class="gender gender-female" data-gender="female" role="button" tabindex="0"><span class="radio"></span><span>Женский</span></div>
+    <div class="gender gender-male" data-gender="male" role="button" tabindex="0"><span class="radio selected"></span><span>Мужской</span></div>
   </div>
   <section class="avatar-carousel" aria-label="Выбор внешнего вида">
     <img class="side-avatar side-left" src="data:image/webp;base64,UklGRvYBAABXRUJQVlA4IOoBAADQDwCdASo6AH8APqlGnEmmI6MhLhSdUMAVCWcA1UM07LJOnz/y63CmjfLjGx4CAT3Bu0rtl33ZIQjJzZY2o58PzM/M6s8bcPxAde5FTYKHP1YJ/ylo4Ohf6ACXRw0hc3QHOSBcsCvQW0wZxQ7/+mvN+s4TczESHf8y3vil1O9wIA3dH/SaKgAA/vskEfNngYjifWYswJUIP+fkhonTQ0r6UC81GZqR0BMjd4AD/wL/wW+CNGR4IAww8H9tUBdST8J/VrXslhbf4heSHrcMmbbCQQYsOQ5OP4mEzrbg42QwIM92HW9MJlKFHHGYQo95YpwmORlyqkLFP0Mm17Jv8s/eEYemJc+Vvirvt68CU/24UWLV8OrtfwACyNc1er49j29geGAA1DdSFVNm4Ldljm1+wVVBjlYB2dxPX8vt5tVnk1iKscndiXkp9een+sXRdlD4d8b+cDA/14yBBk0F0KqTeuGzSn2lpFLKTz5PueJZQPWdKObZZNFPs/wTsqSbdEES/zNfPI2sYjldUF+h5TfNFF2ZoDCkNso/1v2/dpfbqw7rjNYXwJrAT1VRlUdGd2DstQtC0eFErjlBzp4Otcxb2Qb9X9Kq7K8tfQOKE30k1Lbf+fzQcC4QtDAkt0KHemLCU7lJ9Oau7YAA" alt="">
@@ -25,8 +25,10 @@
   <div class="carousel-arrows" aria-hidden="true">
     <span class="arrow">‹</span><span class="arrow">›</span>
   </div>
-  <button class="next-button" type="button">ДАЛЕЕ</button>
+  <button class="next-button" id="next-step" type="button">ДАЛЕЕ</button>
   <div class="my-characters">МОИ ПЕРСОНАЖИ</div>
+  <section id="nickname-step" class="nickname-step" hidden><label for="nickname">Имя персонажа</label><input id="nickname" maxlength="24" autocomplete="nickname" required><p id="create-error" role="status"></p><button id="create-submit" class="next-button" type="button">СОЗДАТЬ ПЕРСОНАЖА</button></section>
 </main>
+<script src="./create-character.js" defer></script>
 </body>
 </html>

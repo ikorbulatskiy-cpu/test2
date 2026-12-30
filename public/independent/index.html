@@ -33,7 +33,7 @@
 
     <nav class="main-actions" aria-label="Действия">
       <a class="create" href="./create-character.html">СОЗДАТЬ ПЕРСОНАЖ</a>
-      <div class="existing">УЖЕ ЕСТЬ ПЕРСОНАЖ</div>
+      <button class="existing" id="open-recovery" type="button">УЖЕ ЕСТЬ ПЕРСОНАЖ</button>
     </nav>
 
     <footer class="footer">
@@ -45,6 +45,17 @@
       <img class="app-store" src="data:image/webp;base64,UklGRpoAAABXRUJQVlA4II4AAACQDgCdASowAXQAPqlUpE6mJKeiIEkQ8BUJaW7hdrEb89YAkejjCa95rCtfkBVRdCJj/sPWcrCqi7aEIrCjOhboWPsrKrcmkLZd+khG9z9RlxKqLtoQisK1+QFVF20IRWFa/ICqi7aEIrCtfkBVRdtCEVhWvyAqou2hCKwEAAD+/6UpcbpwBW76A0AAAAAA" alt="App Store">
       <p class="copyright">© 2026 ООО «Мобилфон». Все права защищены <span class="age">18+</span></p>
     </footer>
+    <section id="recovery-dialog" class="dialog" hidden aria-modal="true" role="dialog" aria-labelledby="recovery-title">
+      <form id="recovery-form" class="dialog-card">
+        <button class="dialog-close" id="close-recovery" type="button" aria-label="Закрыть">×</button>
+        <h2 id="recovery-title">Вход в персонажа</h2>
+        <label for="recovery-code">Код восстановления</label>
+        <input id="recovery-code" name="recovery_code" maxlength="11" minlength="10" autocomplete="one-time-code" required>
+        <p id="recovery-message" role="status"></p>
+        <button type="submit">ВОЙТИ</button>
+      </form>
+    </section>
   </main>
+  <script src="./app.js" defer></script>
 </body>
 </html>
