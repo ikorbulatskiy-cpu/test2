@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#ffffff">
+<title>Создание персонажа | Galaxy</title>
+<link rel="stylesheet" href="./create-character.css">
+</head>
+<body>
+<main class="creator">
+  <header class="step-heading">Шаг 1 из 2</header>
+  <div class="progress" aria-label="Шаг 1 из 2"><span></span><i></i></div>
+  <h1>Выбери свой пол</h1>
+  <p class="description">Внешний вид можно изменить в любой<br class="wide-break"> момент</p>
+  <div class="gender-row" aria-label="Выбор пола">
+    <div class="gender gender-female"><span class="radio"></span><span>Женский</span></div>
+    <div class="gender gender-male"><span class="radio selected"></span><span>Мужской</span></div>
+  </div>
+  <section class="avatar-carousel" aria-label="Выбор внешнего вида">
+    <img class="side-avatar side-left" src="data:image/webp;base64,UklGRvYBAABXRUJQVlA4IOoBAADQDwCdASo6AH8APqlGnEmmI6MhLhSdUMAVCWcA1UM07LJOnz/y63CmjfLjGx4CAT3Bu0rtl33ZIQjJzZY2o58PzM/M6s8bcPxAde5FTYKHP1YJ/ylo4Ohf6ACXRw0hc3QHOSBcsCvQW0wZxQ7/+mvN+s4TczESHf8y3vil1O9wIA3dH/SaKgAA/vskEfNngYjifWYswJUIP+fkhonTQ0r6UC81GZqR0BMjd4AD/wL/wW+CNGR4IAww8H9tUBdST8J/VrXslhbf4heSHrcMmbbCQQYsOQ5OP4mEzrbg42QwIM92HW9MJlKFHHGYQo95YpwmORlyqkLFP0Mm17Jv8s/eEYemJc+Vvirvt68CU/24UWLV8OrtfwACyNc1er49j29geGAA1DdSFVNm4Ldljm1+wVVBjlYB2dxPX8vt5tVnk1iKscndiXkp9een+sXRdlD4d8b+cDA/14yBBk0F0KqTeuGzSn2lpFLKTz5PueJZQPWdKObZZNFPs/wTsqSbdEES/zNfPI2sYjldUF+h5TfNFF2ZoDCkNso/1v2/dpfbqw7rjNYXwJrAT1VRlUdGd2DstQtC0eFErjlBzp4Otcxb2Qb9X9Kq7K8tfQOKE30k1Lbf+fzQcC4QtDAkt0KHemLCU7lJ9Oau7YAA" alt="">
+    <img class="selected-avatar" src="data:image/webp;base64,UklGRsIFAABXRUJQVlA4ILYFAACwIACdASp2AKcAPqlQoEwmJKMiJBLs+MAVCWNu3V1FMFTyddf19Nm3326q+iciW8b9kf+n8K/LOE/aX9fEcfLEd9OUFiGgB4uunVaT/jDydqKH9vWaYd1xkRSP4d4Ab5qtKBX3GowFwKMksL4KJyQQ42bm6lzxoBWrnjjp0JLgfzziUs1LCq2PojayPDY/LnxYQqx3PD7SvlRaZm17JEP773zDc9wIQLEf8g/6tOBUT5pBD9Kz88NLfFDLnqprsPws3S0dA/qC9vAKQ8ka+7KpEU2loqp0P9vbHsAhL+Hxv7EO+5TcYk4e3uONdFsjV3B/BL5X14N70QR3YpopFMsohMJ8jw6co5F7wzQ+wgAA/vwTrp1dlyLzdYDDt5aQCKjvwNnSg+vfHNUI+g49C5n8ZZHIsjO8U1PLpwEf3FQsyJtpgV0QQHyzpZ4Wx/PNYLva6RyBVb13YrkeIAxe8y7dh1Rk6hcUViqD2FC9V4hunwBbxwXLuahjNuWT5ZCPX+eJzTzvkKR1osozVa4pluHngpogQjspwVjex/IAj6lvbayViik6AtzP1nPsqHFUA6pC3xLhiurjB7qNuT+cAhQy+fNd22oOclPc41x0pgGMivjWXpglN1q+SPdaN7LR388vid11d0A2KzkVJN9RyMXoDzuyJoayoyH8bUOUgcI8PJTHFrq7GmpUs+ZD6O9F0mEuhQ4BuPDlSRjCrbzZNnyt17N6+Aq4ECPDATdliuRr8DM/isgYZ2vOqc1obpD5EZlEnGEgsa8y15f+4rH7MgrQpyc271V8NxizosFtAiu90SPUeR0NkqNKhv2aXWlOWa6vVsebdrDfUASzKV/o93H3wGR+c808+LTM1LKpuEyY+tQ+KWl6AbzVzY7DgilCXMNqeUjtZoX1qRc5P4q7bYf+6uddHxy/MtT9udtJby3pOH31IHT9W+vP2IFGxcWVdKKdG7tXMzjq7kJSFMoFlQ8s0RW8TTdxKP7zajyhtauEJQ2aN+yisj8hk2sp4Ajt/br4wQ+S8OuvQbMWwfcJmhoFnHw7F5ZY2yOHB4Lewu39uP37b9XN25rg9uxdFrF8pDUnfA+9dixtef5WcvIASjtMLBaLCaInNI4EYOTflocngCB25A3Lmjck4xbm1ENgyfgVc/CPu8qXeEQC7GvLmrc8XC/2nwenJ7y+RAdeLVR6HydbVd0Y0pBIi2pCwcpaCvM8Zoa6S4dIsQGiLYOBvtjvdnZF/MEIoz/ITerNivYsrJ70gHZ+ctuJoRKdeRZjnNimm2j6NG+Bhvzywu68pEzgrDvrg7tWPxNvjKh3cn9aSfUmn5R7pqFtfi6mem7VJRe4K25WKPIN9KwkAMX9TUjPBFqXkluhyPStcwhjexo/dK3WAk++NyaxhlWxwvokW+SqFHFLzulGJtPgdL64RcL6Yc6EueihFIXmOeGM9FVwSqc7yZskTx5wDJ20hbgtihDHCFQ7TqEjFS1tvN+Lom6IoLdFWzxhmzLMWSk/BYtY9Np6Nkh7U3+dYk2SYdMXh/SuaNra8Ry3dgpm7Gumfr3t8ZS0MsNNUWy1Xd5dR+jroNXIrjc2tQUuppExHKW/m5ycX0AmKlrYiYqFbQSsPHWOU5QJ5HYbuG8k/Lwmv1UjUHBq57tYdFnI1FCbpu3lkBh7WWGeUHRJw6FQlVvmLt0foT3YJLmCYVv7oHzUv/NcmCi9IxgZQoTPoHVkQVVNHuL4V6ONTC+hMWFmMKdfA/l52EuxrNmdeYAXpEGFnus1VZkT2QJ7HcgpPX3wnfRMXDEXyYZsjksXknt84TT998JI0xPYcfrHRm0q7ButPssl2WZOBuGPuMnBSjPA7jpmWXAyvORhJimGElyCE17XWjqDX2LM1djfLYbI09QhAyFCEKc3g7U9LSzHEc1Zgs5erRCv6DATECCAn31GZdfVbUpSwlrpRUAA" alt="Выбранный мужской персонаж">
+    <img class="side-avatar side-right" src="data:image/webp;base64,UklGRpgCAABXRUJQVlA4IIwCAABQEgCdASo7AH8APqlGnksmI6KhqhM9EMAVCWUA0s3CudPl7oLg3lyZ7/CQLp1U3xMnNv+mho4E4dJZC+qF1AMsxpB88Z7y7P/9wV5ontcKKCBLy02Rlx1e7VuuFxoNrm5IXeS7UNECON607N6Qp3vkQuXHfUdJEJa0ZWaLgmPQGNFvLKAE+rFC9qfLBMIYTvM0Uhr/56F77HQgAAD++l5DdtOSqWVety1U3agp9JGGD5gNQMEsMM3iNM/vlXtTkS27JGo56SM1dtQenp/nRMG5DJurs+w+R8G6wTaOOwr5kzYuY4zXkbg8wFZVKhN+5TtZhWZF16wFwB+7Cn34IWRNZPNGjxnOC8SSGQHrCsZb9zlyApRfKVRyI1QKqXGsSorh7Wma5mwjpu8oaeLi/Ym1BKpr4gAL7PqtW/3B5tQHZStDoqiI+0R5m3sAc8TS0DDnBPBdq/ZGQplhpDrkfZcqXr3waVl7Ag3ix/sY4wMpw638f8uYptU6CP6FU9lIcQZZDdBxg27gbbAu4neWqKo/NPgdmrxP+xlJfcCcyFR01j2jbYyyS0iP+RbYKpy+GcQpvlux1gSxpZcVUQzl2PAxd1WpTqi9Fh7+5ivlOHfcvMInYnIwgKnKupM3mxDPOan8AGijQW10rpce+oOBTdlr9c2zUIWIL50mNwZW5fmVdJsnevHeJ8zdIYuyzlk73GvevMmPdMn+G5HVEAXDEbQj4YH3tSAcUsib+3cxEFROtpcrrvI9x7yxiu1FBc53J3Svrtg4pVhmxDUoOj8+NCAoO5IKs7e4/UF02fCFvowgvuJBH+Rlmb2JZp8lOPy5vPuS0wo7HBn65/9FIaSoG6fJMBsZX92mrShDoAAA" alt="">
+  </section>
+  <div class="carousel-arrows" aria-hidden="true">
+    <span class="arrow">‹</span><span class="arrow">›</span>
+  </div>
+  <button class="next-button" type="button">ДАЛЕЕ</button>
+  <div class="my-characters">МОИ ПЕРСОНАЖИ</div>
+</main>
+</body>
+</html>
