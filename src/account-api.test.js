@@ -47,7 +47,7 @@ test("account registration validates credentials before querying the database", 
 });
 
 
-test("recovery-code login accepts ten characters and creates an HttpOnly session", async () => {
+test("recovery-code login accepts eleven characters and creates an HttpOnly session", async () => {
   const calls = [];
   const pool = {
     query: async (sql, values) => {
@@ -65,14 +65,15 @@ test("recovery-code login accepts ten characters and creates an HttpOnly session
     const response = await fetch(base + "/api/v1/sessions/recovery", {
       method: "POST",
       headers: { "content-type": "application/json" },
-      body: JSON.stringify({ recovery_code: "ABC234DEFG" })
+      body: JSON.stringify({ recovery_code: "ABC234DEFGH" })
     });
     assert.equal(response.status, 200);
     assert.equal((await response.json()).character_id, 19);
     assert.match(response.headers.get("set-cookie"), /HttpOnly/);
     assert.match(response.headers.get("set-cookie"), /SameSite=Lax/);
-    assert.equal(calls.length, 2);
-    assert.equal(calls[0].values[0].length, 64);
+    assert.equal(calls.filter((call) => call.sql.startsWith("SELECT a.id")).length, 1);
+    assert.equal(calls.some((call) => call.sql.includes("INSERT INTO api_rate_limits")), true);
+    assert.equal(calls.find((call) => call.sql.startsWith("SELECT a.id")).values[0].length, 64);
   });
 });
 
