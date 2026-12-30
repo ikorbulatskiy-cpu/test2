@@ -1,7 +1,7 @@
 import { createHmac } from "node:crypto";
 
 function getRateLimitSecret() {
-  const secret = process.env.RATE_LIMIT_SECRET || process.env.DATABASE_URL;
+  const secret = process.env.RATE_LIMIT_SECRET || process.env.DATABASE_URL || "local-development-only";
   if (!secret) throw new Error("RATE_LIMIT_SECRET_or_DATABASE_URL_required");
   return secret;
 }
