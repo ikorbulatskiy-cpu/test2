@@ -94,7 +94,7 @@ export function createAccountApi({ pool, secureCookies = process.env.NODE_ENV ==
     const nickname = typeof req.body?.nickname === "string" ? req.body.nickname.trim() : "";
     const gender = req.body?.gender;
     const presetIndex = Number(req.body?.preset_index ?? 0);
-    if (!nickname || nickname.length > 24 || /[\\u0000-\\u001f\\u007f]/.test(nickname)) {
+    if (!nickname || nickname.length > 24 || Array.from(nickname).some((character) => { const code = character.charCodeAt(0); return code < 32 || code === 127; })) {
       return res.status(400).json({ error: "invalid_nickname" });
     }
     if (!["male", "female"].includes(gender)) {
