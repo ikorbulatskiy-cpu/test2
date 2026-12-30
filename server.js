@@ -4,6 +4,7 @@ import { fileURLToPath } from "node:url";
 import pg from "pg";
 import { createPlatformApi } from "./src/platform-api.js";
 import { createAccountApi } from "./src/account-api.js";
+import { createRoomApi } from "./src/room-api.js";
 
 const { Pool } = pg;
 const root = path.dirname(fileURLToPath(import.meta.url));
@@ -27,6 +28,7 @@ app.get("/health", (_req, res) => {
 });
 app.use("/api/v1", createPlatformApi({ pool }));
 app.use("/api/v1", createAccountApi({ pool }));
+app.use("/api/v1", createRoomApi({ pool }));
 app.use((error, _req, res, _next) => {
   console.error("Request failed:", error.message);
   res.status(500).json({ error: "internal_server_error" });
