@@ -52,6 +52,9 @@ test("recovery-code login accepts eleven characters and creates an HttpOnly sess
   const pool = {
     query: async (sql, values) => {
       calls.push({ sql, values });
+      if (sql.includes("INSERT INTO api_rate_limits")) {
+        return { rows: [{ request_count: 1, retry_after: 900 }] };
+      }
       if (sql.startsWith("SELECT a.id")) {
         return { rows: [{ id: 7, username: "player_7", character_id: 19 }] };
       }
