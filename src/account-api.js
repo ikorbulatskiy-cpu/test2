@@ -93,6 +93,7 @@ export function createAccountApi({ pool, secureCookies = process.env.NODE_ENV ==
 
   const limitRecovery = createRateLimitMiddleware({ pool, namespace: "recovery-login", limit: 5, windowSeconds: 15 * 60 });
   const limitCreation = createRateLimitMiddleware({ pool, namespace: "quick-create", limit: 5, windowSeconds: 60 * 60 });
+  const limitAccountCreation = createRateLimitMiddleware({ pool, namespace: "account-create", limit: 5, windowSeconds: 60 * 60 });
   const limitLogin = createRateLimitMiddleware({ pool, namespace: "password-login", limit: 10, windowSeconds: 15 * 60 });
 
   router.post("/characters/quick-create", limitCreation, async (req, res, next) => {
@@ -144,7 +145,7 @@ export function createAccountApi({ pool, secureCookies = process.env.NODE_ENV ==
     }
   });
 
-  router.post("/accounts", async (req, res, next) => {
+  router.post("/accounts", limitAccountCreation, async (req, res, next) => {
     try {
       const { username, password } = req.body || {};
       if (!validUsername(username)) return res.status(400).json({ error: "invalid_username", requirements: "3-24 letters, digits or underscores" });
