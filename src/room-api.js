@@ -1,5 +1,6 @@
 import { Router } from "express";
 import { hashSessionToken } from "./account-security.js";
+import { createRateLimitMiddleware } from "./rate-limit.js";
 
 const SESSION_COOKIE = "galaxy_session";
 const ROOM_ID_PATTERN = /^[a-z0-9_-]{1,32}$/;
@@ -44,6 +45,9 @@ export function createRoomApi({ pool } = {}) {
       next(error);
     }
   });
+
+  const limitState = createRateLimitMiddleware({ pool, namespace: "room-state", limit: 45, windowSeconds: 60 });
+  const limitMove = createRateLimitMiddleware({ pool, namespace: "room-move", limit: 30, windowSeconds: 60 });
 
   async function requireRoomId(req, res, next) {
     if (!ROOM_ID_PATTERN.test(req.params.roomId)) {
@@ -90,7 +94,7 @@ export function createRoomApi({ pool } = {}) {
     }
   });
 
-  router.get("/rooms/:roomId/state", requireRoomId, async (req, res, next) => {
+  router.get("/rooms/:roomId/state", requireRoomId, limitState, async (req, res, next) => {
     try {
       const characterId = Number(req.query.character_id);
       if (!Number.isSafeInteger(characterId) || characterId <= 0) {
@@ -129,7 +133,7 @@ export function createRoomApi({ pool } = {}) {
     }
   });
 
-  router.post("/rooms/:roomId/move", requireRoomId, async (req, res, next) => {
+  router.post("/rooms/:roomId/move", requireRoomId, limitMove, async (req, res, next) => {
     try {
       const { character_id: characterId, x, y } = req.body || {};
       if (!Number.isSafeInteger(Number(characterId)) || !validateRoomPosition(x, y)) {
