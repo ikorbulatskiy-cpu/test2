@@ -161,18 +161,35 @@ export function createRoomApi({ pool } = {}) {
         [req.room.id, characterId, req.accountId]
       );
       if (!member.rowCount) return res.status(403).json({ error: "room_membership_required" });
-      const recent = await pool.query(
-        "SELECT 1 FROM game_room_messages WHERE room_id = $1 AND character_id = $2 AND created_at > NOW() - INTERVAL '1 second' LIMIT 1",
-        [req.room.id, characterId]
-      );
-      if (recent.rowCount) return res.status(429).json({ error: "message_rate_limited" });
-      const inserted = await pool.query(
-        `INSERT INTO game_room_messages (room_id, character_id, body)
-         VALUES ($1, $2, $3)
-         RETURNING id, character_id, body, created_at`,
-        [req.room.id, characterId, body]
-      );
-      res.status(201).json({ message: inserted.rows[0] });
+      const client = await pool.connect();
+      try {
+        await client.query("BEGIN");
+        await client.query(
+          "SELECT pg_advisory_xact_lock(hashtext($1), hashtext($2))",
+          [req.room.id, String(characterId)]
+        );
+        const recent = await client.query(
+          "SELECT 1 FROM game_room_messages WHERE room_id = $1 AND character_id = $2 AND created_at > NOW() - INTERVAL '1 second' LIMIT 1",
+          [req.room.id, characterId]
+        );
+        if (recent.rowCount) {
+          await client.query("ROLLBACK");
+          return res.status(429).json({ error: "message_rate_limited" });
+        }
+        const inserted = await client.query(
+          `INSERT INTO game_room_messages (room_id, character_id, body)
+           VALUES ($1, $2, $3)
+           RETURNING id, character_id, body, created_at`,
+          [req.room.id, characterId, body]
+        );
+        await client.query("COMMIT");
+        res.status(201).json({ message: inserted.rows[0] });
+      } catch (error) {
+        await client.query("ROLLBACK").catch(() => {});
+        throw error;
+      } finally {
+        client.release();
+      }
     } catch (error) {
       next(error);
     }
