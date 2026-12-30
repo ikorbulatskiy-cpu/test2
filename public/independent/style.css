@@ -107,7 +107,7 @@ h1 {
   font-weight: 700;
   letter-spacing: 1px;
 }
-.create { color: var(--green); }
+.create { color: var(--green); text-decoration: none; }
 .existing {
   margin-top: 20px;
   color: var(--muted);
