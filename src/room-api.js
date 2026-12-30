@@ -55,6 +55,17 @@ export function createRoomApi({ pool } = {}) {
     next();
   }
 
+  router.get("/rooms", async (_req, res, next) => {
+    try {
+      const result = await pool.query(
+        "SELECT id, name FROM game_rooms ORDER BY created_at, id"
+      );
+      res.json({ rooms: result.rows });
+    } catch (error) {
+      next(error);
+    }
+  });
+
   router.post("/rooms/:roomId/join", requireRoomId, async (req, res, next) => {
     try {
       const characterId = Number(req.body?.character_id);
@@ -170,6 +181,9 @@ export function createRoomApi({ pool } = {}) {
   router.post("/rooms/:roomId/leave", requireRoomId, async (req, res, next) => {
     try {
       const characterId = Number(req.body?.character_id);
+      if (!Number.isSafeInteger(characterId) || characterId <= 0) {
+        return res.status(400).json({ error: "invalid_character_id" });
+      }
       await pool.query(
         "DELETE FROM game_room_members WHERE room_id = $1 AND character_id = $2 AND account_id = $3",
         [req.room.id, characterId, req.accountId]
