@@ -3,62 +3,48 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <meta name="theme-color" content="#353c4d">
-  <title>Galaxy · Персонажи</title>
+  <meta name="theme-color" content="#ffffff">
+  <title>Galaxy | Галактика — Чат знакомств</title>
   <link rel="stylesheet" href="./style.css">
-  <script type="module" src="./app.js"></script>
 </head>
 <body>
-  <main class="login" id="app">
-    <section class="empty-state" id="empty-state">
-      <div class="empty-placeholder">
-        <svg class="empty-icon" viewBox="0 0 72 72" role="img" aria-label="Персонаж">
-          <defs><clipPath id="icon-clip"><path d="M18 0H54A18 18 0 0 1 72 18V54A18 18 0 0 1 54 72H18A18 0 0 1 0 54V18A18 0 0 1 18 0Z"/></clipPath></defs>
-          <g clip-path="url(#icon-clip)">
-            <circle cx="36" cy="36" r="36" fill="#414859"/>
-            <circle cx="36" cy="29" r="15" fill="#676d7a"/>
-            <path d="M36 51.5C25.987 51.5 6 56.525 6 66.5V74H66V66.5C66 56.525 46.013 51.5 36 51.5Z" fill="#676d7a"/>
-          </g>
-        </svg>
-        <p class="empty-title">Создайте нового персонажа или введите код восстановления</p>
-      </div>
-      <div class="actions">
-        <button class="primary" id="create-character" type="button">Создать персонажа</button>
-        <button class="secondary" id="open-recovery" type="button">У меня есть аккаунт</button>
-      </div>
+  <main class="landing">
+    <header class="brand">
+      <img src="data:image/webp;base64,UklGRl4AAABXRUJQVlA4IFIAAADwBwCdASpoATsAPqlUp08mJKOiIGgAwBUJaW7hdfAAO6HVUmyYh1VJsmIdVSbJiHVUmyYh1VJsmIdVSbJiHVUmyYh1VJsmIMAA/v94KAAAAAAA" alt="Galaxy | Галактика. Чат знакомств">
+    </header>
+
+    <section class="intro" aria-labelledby="headline">
+      <img class="rocket" src="data:image/webp;base64,UklGRoIAAABXRUJQVlA4IHYAAAAwDACdASrXALcAPqlUp08mJKOiIEgAwBUJaW7hdrEbQBPa9FXCDIIaqk122i4QZBDVUmu20XCDIIaqk122i4QZBDVUmu20XCDIIaqk122i4QZBDVUmu20XCDIIaqk122i4QZBDVUmu20QgAP7/pPQAAAAAAAAA" alt="">
+      <h1 id="headline">Знакомства и общение с<br>новыми людьми</h1>
     </section>
 
-    <section class="characters-state" id="characters-state" hidden>
-      <h1>Мои персонажи</h1>
-      <div class="character-list" id="character-list"></div>
-      <div class="actions">
-        <button class="primary" id="add-character" type="button">Добавить персонажа</button>
-      </div>
+    <section class="saved-characters" aria-label="Сохранённые персонажи">
+      <article class="character">
+        <span class="remove" aria-hidden="true">×</span>
+        <img src="data:image/webp;base64,UklGRpADAABXRUJQVlA4IIQDAACQGACdASqHAIgAPqlMoEsmJCMhrpTIAMAVCWkAFeif3vtQry99mVswQ0ikzrydLxd2keRz1Ihr43J6kQ18bk9SIa+NyepEJutV+Bnw8qh5c6rPBnz+dVSyYlStRGM2RRqevqTPfxVONQU8YmHyoewygZDu8WkqMLvJeuCyeI3po1eoYgx5W/8LSRpT20ulFXK3bF6W/1clgRuVnHioOdoDjfidAjBA2DMzWiRTUW4tto3Jg+FwMHLusSKjta2SRta2j2m4Vo3PiOQz/MAAAP73jAAAAAAAjPGqs41kGpZ5okd2C1/F/y9lbU5YD0C5zx12dhdmFkO1udoQBMxpMp+ILlB1sNFsS7yrSFiaacwBCI7EXS1SXrrmFd2a/MKqFFi7ET8n2kyNZyZevhU+0qf20IRpEkDn6DC01oOKqyC/8vcDvdXRkchZKDLV8OpQLjfNEtfUcolvXbNy0S9Wh3N30Eq0ei7g3J4Q9W6YWJ/XPD61K6emZ+8lDNINuf8LMm3CqQDGXHNttkE9JGcn8pNFe8SkF5850yHvFLhvD5I+9SYvBqaE0nZ445xdny5AxMb0p0sLscDTCDhuqAlkvp2D+o2MHySDOlEItXeuLBr3qO7pik16WT9nAhn35N7kLDaDfMas0KaP8H+L7wCmpaB3DaiOa3FpEvkx6NJgIoDrSreozKVJxjfWCtxQMO4tV87FAQ6c6YYQyqJtTo562R10+tckvQjYGpBoV7LZ4WcpxOpphM+256Dq1cCGEKz4RjMwGNqTLvoI7RIwuVl9k93sBqDosqNItmcAqtPsK6TeTvt1WJfKFRi8j5jkm5oBSOW/QTU+SPTdD0c+Uq9fg32dHZ86EUFJaNvp2o/i8jlqlKI6b6XFS+56RP6GFm9Ffh89OnqAIgn24TxGR3P/B9rY39NXwk049m1b1SDbNCSuvKVRXPIUL32sT2jnnYN17jGfetGcEfF1sAPI48eU7O0S5bD2ISl3EyLaaEInwdOAG368ViBzKMmBWBNqIkYIp0orZihuWsKV6Q+scCAWZ20tNkpP4wmShnAN9Xv3IF3xIsIb6c+wXQWUTaJseTWbTYlB+Ry39a/gecs5eRRfk6nZrWmvLaaKSAQwzNbxXGwAQBfezQ1Vme9OQWQxUnvLIMxEFnojZ2v+aQTsj7bDFm6TwajP1el1oXZDOGSyP+UdAAAAAAA=" alt="">
+        <span class="nickname">Uuuii</span>
+      </article>
+      <article class="character">
+        <span class="remove" aria-hidden="true">×</span>
+        <img src="data:image/webp;base64,UklGRt4CAABXRUJQVlA4INICAACwFgCdASqLAIgAPqlOpUumJCQhqLXZoMAVCWlu3Qa/RpgdKgpDO/KYwuNTdlC9Yc/gs6N+6dkiLJltqfLY2Al4E37TD1/S2NgJeBN0P6tonGGfOjf1m8LXZyDf+KNlH58npTK8nQo+TgOx3imRJ9C6DHaSqhWar3XMFnV49gGMKAOMpbAdIaWFk7RPa8yJHurV4Bn7SKSTqu6FBVK8cZ/uBQaPTMNz25CyXO515adejXN788NSE3PMNkmQmjcAAP738tUj/2nTZI5cP/PYDKfrFlhDfgmbLB7r04z9djrvtFo9ESz75vliTfo2FGunD1dNyAAAAAhFMTk2Ym4CXMTOc30y+Mpyc9JxxlHPWjoBYL6DO+04xwXcMVCEWyEg9Pq9FWahKZDoxkXAPYvsfunZ+ovwuEM3y7NRXEWutQ6z+TVcOOvdVOtjYTKkPJsK7NAveudIYh/+olFBza+yXdm07EBXgMNsVTEvsZp4R3/7oFqM7b0tyfge4SWm8K9kDthQvbOVLeswjBWmdLjfdaFkDOCB9VVvdghHeMAAIW3p1/R/Yd35jr7aeG5kypNzQ05a7WaqecoJ+3C7U9TNx4aAvTFEHR0NPhpeWZ/OwOqpR3Y0SVAu0D26kq+ELJ5+mvyzc0ifs4dAh43mmGHYqa+8BO8L629+B6VolQj0nA40wIodT/JUQ1gMxDVJ/+5vWJimhWKfU1ewHyORHIviygCghsoxVxpaaNgL7Lj0kFEy2RdzraSOQzGtX4I4k3BxYzQanwAJWk5BOkHIolVl5EN0ud0prVFirsGkisV0FI3x281weNfqEavRCjD8xHSwFzYrBhXSMTM0qEDzdK48UadQUoxlPMDjxOc3pVcaDKkYtAAUnOIa8hiw2Tg91hOTEzscCqsl3rIa6EkIU3GXopG9Mp90u/U2Xl4AbQ8S4toR3BI/qaCsJz6ir/gGOdE7kYAAAA==" alt="">
+        <span class="nickname">иди-газуй</span>
+      </article>
     </section>
 
-    <div class="overlay" id="recovery-overlay" hidden>
-      <section class="bottom-sheet" role="dialog" aria-modal="true" aria-labelledby="recovery-title">
-        <button class="close" id="close-recovery" type="button" aria-label="Закрыть">×</button>
-        <h2 id="recovery-title">Добавить персонажа</h2>
-        <form id="recovery-form">
-          <label class="visually-hidden" for="recovery-code">Код восстановления</label>
-          <input id="recovery-code" name="recovery_code" type="password" maxlength="10"
-            minlength="10" autocomplete="one-time-code" placeholder="Код восстановления"
-            autocapitalize="characters" spellcheck="false" required>
-          <button class="primary continue" type="submit">Продолжить</button>
-        </form>
-        <button class="secondary forgot" id="forgot-code" type="button">Забыл код восстановления</button>
-        <p class="message" id="recovery-message" role="status" aria-live="polite"></p>
-      </section>
-    </div>
+    <nav class="main-actions" aria-label="Действия">
+      <div class="create">СОЗДАТЬ ПЕРСОНАЖ</div>
+      <div class="existing">УЖЕ ЕСТЬ ПЕРСОНАЖ</div>
+    </nav>
 
-    <div class="notice-overlay" id="registration-notice" hidden>
-      <section class="notice" role="dialog" aria-modal="true" aria-labelledby="notice-title">
-        <h2 id="notice-title">Создание персонажа</h2>
-        <p>В APK экран регистрации представлен встроенным WebView. Сама форма и её поля в предоставленных исходных материалах отсутствуют. Она не заменена выдуманной формой.</p>
-        <button class="primary" id="close-notice" type="button">Закрыть</button>
-      </section>
-    </div>
+    <footer class="footer">
+      <div class="socials" aria-label="Социальные сети">
+        <img src="data:image/webp;base64,UklGRlAAAABXRUJQVlA4IEQAAADwBACdASpZAFkAPqlUp06mJKOiIOg4wBUJaQAAB2k4gsUFcWCBGcFjMUt3hgQQZTAA/vZSR7Ac58cZGJzIIAAAAAAAAA==" alt="VK">
+        <img src="data:image/webp;base64,UklGRrgBAABXRUJQVlA4IKwBAACQDACdASpXAFkAPqlQokwmJKMiKBjpMMAVCWMAeWgt9+vAl23m4e8kDTyiPUDs+TNmRkYVp13wRY831uUJKxnP1/dInewLqZ6cc5EqWOuMwTsq+/5jTBgcjvN50G1eb3ebyq/fjaO1PH3HEBYAAP73ay62v8wQxhIVwfvqAkO45YEfmZJsQSyPhM0l6mrQe5Y8sam5+LygJ5gr+pejzHVGmXH9spG0LE8bmgavm4+fpiRIugJvuWyUAAY0VBt+7n8ppGX5el03ZUiVFCbTj45mQY1Rf4rtVbnf3Aigl7skPRQD5uO7/e4OsBI5qfxZMkYt0xJ0eGi7+qCRbQxVgqpVk76tYYTOc0daf1Ih8evMHqLeKltArTnUa4ME6LJrIk5y+HKO7f2UuR77kL6z/lpuc2a/edG/6sN6Xy6YgRGxxGXXJDs9z/+9MlqUpUU0bJU0deykhTyb410mfTz32b1/vjp/2DIpxm5x5YGl325QeQugGlr2YStaIuAAJ76xw8gJhRrzYluVSck/Ef1fb7/H79WPr+fxGtRHHhnokTHnQVPffW3q9lNggAAAAA==" alt="TikTok">
+        <img src="data:image/webp;base64,UklGRrIAAABXRUJQVlA4IKYAAABQBgCdASpXAFkAPqlUp06mJKOiIOh4wBUJaQAABB3VNX0daF/4ju7hgz2n0Js9p9CbPZXL9lU++vrzgAD+uf22kr3Bjsv+OcP81DC3fwEtm61AikTOvaQ2EX//xCzdlf//yYT3jDa0xXkTpMgYtTRzQjAAILar0Helh4o6YQBI/jnA9htQ5J0JLIMT6iwFHJR4z+3Zv6eAwurpgjev+hReM8tHAAAA" alt="YouTube">
+      </div>
+      <img class="app-store" src="data:image/webp;base64,UklGRpoAAABXRUJQVlA4II4AAACQDgCdASowAXQAPqlUpE6mJKeiIEkQ8BUJaW7hdrEb89YAkejjCa95rCtfkBVRdCJj/sPWcrCqi7aEIrCjOhboWPsrKrcmkLZd+khG9z9RlxKqLtoQisK1+QFVF20IRWFa/ICqi7aEIrCtfkBVRdtCEVhWvyAqou2hCKwEAAD+/6UpcbpwBW76A0AAAAAA" alt="App Store">
+      <p class="copyright">© 2026 ООО «Мобилфон». Все права защищены <span class="age">18+</span></p>
+    </footer>
   </main>
 </body>
 </html>
