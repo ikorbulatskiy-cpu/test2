@@ -163,3 +163,15 @@ h1 {
   .intro { margin-top: 34px; }
   .footer { margin-top: 38px; }
 }
+
+.existing{border:0;background:transparent;padding:0;font:inherit;cursor:pointer}
+.dialog[hidden]{display:none}
+.dialog{position:fixed;inset:0;z-index:20;display:grid;place-items:center;padding:20px;background:#0007}
+.dialog-card{position:relative;width:min(100%,340px);padding:26px 22px 22px;border-radius:12px;background:#fff;box-shadow:0 12px 40px #0003}
+.dialog-card h2{margin:0 0 20px;font-size:20px}
+.dialog-card label{display:block;margin-bottom:8px;font-size:13px}
+.dialog-card input{width:100%;height:44px;padding:0 12px;border:1px solid #ccc;border-radius:7px;font-size:18px;letter-spacing:2px;text-transform:uppercase}
+.dialog-card p{min-height:20px;color:#b33;font-size:12px}
+.dialog-card button[type=submit]{width:100%;height:44px;border:0;border-radius:7px;background:#6dbb63;color:#fff;font-weight:700}
+.dialog-close{position:absolute;right:12px;top:8px;border:0;background:none;font-size:26px}
+.character{cursor:pointer}
