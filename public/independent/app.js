@@ -18,6 +18,7 @@ form.addEventListener("submit", async (event) => {
   try {
     const result = await api("/sessions/recovery", { method: "POST", body: JSON.stringify({ recovery_code: recoveryCode }) });
     localStorage.setItem("galaxyCharacterId", String(result.character_id));
+    sessionStorage.setItem("galaxyRecoveryCode", recoveryCode);
     await api("/rooms/main/join", { method: "POST", body: JSON.stringify({ character_id: result.character_id }) });
     location.href = "./room.html";
   } catch (error) {
