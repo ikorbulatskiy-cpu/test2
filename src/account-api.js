@@ -1,6 +1,7 @@
 import { randomBytes } from "node:crypto";
 import { Router } from "express";
 import { createSessionToken, hashPassword, hashSessionToken, verifyPassword } from "./account-security.js";
+import { createRateLimitMiddleware } from "./rate-limit.js";
 
 const SESSION_COOKIE = "galaxy_session";
 const SESSION_TTL_SECONDS = 60 * 60 * 24 * 30;
@@ -90,7 +91,11 @@ export function createAccountApi({ pool, secureCookies = process.env.NODE_ENV ==
     }
   }
 
-  router.post("/characters/quick-create", async (req, res, next) => {
+  const limitRecovery = createRateLimitMiddleware({ pool, namespace: "recovery-login", limit: 5, windowSeconds: 15 * 60 });
+  const limitCreation = createRateLimitMiddleware({ pool, namespace: "quick-create", limit: 5, windowSeconds: 60 * 60 });
+  const limitLogin = createRateLimitMiddleware({ pool, namespace: "password-login", limit: 10, windowSeconds: 15 * 60 });
+
+  router.post("/characters/quick-create", limitCreation, async (req, res, next) => {
     const nickname = typeof req.body?.nickname === "string" ? req.body.nickname.trim() : "";
     const gender = req.body?.gender;
     const presetIndex = Number(req.body?.preset_index ?? 0);
@@ -156,7 +161,7 @@ export function createAccountApi({ pool, secureCookies = process.env.NODE_ENV ==
     }
   });
 
-  router.post("/sessions/recovery", async (req, res, next) => {
+  router.post("/sessions/recovery", limitRecovery, async (req, res, next) => {
     try {
       const code = typeof req.body?.recovery_code === "string" ? req.body.recovery_code.trim().toUpperCase() : "";
       if (!/^[A-Z0-9]{10,11}$/.test(code)) return res.status(400).json({ error: "invalid_recovery_code_format" });
@@ -178,7 +183,7 @@ export function createAccountApi({ pool, secureCookies = process.env.NODE_ENV ==
     }
   });
 
-  router.post("/sessions", async (req, res, next) => {
+  router.post("/sessions", limitLogin, async (req, res, next) => {
     try {
       const { username, password } = req.body || {};
       if (typeof username !== "string" || typeof password !== "string") {
