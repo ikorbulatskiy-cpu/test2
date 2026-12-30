@@ -46,8 +46,9 @@ export function createRoomApi({ pool } = {}) {
     }
   });
 
-  const limitState = createRateLimitMiddleware({ pool, namespace: "room-state", limit: 45, windowSeconds: 60 });
-  const limitMove = createRateLimitMiddleware({ pool, namespace: "room-move", limit: 30, windowSeconds: 60 });
+  const noRateLimit = (_req, _res, next) => next();
+  const limitState = pool ? createRateLimitMiddleware({ pool, namespace: "room-state", limit: 45, windowSeconds: 60 }) : noRateLimit;
+  const limitMove = pool ? createRateLimitMiddleware({ pool, namespace: "room-move", limit: 30, windowSeconds: 60 }) : noRateLimit;
 
   async function requireRoomId(req, res, next) {
     if (!ROOM_ID_PATTERN.test(req.params.roomId)) {
